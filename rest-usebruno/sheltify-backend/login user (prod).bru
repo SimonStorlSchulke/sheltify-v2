@@ -1,0 +1,25 @@
+meta {
+  name: login user (prod)
+  type: http
+  seq: 25
+}
+
+post {
+  url: https://editor.sheltify.de/admin/api/login
+  body: multipartForm
+  auth: none
+}
+
+body:json {
+  {
+    "Name": "hhgs dog 3",
+    "Gender": "Male",
+    "Castrated": false,
+    "Birthday": "2018-03-29T15:04:05Z"
+  }
+}
+
+body:multipart-form {
+  username: snhg-simon
+  password: isugjksdfklghjdl
+}
