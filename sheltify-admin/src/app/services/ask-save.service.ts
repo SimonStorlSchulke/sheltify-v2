@@ -1,4 +1,6 @@
 import { DestroyRef, Service, signal, inject } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
 import { AlertService } from '@app/services/alert.service';
 
 /** Saves the pending changes. Resolves to false if nothing was saved (cancelled or failed). */
@@ -15,6 +17,10 @@ export class AskSaveService {
   private readonly invalidFields = new Map<symbol, string>();
 
   constructor() {
+    // Changes left behind by a navigation were either saved or discarded by the guard - or the page had
+    // nothing to save. Either way they must not show up as unsaved changes on the next page.
+    inject(Router).events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => this.clean());
+
     window.addEventListener('beforeunload', event => {
       if (this.dirty()) event.preventDefault();
     });
