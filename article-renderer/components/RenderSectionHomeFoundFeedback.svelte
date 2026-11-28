@@ -10,6 +10,7 @@
   import LightBox from './shared/LightBox.svelte';
   import type { SectionHomeFoundFeedback } from "sheltify-lib/article-types";
   import type { CmsAnimal, CmsHomeFoundEntry } from "sheltify-lib/cms-types";
+  import { isDateBetween } from "sheltify-lib/animal-util";
   import { resolveAnimalLinks } from "../util";
 
   let { section, allAnimalsByArticle }: {
@@ -21,17 +22,11 @@
   const collapsedHeight = 300;
 
   /** Newest first, limited to the entries received between From and To (if set). */
-  const entries = $derived.by(() => {
-    const from = section.Content.From ? new Date(section.Content.From) : null;
-    const to = section.Content.To ? new Date(section.Content.To) : null;
-    return (section.TempData ?? [])
-      .filter(entry => {
-        if (!entry.CreatedAt) return true;
-        const createdAt = new Date(entry.CreatedAt);
-        return (!from || createdAt >= from) && (!to || createdAt <= to);
-      })
-      .sort((a, b) => new Date(b.CreatedAt ?? 0).getTime() - new Date(a.CreatedAt ?? 0).getTime());
-  });
+  const entries = $derived(
+    (section.TempData ?? [])
+      .filter(entry => !entry.CreatedAt || isDateBetween(entry.CreatedAt, section.Content.From, section.Content.To))
+      .sort((a, b) => new Date(b.CreatedAt ?? 0).getTime() - new Date(a.CreatedAt ?? 0).getTime())
+  );
 
   let expandedIds: Record<string, boolean> = $state({});
   let overflowingIds: Record<string, boolean> = $state({});

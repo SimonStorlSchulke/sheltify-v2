@@ -1,4 +1,4 @@
-import { CmsAnimal, SqlNullTime } from 'cms-types';
+import { CmsAnimal } from 'cms-types';
 
 export function animalsByArticleId(animals: CmsAnimal[]): Record<string, CmsAnimal[]> {
   return animals.reduce((acc, animal) => {
@@ -33,16 +33,19 @@ export function getMultiAnimalTitle(animals: CmsAnimal[]): string {
   return names.slice(0, -1).join(", ") + ` & ${names.at(-1)}`;
 }
 
-export function isAnimalHomeFoundBetween(
-  animal: CmsAnimal,
-  dateFrom: SqlNullTime,
-  dateTo: SqlNullTime,
-) {
+/**
+ * Whether `date` lies between `from` and `to` (ISO strings, as set by the date pickers).
+ * Both bounds are optional and inclusive; `to` includes the whole day.
+ */
+export function isDateBetween(date: string | Date, from: string | undefined, to: string | undefined): boolean {
+  const time = new Date(date).getTime();
+  if (from && time < new Date(from).getTime()) return false;
+  if (to && time >= new Date(to).getTime() + 24 * 60 * 60 * 1000) return false;
+  return true;
+}
+
+export function isAnimalHomeFoundBetween(animal: CmsAnimal, from: string | undefined, to: string | undefined) {
   if (animal.HomeFoundStatus !== 'yes') return false;
-
-  const homeFoundAt = new Date(animal.HomeFoundAt.Time!);
-  const fromValid = dateFrom?.Valid ? new Date(dateFrom.Time!) : null;
-  const toValid = dateTo?.Valid ? new Date(dateTo.Time!) : null;
-
-  return (!fromValid || homeFoundAt >= fromValid) && (!toValid || homeFoundAt <= toValid);
+  if (!animal.HomeFoundAt?.Valid || !animal.HomeFoundAt.Time) return !from && !to;
+  return isDateBetween(animal.HomeFoundAt.Time, from, to);
 }

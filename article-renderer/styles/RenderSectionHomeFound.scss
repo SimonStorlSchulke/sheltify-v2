@@ -1,3 +1,86 @@
 .section-home-found {
-  
+  --home-found-portrait-size: 140px;
+
+  // two to three cards per row
+  .home-found-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(max(min(300px, calc((100% - 20px) / 2)), calc((100% - 2 * 20px) / 3)), 1fr));
+    gap: 20px;
+    width: 100%;
+  }
+
+  .home-found-card {
+    display: flex;
+    min-width: 0;
+    background: #eee;
+    border-radius: 6px;
+    box-shadow: 0 0 12px #0002;
+    overflow: hidden;
+  }
+
+  // fills the full card height; square unless the text is taller
+  .home-found-card .home-found-image {
+    position: relative;
+    display: block;
+    flex: 0 0 var(--home-found-portrait-size);
+    width: var(--home-found-portrait-size);
+    min-height: var(--home-found-portrait-size);
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: var(--c-accent);
+    overflow: hidden;
+
+    // absolute, so the image's own aspect ratio never stretches the card
+    img {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.3s;
+    }
+  }
+
+  .home-found-card button.home-found-image {
+    cursor: zoom-in;
+
+    &:hover img {
+      transform: scale(1.05);
+    }
+  }
+
+  .home-found-text {
+    align-self: center;
+    margin: 0;
+    min-width: 0;
+    padding: 12px 16px;
+    font-size: var(--fontsize-small, 0.95rem);
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 600px) {
+    .home-found-grid {
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+    }
+
+    .home-found-card {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .home-found-card .home-found-image {
+      flex-basis: auto;
+      width: 100%;
+      min-height: 0;
+      aspect-ratio: 1;
+    }
+
+    .home-found-text {
+      align-self: stretch;
+      padding: 8px 10px 10px;
+    }
+  }
 }

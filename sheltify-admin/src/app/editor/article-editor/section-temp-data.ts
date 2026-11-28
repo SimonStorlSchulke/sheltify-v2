@@ -1,6 +1,6 @@
 import { firstValueFrom } from 'rxjs';
 import { Section } from 'sheltify-lib/article-types';
-import { animalsByArticleId } from 'sheltify-lib/dist/animal-util';
+import { animalsByArticleId, isAnimalHomeFoundBetween } from 'sheltify-lib/dist/animal-util';
 import { CmsRequestService } from '@app/services/cms-request.service';
 
 /**
@@ -16,6 +16,11 @@ export async function loadSectionTempData(section: Section, cmsRequestService: C
     case 'animal-updates':
       section.TempAnimalsByArticle = animalsByArticleId(await firstValueFrom(cmsRequestService.getAnimalUpdates(section.Content.days)));
       return true;
+    case 'home-found': {
+      const animals = (await firstValueFrom(cmsRequestService.getAnimals())).results ?? [];
+      section.TempData = animals.filter(animal => isAnimalHomeFoundBetween(animal, section.Content.From, section.Content.To));
+      return true;
+    }
     case 'home-found-feedback':
       section.TempData = await firstValueFrom(cmsRequestService.getHomeFoundEntries());
       return true;
