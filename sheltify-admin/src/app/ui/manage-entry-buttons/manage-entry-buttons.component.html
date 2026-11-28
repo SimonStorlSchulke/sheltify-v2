@@ -1,9 +1,18 @@
-<div class="sui flex-x gap-2 jc-end">
+<div class="sui flex-x gap-2 jc-end ai-center">
   <button type="button" class="primary" style="width: 140px;" data-testid="save-entry" [disabled]="!dirty() || saving()" (click)="triggerSave()">Speichern</button>
   @let publishable = !!entry()?.PublishedAt;
   @let isPublished = entry()?.PublishedAt?.Valid;
   @if(publishable) {
-    <button [class.warning]="!isPublished" [class.success]="isPublished" (click)="togglePublished.emit()">{{ entry()?.PublishedAt?.Valid ? 'Depublizieren' : 'Publizieren' }}</button>
+    @let blockedReason = isPublished ? undefined : publishBlockedReason();
+    @if (blockedReason) {
+      <small class="blocked-reason" id="publish-blocked-reason">{{ blockedReason }}</small>
+    }
+    <button
+      [class.warning]="!isPublished"
+      [class.success]="isPublished"
+      [disabled]="!!blockedReason"
+      [attr.aria-describedby]="blockedReason ? 'publish-blocked-reason' : null"
+      (click)="togglePublished.emit()">{{ isPublished ? 'Depublizieren' : 'Publizieren' }}</button>
   }
   <button type="button" class="red" (click)="delete.emit()">Löschen</button>
 </div>

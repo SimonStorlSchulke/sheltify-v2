@@ -11,6 +11,8 @@ import { AskSaveService } from '@app/services/ask-save.service';
 })
 export class ManageEntryButtonsComponent {
   entry = input<{PublishedAt?: SqlNullTime}>();
+  /** Disables publishing and tells why. */
+  publishBlockedReason = input<string>();
   togglePublished = output();
   delete = output();
   private askSaveService = inject(AskSaveService);

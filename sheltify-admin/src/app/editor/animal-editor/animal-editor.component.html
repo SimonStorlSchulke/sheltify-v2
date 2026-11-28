@@ -3,6 +3,7 @@
 @if (animal(); as animal) {
   <app-manage-entry-buttons
     [entry]="animal"
+    [publishBlockedReason]="publishBlockedReason(animal)"
     (togglePublished)="togglePublished()"
     (delete)="delete()"
   />
