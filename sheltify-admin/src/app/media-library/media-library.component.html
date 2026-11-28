@@ -58,7 +58,7 @@
                         [twoWayModel]="searchQuery()" (twoWayModelChange)="onSearchChange($event ?? '')"/>
         <div class="sui flex-x gap-2">
           <button class="primary" data-testid="btn-upload-images" (click)="uploadImages()">Hochladen</button>
-          <button class="red" data-testid="btn-delete-images" (click)="deleteSelectedImages()">Löschen</button>
+          <button class="red" data-testid="btn-delete-images" [disabled]="selectedImageIds().size === 0" title="Zum Löschen zuerst Bilder auswählen" (click)="deleteSelectedImages()">Löschen</button>
           <button class="primary secondary" data-testid="btn-update-unused-images" (click)="updateUnusedMediaFiles()">unverwendete Bilder suchen</button>
         </div>
       </div>

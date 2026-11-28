@@ -310,6 +310,7 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
   }
 
   async deleteSelectedImages() {
+    if (this.selectedImageIds().size === 0) return;
     if(this.unusedImages() === undefined) {
       this.unusedImages.set(await this.getUnusedMediaFiles());
     }
@@ -325,6 +326,7 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
         await this.alertService.openAlert("Bilder werden noch verwendet", "Einige dieser Bilder werden noch verwendet und können nicht gelöscht werden")
       }
     }
+    if (unusedSelectedImages.length === 0) return;
 
     try {
       await lastValueFrom(this.cmsRequestSv.deleteImages(unusedSelectedImages));
