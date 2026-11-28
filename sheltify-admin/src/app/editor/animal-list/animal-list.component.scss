@@ -1,11 +1,22 @@
 @use "colors" as *;
 
+// Fixed width, so the list doesn't change size with the editor next to it.
+.sidebar {
+  width: 380px;
+}
+
+@media (max-width: 1000px) {
+  .sidebar {
+    width: auto;
+  }
+}
 
 .animals {
 
   table {
     border-collapse: collapse;
-    min-width: 320px;
+    width: 100%;
+    table-layout: fixed;
 
     th {
       padding: 5px 8px;
@@ -18,5 +29,17 @@
       padding: 4px 8px;
     }
 
+    .td-image {
+      width: 64px;
+    }
+
+    .td-name {
+      overflow-wrap: anywhere;
+    }
+
+    .td-born {
+      width: 108px;
+      white-space: nowrap;
+    }
   }
 }
