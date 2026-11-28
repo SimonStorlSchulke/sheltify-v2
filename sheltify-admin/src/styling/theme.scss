@@ -36,6 +36,10 @@ body {
     min-width: 280px;
     box-sizing: border-box;
 
+    &:has(> .sidebar.fixed-width) {
+      flex-shrink: 0;
+    }
+
     .sidebar {
       height: 100%;
       display: flex;
