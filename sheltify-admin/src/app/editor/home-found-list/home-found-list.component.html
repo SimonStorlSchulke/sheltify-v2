@@ -9,8 +9,9 @@
     <div class="sui flex-y">
       @let entries = homeFoundService.entries();
       @for (entry of entries; track entry) {
-        <a [class.selected]="selectedEntry()?.ID == entries[$index].ID" class="list-entry" (click)="toEntry(entry.ID); layout.mobileOpen.set(true)">
-          {{entry.AnimalName}} - {{entry.CreatedAt | date : 'dd.MM.yyyy'}}
+        <a [class.selected]="selectedEntry()?.ID == entries[$index].ID" class="list-entry sui flex-y" (click)="toEntry(entry.ID); layout.mobileOpen.set(true)">
+          <span>{{ entry.AnimalName }}</span>
+          <small class="meta">Eingegangen am {{ entry.CreatedAt | date : 'dd.MM.yyyy' }}</small>
         </a>
       }
     </div>

@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ActivatedRouteSnapshot, ResolveFn, Router } from '@angular/router';
@@ -10,7 +11,6 @@ import { BlogService } from '@app/services/blog.service';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { ModalService } from '@app/services/modal.service';
 import { TenantConfigurationService } from '@app/services/tenant-configuration.service';
-import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 import { firstValueFrom } from 'rxjs';
 import { CmsBlogEntry } from 'sheltify-lib/cms-types';
 
@@ -23,8 +23,8 @@ export const blogResolver: ResolveFn<CmsBlogEntry> = (route: ActivatedRouteSnaps
 @Component({
   selector: 'app-page-list',
   imports: [
+    DatePipe,
     BlogEditorComponent,
-    BtIconComponent,
     LeftSidebarLayoutComponent,
     RadioButtonsInputComponent,
   ],

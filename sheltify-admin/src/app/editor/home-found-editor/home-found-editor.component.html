@@ -1,6 +1,6 @@
 @let entryVal = entry();
 <div class="content-info-header sui flex-x">
-  <h1>{{entryVal.CreatedAt | date : 'dd.MM.yyyy'}} - {{entryVal.AnimalName}} </h1>
+  <h1>{{ entryVal.AnimalName }} <small class="meta">· {{ entryVal.CreatedAt | date : 'dd.MM.yyyy' }}</small></h1>
   <div class="sui grow-1"></div>
   <div class="sui flex-x gap-2">
     <button type="button" class="primary" (click)="askSaveService.save()">Speichern</button>

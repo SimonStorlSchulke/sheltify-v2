@@ -11,3 +11,16 @@
     outline-offset: -s3px;
   }
 }
+
+.meta {
+  color: $neutral600;
+}
+
+.status {
+  color: $warning;
+  font-weight: bold;
+
+  &.published {
+    color: $success-d1;
+  }
+}
