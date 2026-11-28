@@ -106,6 +106,32 @@
     }
   }
 
+  .section-home-found {
+    --home-found-portrait-size: 140px;
+
+    // at least two columns, also on small screens
+    .home-found-grid {
+      grid-template-columns: repeat(auto-fill, minmax(min(200px, calc(50% - 10px)), 1fr));
+    }
+
+    .home-found-card {
+      display: block;
+      position: relative;
+      max-height: 130px;
+
+      .home-found-image {
+        width: 100%;
+      }
+
+      .home-found-text {
+        position: absolute;
+        background: linear-gradient(0deg, #000a 16px, transparent);
+        bottom: 0;
+        width: 100%;
+        color: #fff;
+      }
+    }
+  }
 
   // feedback texts are usually short here: small cards, up to three per row
   .section-home-found-feedback {

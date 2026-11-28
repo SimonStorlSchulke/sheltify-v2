@@ -260,6 +260,27 @@
 .themable.article .section-file a img {
   opacity: 0.5;
 }
+.themable.article .section-home-found {
+  --home-found-portrait-size: 140px;
+}
+.themable.article .section-home-found .home-found-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 50% - 10px), 1fr));
+}
+.themable.article .section-home-found .home-found-card {
+  display: block;
+  position: relative;
+  max-height: 130px;
+}
+.themable.article .section-home-found .home-found-card .home-found-image {
+  width: 100%;
+}
+.themable.article .section-home-found .home-found-card .home-found-text {
+  position: absolute;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.6666666667) 16px, transparent);
+  bottom: 0;
+  width: 100%;
+  color: #fff;
+}
 .themable.article .section-home-found-feedback {
   --feedback-image-size: 140px;
   --feedback-collapsed-height: 170px;
