@@ -13,6 +13,7 @@ import { FinishableDialog } from '@app/services/modal.service';
 })
 export class SaveAnimalComponent extends FinishableDialog<{updateNote: string, pushUpdate: boolean}> implements OnInit {
   askForUpdateText = true;
+  animalName = '';
   updateNote = signal<string>('');
 
   ngOnInit() {

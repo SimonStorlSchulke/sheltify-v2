@@ -1,6 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, input, Input, output, inject, ChangeDetectionStrategy } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, input, Input, output, inject, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
 import { AskSaveService } from '@app/services/ask-save.service';
 import { firstValueFrom } from 'rxjs';
 import { CmsHomeFoundEntry } from 'sheltify-lib/cms-types';
@@ -32,12 +31,17 @@ export class HomeFoundEditorComponent {
   modified = output<void>();
 
   constructor() {
-    this.askSaveService.triggerSave$.pipe(takeUntilDestroyed()).subscribe(() => this.save())
+    this.askSaveService.registerSaveHandler(() => this.save(), inject(DestroyRef));
   }
 
-  async save() {
-    await firstValueFrom(this.cmsRequestService.saveHomeFoundEntry(this.entry()));
+  async save(): Promise<boolean> {
+    try {
+      await firstValueFrom(this.cmsRequestService.saveHomeFoundEntry(this.entry()));
+    } catch {
+      return false;
+    }
     this.modified.emit();
+    return true;
   }
 
   async delete() {

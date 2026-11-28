@@ -1,6 +1,5 @@
 import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Subject } from 'rxjs';
 import { CmsAnimal, SqlNullBoolFalse, SqlNullBoolTrue } from 'sheltify-lib/cms-types';
 import { createNewAnimal } from '@app/cms-types/cms-type.factory';
 import { AlertService } from '@app/services/alert.service';
@@ -33,7 +32,7 @@ describe('AnimalTableComponent', () => {
             animalStati: vi.fn().mockResolvedValue([]),
           },
         },
-        { provide: AskSaveService, useValue: { triggerSave$: new Subject<string[]>(), markDirty: vi.fn() } },
+        { provide: AskSaveService, useValue: { registerSaveHandler: vi.fn(), markDirty: vi.fn() } },
         { provide: ModalService, useValue: {} },
         { provide: CmsRequestService, useValue: {} },
         { provide: AlertService, useValue: {} },

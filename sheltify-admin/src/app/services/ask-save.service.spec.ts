@@ -1,3 +1,4 @@
+import { DestroyRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AlertService } from './alert.service';
 import { AskSaveService } from './ask-save.service';
@@ -40,15 +41,17 @@ describe('AskSaveService', () => {
   });
 
   describe('askSave', () => {
+    const destroyRef = { onDestroy: () => () => {} } as unknown as DestroyRef;
+
     it('allows leaving without asking when nothing is dirty', async () => {
       expect(await service.askSave()).toBe(true);
       expect(openAlert).not.toHaveBeenCalled();
     });
 
-    it('triggers a save of the dirty ids on "ja"', async () => {
+    it('waits for the save of the dirty ids on "ja"', async () => {
       openAlert.mockResolvedValue('ja');
       const saved: string[][] = [];
-      service.triggerSave$.subscribe(ids => saved.push(ids));
+      service.registerSaveHandler(async ids => { saved.push(ids); return true; }, destroyRef);
       service.markDirty('a');
 
       expect(await service.askSave()).toBe(true);
@@ -56,10 +59,19 @@ describe('AskSaveService', () => {
       expect(service.dirty()).toBe(false);
     });
 
+    it('prevents leaving and stays dirty when saving fails', async () => {
+      openAlert.mockResolvedValue('ja');
+      service.registerSaveHandler(async () => false, destroyRef);
+      service.markDirty('a');
+
+      expect(await service.askSave()).toBe(false);
+      expect(service.dirty()).toBe(true);
+    });
+
     it('discards changes on "nein"', async () => {
       openAlert.mockResolvedValue('nein');
       const save = vi.fn();
-      service.triggerSave$.subscribe(save);
+      service.registerSaveHandler(save, destroyRef);
       service.markDirty('a');
 
       expect(await service.askSave()).toBe(true);
@@ -67,10 +79,11 @@ describe('AskSaveService', () => {
       expect(service.dirty()).toBe(false);
     });
 
-    it('prevents leaving on "abbrechen"', async () => {
+    it('prevents leaving and keeps the changes on "abbrechen"', async () => {
       openAlert.mockResolvedValue('abbrechen');
       service.markDirty('a');
       expect(await service.askSave()).toBe(false);
+      expect(service.dirty()).toBe(true);
     });
   });
 });

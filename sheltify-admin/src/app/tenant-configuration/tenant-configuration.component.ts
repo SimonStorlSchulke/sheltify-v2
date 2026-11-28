@@ -1,5 +1,4 @@
-import { Component, inject, model, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, inject, model, OnInit, signal, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AskSaveService } from '@app/services/ask-save.service';
 import { firstValueFrom } from 'rxjs';
@@ -32,7 +31,7 @@ export class TenantConfigurationComponent implements OnInit {
   isAdmin = inject(AuthService).isAdmin();
 
   constructor() {
-    this.askSaveService.triggerSave$.pipe(takeUntilDestroyed()).subscribe(() => this.save());
+    this.askSaveService.registerSaveHandler(() => this.save(), inject(DestroyRef));
   }
 
   async ngOnInit() {
@@ -71,9 +70,14 @@ export class TenantConfigurationComponent implements OnInit {
     }
   }
 
-  async save() {
-    await firstValueFrom(this.cmsRequestService.saveTenantConfiguration(this.options()!));
+  async save(): Promise<boolean> {
+    try {
+      await firstValueFrom(this.cmsRequestService.saveTenantConfiguration(this.options()!));
+    } catch {
+      return false;
+    }
     this.tenantConfigurationService.reloadConfig();
     this.askSaveService.clean();
+    return true;
   }
 }

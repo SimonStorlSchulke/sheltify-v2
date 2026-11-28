@@ -1,4 +1,7 @@
 <div class="sui flex-y gap-2">
+  @if (animalName) {
+    <h3>{{ animalName }} speichern</h3>
+  }
   <app-text-input [long]="true" idName="updateNote" [(twoWayModel)]="updateNote" label="Updatetext eingeben (z.B. 'Neue Bilder von Snoopy')"/>
   <div class="sui flex-x jc-end gap-1">
     <button class="secondary" (click)="cancel()">Abbrechen</button>
@@ -6,4 +9,3 @@
     <button data-test="btn-save-with-update" class="primary" (click)="sendSaveInfo(true)">Speichern</button>
   </div>
 </div>
-

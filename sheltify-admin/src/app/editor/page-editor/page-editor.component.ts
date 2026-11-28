@@ -1,5 +1,4 @@
-import { Component, computed, model, output, inject, ChangeDetectionStrategy, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, model, output, inject, ChangeDetectionStrategy, signal, DestroyRef } from '@angular/core';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { ExplainerComponent } from '@app/ui/explainer/explainer.component';
 import { bootstrapBoxArrowUpRight } from '@ng-icons/bootstrap-icons';
@@ -49,7 +48,7 @@ export class PageEditorComponent {
   deleted = output();
 
   constructor() {
-    this.askSaveService.triggerSave$.pipe(takeUntilDestroyed()).subscribe(() => this.save());
+    this.askSaveService.registerSaveHandler(() => this.save(), inject(DestroyRef));
   }
 
   pageUrl = computed(() => {
@@ -61,12 +60,17 @@ export class PageEditorComponent {
     return url + this.page().Path;
   });
 
-  async save(skipArticle: boolean = false) {
-    this.pagesService.savePage(this.page());
+  async save(skipArticle: boolean = false): Promise<boolean> {
+    try {
+      await this.pagesService.savePage(this.page());
+    } catch {
+      return false;
+    }
     if (!skipArticle) {
       this.saveArticle$.next(undefined);
     }
     this.updatePath.update(i => i+1);
+    return true;
   }
 
   async createArticle() {

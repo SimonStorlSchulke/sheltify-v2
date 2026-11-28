@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, model, OnInit, output } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject, model, OnInit, output, DestroyRef } from '@angular/core';
 import { createEmptyArticle } from '@app/cms-types/cms-type.factory';
 import { ArticleEditorComponent } from '@app/editor/article-editor/article-editor.component';
 import { CheckboxInputComponent } from '@app/forms/checkbox-input/checkbox-input.component';
@@ -50,7 +49,7 @@ export class BlogEditorComponent implements OnInit {
   blogCategories: string[] = [];
 
   constructor() {
-    this.askSaveService.triggerSave$.pipe(takeUntilDestroyed()).subscribe(() => this.save())
+    this.askSaveService.registerSaveHandler(() => this.save(), inject(DestroyRef));
   }
 
 
@@ -75,14 +74,17 @@ export class BlogEditorComponent implements OnInit {
     return `${url}blog/${encodedTitle}`;
   });
 
-  async save(skipArticle: boolean = false) {
-    const page = await firstValueFrom(this.cmsRequestService.saveBlogEntry(this.blog()));
-    if(page) {
-      if(!skipArticle) {
-        this.saveArticle$.next(undefined);
-      }
-      this.blogService.reloadBlogs();
+  async save(skipArticle: boolean = false): Promise<boolean> {
+    try {
+      await firstValueFrom(this.cmsRequestService.saveBlogEntry(this.blog()));
+    } catch {
+      return false;
     }
+    if (!skipArticle) {
+      this.saveArticle$.next(undefined);
+    }
+    this.blogService.reloadBlogs();
+    return true;
   }
 
   async createArticle() {

@@ -1,6 +1,5 @@
 import { Dialog, DialogRef } from '@angular/cdk/dialog';
-import { Component, computed, inject, model, OnInit, signal, TemplateRef, viewChild, ViewContainerRef } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, model, OnInit, signal, TemplateRef, viewChild, ViewContainerRef, DestroyRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { createNewAnimal } from '@app/cms-types/cms-type.factory';
 import { CheckboxInputComponent } from '@app/forms/checkbox-input/checkbox-input.component';
@@ -146,7 +145,7 @@ export class AnimalTableComponent implements OnInit {
   constructor() {
     this.tenantConfigurationService.animalKinds().then(animalKinds => this.animalKinds.set(['alle', ...animalKinds]));
     this.animalService.reloadAnimals();
-    this.askSaveService.triggerSave$.pipe(takeUntilDestroyed()).subscribe((ids) => this.saveOnReroute(ids));
+    this.askSaveService.registerSaveHandler(ids => this.saveOnReroute(ids), inject(DestroyRef));
   }
 
   async ngOnInit() {
@@ -269,20 +268,23 @@ export class AnimalTableComponent implements OnInit {
     await this.saveAnimals(unsavedAnimals);
   }
 
-  private async saveOnReroute(ids: string[]) {
+  private async saveOnReroute(ids: string[]): Promise<boolean> {
     const unsavedAnimals = this.animalList().filter(animal => ids.includes(animal.ID));
-    await this.saveAnimals(unsavedAnimals);
+    return this.saveAnimals(unsavedAnimals);
   }
 
-  private async saveAnimals(unsavedAnimals: CmsAnimal[]) {
+  private async saveAnimals(unsavedAnimals: CmsAnimal[]): Promise<boolean> {
+    let allSaved = true;
     for (const unsavedAnimal of unsavedAnimals) {
       try {
         await this.animalService.save(unsavedAnimal, false);
         this.askSaveService.cleanId(unsavedAnimal.ID);
       } catch (error) {
         console.error(error);
+        allSaved = false;
       }
     }
+    return allSaved;
   }
 
 

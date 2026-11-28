@@ -1,5 +1,4 @@
-import { Component, input, inject, output, ChangeDetectionStrategy, OnInit, effect, DestroyRef, computed } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, input, inject, output, ChangeDetectionStrategy, OnInit, effect, DestroyRef, computed, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Log } from '@app/services/log';
 import { firstValueFrom, lastValueFrom, Subject } from 'rxjs';
@@ -61,12 +60,13 @@ export class AnimalEditorComponent implements OnInit {
   deleted = output();
 
   saveArticle$ = new Subject<{ updateNote: string, pushUpdate: boolean }>();
+  private articleEditor = viewChild(ArticleEditorComponent);
   animalStati: string[] = [];
   animalKinds: string[] = [];
 
 
   constructor() {
-    this.askSaveService.triggerSave$.pipe(takeUntilDestroyed()).subscribe(() => this.saveFromUI());
+    this.askSaveService.registerSaveHandler(() => this.saveFromUI(), inject(DestroyRef));
 
     // The media library opened from here (portrait, image sections in the article) starts
     // filtered to the images of this animal - or of all animals sharing its article.
@@ -83,22 +83,31 @@ export class AnimalEditorComponent implements OnInit {
     this.animalStati = (await this.tenantConfigurationService.animalStati());
   }
 
-  async saveFromUI() {
-    const askForUpdateText = this.animal()?.HomeFoundStatus !== 'yes';
-    const saveOptions = await this.modalService.openFinishable(SaveAnimalComponent, {askForUpdateText});
-    if (!saveOptions) {
-      this.askSaveService.markDirty();
-      return;
-    }
-    this.save(saveOptions.pushUpdate, saveOptions.updateNote);
+  /** The animal and its article are captured up front - a navigation may swap them while the dialog is open. */
+  async saveFromUI(): Promise<boolean> {
+    const animal = this.animal();
+    if (!animal) return false;
+    const articleEditor = this.articleEditor();
+    const askForUpdateText = animal.HomeFoundStatus !== 'yes';
+    const saveOptions = await this.modalService.openFinishable(SaveAnimalComponent, {askForUpdateText, animalName: animal.Name});
+    if (!saveOptions) return false;
+    return this.save(animal, articleEditor, saveOptions.pushUpdate, saveOptions.updateNote);
   }
 
-  async save(pushUpdate: boolean = true, updateNote: string = '') {
-    const savedAnimal = await this.animalService.save(this.animal()!, pushUpdate);
-
-    if (savedAnimal) {
-      this.saved.emit(savedAnimal!);
-      this.saveArticle$.next({updateNote, pushUpdate});
+  private async save(
+    animal: CmsAnimal,
+    articleEditor: ArticleEditorComponent | undefined,
+    pushUpdate: boolean = true,
+    updateNote: string = '',
+  ): Promise<boolean> {
+    try {
+      const savedAnimal = await this.animalService.save(animal, pushUpdate);
+      if (!savedAnimal) return false;
+      await articleEditor?.save({updateNote, pushUpdate});
+      this.saved.emit(savedAnimal);
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -115,7 +124,7 @@ export class AnimalEditorComponent implements OnInit {
     const article: CmsArticle = createEmptyArticle();
     const savedArticle = await firstValueFrom(this.cmsRequestService.saveArticle(article));
     this.animal()!.ArticleID = savedArticle.ID;
-    this.save();
+    await this.save(this.animal()!, undefined);
   }
 
   /** Other animals sharing the article of this animal. Only those can be unlinked from the article. */
@@ -166,7 +175,7 @@ export class AnimalEditorComponent implements OnInit {
 
     if (selectedAnimal) {
       this.animal()!.ArticleID = selectedAnimal.ArticleID;
-      this.save();
+      await this.save(this.animal()!, undefined);
     }
   }
 
