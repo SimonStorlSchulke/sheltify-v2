@@ -5,14 +5,16 @@
   }
 </div>
 
-<ng-select [clearable]="clearable()" [(ngModel)]="twoWayModel" [placeholder]="placeholder()" (ngModelChange)="onInput()">
-  @for (option of options(); track option) {
-    <ng-option [value]="option">
-      {{
-        optionTranslations() ?
-          (optionTranslations()![option] || option)
-          : option
-      }}
-    </ng-option>
-  }
-</ng-select>
+<ng-select
+  [labelForId]="idName()"
+  [items]="items()"
+  bindValue="value"
+  bindLabel="label"
+  [clearable]="clearable()"
+  [(ngModel)]="twoWayModel"
+  [placeholder]="placeholder()"
+  [notFoundText]="notFoundText()"
+  [addTag]="addOptionText() ? addItem : false"
+  [addTagText]="addOptionText() ?? ''"
+  (add)="onAdd($event)"
+  (ngModelChange)="onInput()"/>

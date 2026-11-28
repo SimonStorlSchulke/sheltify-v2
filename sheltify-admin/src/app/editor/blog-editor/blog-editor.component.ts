@@ -57,6 +57,14 @@ export class BlogEditorComponent implements OnInit {
     this.blogCategories = await this.tenantConfigurationService.blogCategories();
   }
 
+  async addCategory(category: string) {
+    try {
+      this.blogCategories = await this.tenantConfigurationService.addBlogCategory(category);
+    } catch {
+      this.blog().Category = '';
+    }
+  }
+
   link = computed(() => {
     let url = this.tenantConfigurationService.config()?.SiteUrl;
     if (!url || this.blog().PublishedAt?.Valid == false) return undefined;

@@ -7,6 +7,7 @@
     <div class="sui grow-1"></div>
     <app-manage-entry-buttons
       [entry]="blog"
+      [publishBlockedReason]="blog.Category ? undefined : 'Zum Publizieren fehlt die Kategorie'"
       (togglePublished)="togglePublished()"
       (delete)="delete()"
     />
@@ -29,9 +30,17 @@
             explanation="Bei höherer Priorität wird dieser Eintrag weiter vorne in der Übersicht angezeigt. Ansonsten werden die neusten Artikel oben angezeigt. Auch negative Werte sind möglich."
           />
 
-          @if (blogCategories) {
-          <app-select-input style="max-width: 300px;" idName="blogCategory" label="Kategorie" [(twoWayModel)]="blog().Category" [options]="blogCategories"/>
-        }
+          <app-select-input
+            style="min-width: 220px; max-width: 300px;"
+            idName="blogCategory"
+            label="Kategorie"
+            [placeholder]="blogCategories.length ? 'Kategorie wählen' : 'Neue Kategorie eintippen'"
+            notFoundText="Noch keine Kategorien - zum Anlegen Namen eintippen"
+            addOptionText="Neue Kategorie anlegen:"
+            explanation="Zum Publizieren wird eine Kategorie benötigt. Neue Kategorien können hier eingetippt oder unter Organisationsdaten → Blogkategorien verwaltet werden."
+            [(twoWayModel)]="blog().Category"
+            [options]="blogCategories"
+            (optionAdded)="addCategory($event)"/>
         </div>
         <app-checkbox-input idName="show-in-menu" label="Als Popup anzeigen" [(twoWayModel)]="blog().ShowPopup"/>
         <app-text-input class="sui w-100" idName="description" [(twoWayModel)]="blog().Description" label="Vorschautext" [long]="true"/>
