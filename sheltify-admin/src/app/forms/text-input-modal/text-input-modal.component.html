@@ -1,19 +1,28 @@
 <div class="sui flex-y gap-2">
-  <p>{{ label }}</p>
+  <label for="text-input-modal-input">{{ label }}</label>
   @if (long) {
     <textarea
+      id="text-input-modal-input"
       [value]="presetText"
       #input
       [placeholder]="placeHolder"
+      [attr.aria-invalid]="!!error()"
+      (input)="error.set(undefined)"
       style="height: min(50dvh, 300px); width: min(70dvh, 400px)"
     ></textarea>
   } @else {
     <input
+      id="text-input-modal-input"
       [value]="presetText"
       #input
       type="text"
       [placeholder]="placeHolder"
+      [attr.aria-invalid]="!!error()"
+      (input)="error.set(undefined)"
     />
+  }
+  @if (error(); as error) {
+    <small class="error" role="alert">{{ error }}</small>
   }
   <div class="sui flex-x gap-2 jc-end">
     <button data-testid="btn-cancel" (click)="cancel()">Abbrechen</button>

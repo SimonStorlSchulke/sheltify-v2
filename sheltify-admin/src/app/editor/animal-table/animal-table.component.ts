@@ -11,7 +11,7 @@ import { SelectInputComponent } from '@app/forms/select-input/select-input.compo
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
 import { TextInputModalComponent } from '@app/forms/text-input-modal/text-input-modal.component';
 import { AlertService } from '@app/services/alert.service';
-import { AnimalService } from '@app/services/animal.service';
+import { AnimalService, validateAnimalName } from '@app/services/animal.service';
 import { AskSaveService } from '@app/services/ask-save.service';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { ModalService } from '@app/services/modal.service';
@@ -293,10 +293,11 @@ export class AnimalTableComponent implements OnInit {
 
   async newAnimal() {
 
-    const name = await this.modalService.openFinishable(TextInputModalComponent, {
-      label: "Name eingeben"
-    });
-    if(!name) return;
+    const name = (await this.modalService.openFinishable(TextInputModalComponent, {
+      label: "Name eingeben",
+      validate: validateAnimalName,
+    }))?.trim();
+    if (!name) return;
 
     const useDefaultAnimalKind = await this.tenantConfigurationService.useDefaultAnimalKind();
 

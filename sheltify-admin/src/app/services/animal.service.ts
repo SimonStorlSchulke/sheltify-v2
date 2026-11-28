@@ -3,6 +3,15 @@ import { firstValueFrom } from 'rxjs';
 import { CmsAnimal, SqlNullTimeNow, SqlNullTimeNull } from 'sheltify-lib/cms-types';
 import { CmsRequestService } from '@app/services/cms-request.service';
 
+/** Same limits as the backend's animal validation. */
+export function validateAnimalName(name: string): string | undefined {
+  const length = name.trim().length;
+  if (length === 0) return 'Bitte einen Namen eingeben';
+  if (length < 2) return 'Der Name muss mindestens 2 Zeichen lang sein';
+  if (length > 32) return 'Der Name darf höchstens 32 Zeichen lang sein';
+  return undefined;
+}
+
 @Service()
 export class AnimalService {
   private cmsRequestService = inject(CmsRequestService);

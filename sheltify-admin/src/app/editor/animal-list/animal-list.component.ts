@@ -6,7 +6,7 @@ import { createNewAnimal } from '@app/cms-types/cms-type.factory';
 import { RadioButtonsInputComponent } from '@app/forms/radio-buttons-input/radio-buttons-input.component';
 import { TextInputModalComponent } from '@app/forms/text-input-modal/text-input-modal.component';
 import { LeftSidebarLayoutComponent } from '@app/layout/left-sidebar-layout/left-sidebar-layout.component';
-import { AnimalService } from '@app/services/animal.service';
+import { AnimalService, validateAnimalName } from '@app/services/animal.service';
 import { ModalService } from '@app/services/modal.service';
 import { TenantConfigurationService } from '@app/services/tenant-configuration.service';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
@@ -90,10 +90,11 @@ export class AnimalListComponent {
 
   async newAnimal() {
 
-    const name = await this.modalService.openFinishable(TextInputModalComponent, {
-      label: "Name eingeben"
-    });
-    if(!name) return;
+    const name = (await this.modalService.openFinishable(TextInputModalComponent, {
+      label: "Name eingeben",
+      validate: validateAnimalName,
+    }))?.trim();
+    if (!name) return;
 
     const useDefaultAnimalKind = await this.tenantConfigurationService.useDefaultAnimalKind();
 

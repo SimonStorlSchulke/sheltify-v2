@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, input, viewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, HostListener, input, viewChild, ChangeDetectionStrategy, signal } from '@angular/core';
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
 import { FinishableDialog } from '@app/services/modal.service';
 
@@ -15,6 +15,10 @@ export class TextInputModalComponent extends FinishableDialog<string>{
   placeHolder = '';
   presetText = '';
   long = false;
+  /** Returns an error message to keep the dialog open, or undefined to accept the value. */
+  validate?: (value: string) => string | undefined;
+
+  error = signal<string | undefined>(undefined);
 
   inputElement = viewChild<ElementRef<HTMLInputElement | HTMLTextAreaElement>>('input');
 
@@ -25,6 +29,13 @@ export class TextInputModalComponent extends FinishableDialog<string>{
   }
 
   finishWithInputValue() {
-    this.finishWith(this.inputElement()?.nativeElement.value ?? '');
+    const value = this.inputElement()?.nativeElement.value ?? '';
+    const error = this.validate?.(value);
+    this.error.set(error);
+    if (error) {
+      this.inputElement()?.nativeElement.focus();
+      return;
+    }
+    this.finishWith(value);
   }
 }
