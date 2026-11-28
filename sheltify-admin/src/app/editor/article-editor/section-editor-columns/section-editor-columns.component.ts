@@ -1,4 +1,4 @@
-import { Component, input, inject, ChangeDetectionStrategy, signal, TemplateRef, viewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, input, inject, ChangeDetectionStrategy, signal, TemplateRef, viewChild } from '@angular/core';
 import { SectionRendererComponent } from '@app/section-renderer/section-renderer.component';
 import { Section, SectionColumns } from 'sheltify-lib/article-types';
 import { ArticleEditorService, typesNotAllowedInColumns } from '@app/editor/article-editor/article-editor.service';
@@ -37,6 +37,7 @@ export class SectionEditorColumnsComponent {
   private modalService = inject(ModalService);
   private askSaveService = inject(AskSaveService);
   private cmsRequestService = inject(CmsRequestService);
+  private cdRef = inject(ChangeDetectorRef);
   readonly articleEditorService = inject(ArticleEditorService);
 
   readonly maxColumns = maxColumns;
@@ -162,6 +163,7 @@ export class SectionEditorColumnsComponent {
     const answer = await this.alertService.openAlert('Sektion wirklich entfernen?', '', ['nein', 'ja']);
     if (answer !== 'ja') return;
     this.editDialog.remove();
+    this.cdRef.markForCheck();
     this.askSaveService.markDirty();
   }
 }

@@ -230,6 +230,7 @@ export class ArticleEditorComponent implements OnInit {
       const index = rows?.indexOf(section) ?? -1;
       if (index >= 0) rows!.splice(index, 1);
     }
+    this.cdRef.markForCheck();
     this.askSaveService.markDirty();
   }
 
