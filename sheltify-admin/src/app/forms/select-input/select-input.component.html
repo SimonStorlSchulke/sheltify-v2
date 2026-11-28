@@ -11,10 +11,10 @@
   bindValue="value"
   bindLabel="label"
   [clearable]="clearable()"
-  [(ngModel)]="twoWayModel"
+  [ngModel]="twoWayModel() || null"
   [placeholder]="placeholder()"
   [notFoundText]="notFoundText()"
   [addTag]="addOptionText() ? addItem : false"
   [addTagText]="addOptionText() ?? ''"
   (add)="onAdd($event)"
-  (ngModelChange)="onInput()"/>
+  (ngModelChange)="onInput($event)"/>
