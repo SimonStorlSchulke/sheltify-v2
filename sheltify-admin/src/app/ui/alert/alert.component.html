@@ -30,7 +30,7 @@
         #btn
         (click)="onButtonClicked(button)"
         [autofocus]="button == 'ok' || button == 'ja'"
-        [class]="button == 'ja' || button == 'ok' ? 'primary' : 'secondary'">
+        [class]="buttonClass(button)">
         {{ button }}
         {{ button == 'ok' || button == 'ja' ? btn.focus() : '' }}
       </button>

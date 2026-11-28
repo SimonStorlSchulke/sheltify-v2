@@ -83,8 +83,8 @@ export class AdministrationComponent {
     await lastValueFrom(this.cmsRequestService.changePassword(userId, newPassword));
   }
 
-  async deleteUser(userId: string) {
-    if (await this.alertService.confirmDelete()) {
+  async deleteUser(userId: string, name: string) {
+    if (await this.alertService.confirmDelete(`Nutzer „${name}“`)) {
       await lastValueFrom(this.cmsRequestService.deleteUser(userId));
     }
   }

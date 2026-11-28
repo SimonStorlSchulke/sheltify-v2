@@ -111,7 +111,7 @@ export class BlogEditorComponent implements OnInit {
   }
 
   async delete() {
-    if (!await this.alertService.confirmDelete()) return;
+    if (!await this.alertService.confirmDelete(`Blogeintrag „${this.blog().Title}“`)) return;
     await firstValueFrom(this.cmsRequestService.deleteBlogEntries([this.blog().ID]));
     this.deleted.emit();
   }

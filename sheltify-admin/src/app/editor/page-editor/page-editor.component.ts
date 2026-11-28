@@ -90,7 +90,7 @@ export class PageEditorComponent {
   }
 
   async delete() {
-    if (!await this.alertService.confirmDelete()) return;
+    if (!await this.alertService.confirmDelete(`Seite „${this.page().Path || 'Startseite'}“`)) return;
     await firstValueFrom(this.cmsRequestService.deletePages([this.page()!.ID]));
     this.deleted.emit();
   }

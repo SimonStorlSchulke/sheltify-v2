@@ -327,6 +327,8 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
       }
     }
     if (unusedSelectedImages.length === 0) return;
+    const what = unusedSelectedImages.length === 1 ? 'Bild' : `${unusedSelectedImages.length} Bilder`;
+    if (!await this.alertService.confirmDelete(what)) return;
 
     try {
       await lastValueFrom(this.cmsRequestSv.deleteImages(unusedSelectedImages));

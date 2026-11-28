@@ -7,18 +7,30 @@ import { ToastComponent, ToastLevel } from '@app/ui/toast/toast.component';
 export class AlertService {
   private modalService = inject(ModalService);
 
-  async openAlert(title: string, message: string, buttons: AlertChoice[] = ['ok']): Promise<AlertChoice | undefined> {
+  async openAlert(
+    title: string,
+    message: string,
+    buttons: AlertChoice[] = ['ok'],
+    type: AlertComponent['type'] = '',
+  ): Promise<AlertChoice | undefined> {
     return (await this.modalService.openFinishable(AlertComponent, {
         title,
         message,
         buttons,
+        type,
       }, 'modal-alert'
     ))?.choice;
   }
 
-  async confirmDelete(): Promise<boolean> {
-    const result = await this.openAlert('Löschen bestätigen', 'Möchten Sie den Eintrag wirklich löschen? Dieser Vorgang kann nicht rückgängig gemacht werden.', ['ja', 'nein']);
-    return result === 'ja';
+  /** @param entry what gets deleted, e.g. 'Tier „Bello“' */
+  async confirmDelete(entry: string): Promise<boolean> {
+    const result = await this.openAlert(
+      `${entry} löschen?`,
+      'Das kann nicht rückgängig gemacht werden.',
+      ['abbrechen', 'löschen'],
+      'warning',
+    );
+    return result === 'löschen';
   }
 
   async openOptionsPrompt(title: string, message: string, options: string[], optionTranslations?: string[]): Promise<string | undefined> {

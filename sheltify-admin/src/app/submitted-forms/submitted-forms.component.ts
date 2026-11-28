@@ -81,7 +81,7 @@ export class SubmittedFormsComponent {
   }
 
   async deleteForm() {
-    if (!(await this.alertService.confirmDelete())) return;
+    if (!(await this.alertService.confirmDelete(`Formular von ${this.selectedForm()!.SenderMail || 'unbekannt'}`))) return;
     await firstValueFrom(
       this.cmsRequestService.deleteSubmittedForms([this.selectedForm()!.ID])
     );

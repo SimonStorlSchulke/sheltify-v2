@@ -45,8 +45,7 @@ export class HomeFoundEditorComponent {
   }
 
   async delete() {
-    const choice = await this.alertService.openAlert('Seite wirklich entfernen?', 'Aktion kann nicht rückgängig gemacht werden', ['ja', 'nein'])
-    if (choice !== 'ja') return;
+    if (!await this.alertService.confirmDelete(`Rückmeldung zu „${this.entry().AnimalName}“`)) return;
     await firstValueFrom(this.cmsRequestService.deleteHomeFoundEntries([this.entry()!.ID]));
     this.modified.emit();
   }

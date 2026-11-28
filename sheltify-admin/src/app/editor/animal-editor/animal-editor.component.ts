@@ -196,7 +196,7 @@ export class AnimalEditorComponent implements OnInit {
   }
 
   async delete() {
-    if (!await this.alertService.confirmDelete()) return;
+    if (!await this.alertService.confirmDelete(`Tier „${this.animal()!.Name}“`)) return;
     await lastValueFrom(this.cmsRequestService.deleteAnimals([this.animal()!.ID]));
     this.deleted.emit();
   }

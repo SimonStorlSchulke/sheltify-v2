@@ -284,7 +284,7 @@ export class AnimalTableComponent implements OnInit {
 
 
   async deleteAnimal(animal: CmsAnimal) {
-    if (!await this.alertService.confirmDelete()) return;
+    if (!await this.alertService.confirmDelete(`Tier „${animal.Name}“`)) return;
 
     await firstValueFrom(this.cmsRequestService.deleteAnimals([animal.ID]));
     this.askSaveService.cleanId(animal.ID);
