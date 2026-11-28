@@ -14,6 +14,7 @@ import RenderSectionAnimalUpdates from 'article-renderer/components/RenderSectio
 import RenderSectionBlogs from 'article-renderer/components/RenderSectionBlogs.svelte';
 import RenderSectionVideo from 'article-renderer/components/RenderSectionVideo.svelte';
 import RenderSectionHomeFound from 'article-renderer/components/RenderSectionHomeFound.svelte';
+import RenderSectionHomeFoundFeedback from 'article-renderer/components/RenderSectionHomeFoundFeedback.svelte';
 import RenderSectionTeamMember from 'article-renderer/components/RenderSectionTeamMember.svelte';
 import "article-renderer/styles/_index.scss"
 import { animalsByArticleId, isAnimalHomeFoundBetween } from 'sheltify-lib/animal-util.ts';
@@ -129,6 +130,9 @@ async function populateDynamicData() {
             break;
           case 'home-found':
             comp = <RenderSectionHomeFound section={section}/>
+            break;
+          case 'home-found-feedback':
+            comp = <RenderSectionHomeFoundFeedback section={section} allAnimalsByArticle={allAnimalsByArticle} client:visible/>;
             break;
           case 'animal-updates':
             comp = <RenderSectionAnimalUpdates section={section}  allAnimalsByArticle={allAnimalsByArticle}/>;

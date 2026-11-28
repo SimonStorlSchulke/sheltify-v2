@@ -45,8 +45,7 @@ export class TenantConfigurationService {
     return this.stringValueToArray('BlogCategories');
   }
 
-  /** Adds a blog category to the tenant configuration and saves it right away. */
-  async addBlogCategory(category: string): Promise<string[]> {
+  async addBlogCategoryAndSave(category: string): Promise<string[]> {
     const config = await firstValueFrom(this.cmsRequestService.getTenantConfiguration());
     const categories = config.BlogCategories ? config.BlogCategories.split(',') : [];
     if (!categories.includes(category)) {

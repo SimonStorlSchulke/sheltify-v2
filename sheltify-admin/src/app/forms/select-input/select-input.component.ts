@@ -41,7 +41,6 @@ export class SelectInputComponent extends InputBaseComponent {
     if (!this.options().includes(item.value)) this.optionAdded.emit(item.value);
   }
 
-  /** ng-select treats '' as a selected value, so an empty model is passed as null and stored as ''. */
   onInput(value: string | null) {
     this.twoWayModel.set(value ?? '');
     this.markDirty();

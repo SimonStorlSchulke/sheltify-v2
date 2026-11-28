@@ -59,7 +59,7 @@ export class BlogEditorComponent implements OnInit {
 
   async addCategory(category: string) {
     try {
-      this.blogCategories = await this.tenantConfigurationService.addBlogCategory(category);
+      this.blogCategories = await this.tenantConfigurationService.addBlogCategoryAndSave(category);
     } catch {
       this.blog().Category = '';
     }
