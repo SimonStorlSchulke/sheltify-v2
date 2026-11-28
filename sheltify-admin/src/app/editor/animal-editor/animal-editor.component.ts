@@ -117,10 +117,10 @@ export class AnimalEditorComponent implements OnInit {
   /** Mirrors the backend's publishing validation, so the button can't fail. */
   publishBlockedReason(animal: CmsAnimal): string | undefined {
     const missing: string[] = [];
-    if (!animal.ArticleID) missing.push('ein Artikel (unten "Artikel erstellen")');
     if (animal.HomeFoundStatus === 'yes') {
       if (!animal.HomeFoundAt?.Valid) missing.push('das Vermittlungsdatum');
     } else {
+      if (!animal.ArticleID) missing.push('ein Artikel (unten "Artikel erstellen")');
       if (animal.Gender !== 'male' && animal.Gender !== 'female') missing.push('das Geschlecht');
       if (!animal.AnimalKind) missing.push('die Tierart');
     }

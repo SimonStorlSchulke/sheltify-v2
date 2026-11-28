@@ -40,18 +40,17 @@ func (a *Animal) Validate() string {
 }
 
 func (a *Animal) ValidateForPublishing() string {
+	// other fields are irrelevant once the animal has found a home, and it is shown without an article
+	if a.HomeFoundStatus == "yes" {
+		if !a.HomeFoundAt.Valid {
+			return "Vermittlungsdatum muss angegeben werden\n"
+		}
+		return ""
+	}
+
 	articleIDErr := ""
 	if a.ArticleID == nil || *a.ArticleID == "" {
 		articleIDErr = "Artikel zum Tier " + a.Name + " muss bestehen\n"
-	}
-
-	if a.HomeFoundStatus == "yes" && !a.HomeFoundAt.Valid {
-		articleIDErr += "Vermittlungsdatum muss angegeben werden\n"
-	}
-
-	// skip validations because other fields are irrelevant if the animal is home found
-	if a.HomeFoundStatus == "yes" {
-		return ""
 	}
 
 	return a.Validate() +
