@@ -18,9 +18,6 @@
     allAnimalsByArticle?: Record<string, CmsAnimal[]>,
   } = $props();
 
-  /** Keep in sync with the collapsed max-height in RenderSectionHomeFoundFeedback.scss. */
-  const collapsedHeight = 300;
-
   /** Newest first, limited to the entries received between From and To (if set). */
   const entries = $derived(
     (section.TempData ?? [])
@@ -32,9 +29,15 @@
   let overflowingIds: Record<string, boolean> = $state({});
   let lightBoxes: Record<string, LightBox> = {};
 
-  /** Marks the card as overflowing when its text is longer than the collapsed card. */
+  /**
+   * Marks the card as overflowing when its text is longer than the collapsed card
+   * (--feedback-collapsed-height, which the site themes may override in px).
+   */
   function measureOverflow(node: HTMLElement, id: string) {
-    const update = () => overflowingIds[id] = node.scrollHeight > collapsedHeight + 1;
+    const update = () => {
+      const collapsedHeight = parseFloat(getComputedStyle(node).getPropertyValue('--feedback-collapsed-height')) || 300;
+      overflowingIds[id] = node.scrollHeight > collapsedHeight + 1;
+    };
     const observer = new ResizeObserver(update);
     observer.observe(node);
     update();

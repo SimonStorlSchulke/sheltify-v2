@@ -260,6 +260,61 @@
 .themable.article .section-file a img {
   opacity: 0.5;
 }
+.themable.article .section-home-found-feedback {
+  --feedback-image-size: 140px;
+  --feedback-collapsed-height: 170px;
+}
+.themable.article .section-home-found-feedback .feedback-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(min(320px, 100%), (100% - 40px) / 3), 1fr));
+  align-items: start;
+  gap: 20px;
+}
+.themable.article .section-home-found-feedback .feedback-card .feedback-image {
+  height: auto;
+  min-height: var(--feedback-image-size);
+}
+.themable.article .section-home-found-feedback .feedback-card .feedback-image img {
+  position: absolute;
+  inset: 0;
+}
+.themable.article .section-home-found-feedback .feedback-text {
+  padding: 16px 20px;
+}
+.themable.article .section-home-found-feedback .feedback-text h3 {
+  margin-bottom: 4px;
+  font-size: 1.15rem;
+}
+.themable.article .section-home-found-feedback .feedback-card.overflowing .feedback-text {
+  padding-bottom: 36px;
+}
+.themable.article .section-home-found-feedback .feedback-card .feedback-toggle {
+  height: 64px;
+  padding-bottom: 6px;
+}
+@media (max-width: 700px) {
+  .themable.article .section-home-found-feedback {
+    --feedback-image-size: 120px;
+    --feedback-collapsed-height: 160px;
+  }
+  .themable.article .section-home-found-feedback .feedback-card {
+    flex-direction: row;
+  }
+  .themable.article .section-home-found-feedback .feedback-card .feedback-image {
+    flex-basis: var(--feedback-image-size);
+    width: var(--feedback-image-size);
+    height: auto;
+    min-height: var(--feedback-image-size);
+    aspect-ratio: auto;
+  }
+  .themable.article .section-home-found-feedback .feedback-text {
+    flex: 1 1 0;
+    padding: 12px 14px;
+  }
+  .themable.article .section-home-found-feedback .feedback-card.has-image .feedback-toggle {
+    left: var(--feedback-image-size);
+  }
+}
 .themable.article .section-team-member .teammember {
   align-items: center;
 }

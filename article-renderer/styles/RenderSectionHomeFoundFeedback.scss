@@ -1,6 +1,7 @@
 .section-home-found-feedback {
-  // keep in sync with collapsedHeight in RenderSectionHomeFoundFeedback.svelte
+  // site themes may override these (the component reads --feedback-collapsed-height in px)
   --feedback-collapsed-height: 300px;
+  --feedback-image-size: 300px;
   --feedback-card-bg: #eee;
 
   .feedback-list {
@@ -21,9 +22,9 @@
 
   .feedback-card .feedback-image {
     position: relative;
-    flex: 0 0 var(--feedback-collapsed-height);
-    width: var(--feedback-collapsed-height);
-    height: var(--feedback-collapsed-height);
+    flex: 0 0 var(--feedback-image-size);
+    width: var(--feedback-image-size);
+    height: var(--feedback-image-size);
     margin: 0;
     padding: 0;
     border: none;
@@ -83,7 +84,7 @@
 
   .feedback-card .feedback-toggle {
     position: absolute;
-    left: var(--feedback-collapsed-height);
+    left: var(--feedback-image-size);
     right: 0;
     bottom: 0;
     display: flex;
