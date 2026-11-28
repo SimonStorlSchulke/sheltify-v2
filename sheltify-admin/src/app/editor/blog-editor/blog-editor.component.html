@@ -7,7 +7,6 @@
     <div class="sui grow-1"></div>
     <app-manage-entry-buttons
       [entry]="blog"
-      (save)="save()"
       (togglePublished)="togglePublished()"
       (delete)="delete()"
     />
@@ -24,6 +23,7 @@
         <div class="sui flex-x gap-2 wrap">
           <app-number-input
             [(twoWayModel)]="blog().Priority"
+            [integer]="true" [min]="-10000" [max]="10000"
             idName="priority"
             label="Priorität"
             explanation="Bei höherer Priorität wird dieser Eintrag weiter vorne in der Übersicht angezeigt. Ansonsten werden die neusten Artikel oben angezeigt. Auch negative Werte sind möglich."

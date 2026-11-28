@@ -1,4 +1,4 @@
-import { Component, input, model, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, model, ChangeDetectionStrategy, computed, OnDestroy, signal } from '@angular/core';
 import { InputBaseComponent } from '@app/forms/input-base.component';
 
 @Component({
@@ -8,19 +8,60 @@ import { InputBaseComponent } from '@app/forms/input-base.component';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../form-base.component.scss', './number-input.component.scss']
 })
-export class NumberInputComponent extends InputBaseComponent {
+export class NumberInputComponent extends InputBaseComponent implements OnDestroy {
   placeholder = input<string>();
   long = input<boolean>(false);
   twoWayModel = model<number | undefined>(undefined);
   min = input<number>(0);
   max = input<number>(100);
   stepSize = input<number>(1);
+  integer = input<boolean>(false);
+  /** Names the field in error messages when it has no visible label. */
+  fieldName = input<string>();
+
+  /** Invalid input is shown but not written to the model. */
+  error = signal<string | undefined>(undefined);
+
+  displayValue = computed(() => {
+    const value = this.twoWayModel();
+    return value === undefined || value === null ? '' : String(value).replace('.', ',');
+  });
 
   onInput(event: Event) {
     this.markDirty();
-    const numberString = (event.target as HTMLInputElement).value;
-    const value = numberString ? parseFloat(numberString) : undefined;
-    this.twoWayModel.set(value);
+    const text = (event.target as HTMLInputElement).value.trim();
+    if (text === '') {
+      this.setError(undefined);
+      this.twoWayModel.set(undefined);
+      return;
+    }
+
+    const value = this.parse(text);
+    const error = this.validate(value);
+    this.setError(error);
+    if (!error) this.twoWayModel.set(value);
   }
 
+  ngOnDestroy() {
+    this.setError(undefined);
+  }
+
+  private parse(text: string): number {
+    return /^-?\d+([.,]\d+)?$/.test(text) ? parseFloat(text.replace(',', '.')) : NaN;
+  }
+
+  private validate(value: number): string | undefined {
+    if (Number.isNaN(value)) return this.integer() ? 'Bitte eine ganze Zahl eingeben' : 'Bitte eine Zahl eingeben (z.B. 12,5)';
+    if (this.integer() && !Number.isInteger(value)) return 'Bitte eine ganze Zahl eingeben';
+    if (value < this.min()) return `Mindestens ${this.min()}`;
+    if (value > this.max()) return `Höchstens ${this.max()}`;
+    return undefined;
+  }
+
+  private setError(error: string | undefined) {
+    this.error.set(error);
+    this.askSaveService.setInvalid(this.fieldKey, error ? (this.fieldName() ?? (this.label() || this.idName())) : undefined);
+  }
+
+  private readonly fieldKey = Symbol();
 }

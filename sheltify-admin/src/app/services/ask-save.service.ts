@@ -12,6 +12,7 @@ export class AskSaveService {
   readonly saving = signal(false);
   private readonly dirtyIds = new Set<string>();
   private readonly saveHandlers = new Set<SaveHandler>();
+  private readonly invalidFields = new Map<symbol, string>();
 
   /** Registers the save logic of an editor for as long as the editor lives. */
   registerSaveHandler(handler: SaveHandler, destroyRef: DestroyRef) {
@@ -46,9 +47,23 @@ export class AskSaveService {
     this.dirty.set(this.dirtyIds.size > 0);
   }
 
+  /** Marks a form field as holding a value that can't be saved. Pass no label once it is valid again. */
+  setInvalid(field: symbol, label: string | undefined) {
+    if (label === undefined) {
+      this.invalidFields.delete(field);
+    } else {
+      this.invalidFields.set(field, label);
+    }
+  }
+
   /** Runs all registered save handlers. Stays dirty unless all of them succeed. */
   async save(): Promise<boolean> {
     if (this.saving()) return false;
+    if (this.invalidFields.size > 0) {
+      const labels = [...new Set(this.invalidFields.values())].join(', ');
+      await this.alertService.openAlert('Speichern nicht möglich', `Bitte zuerst die ungültigen Eingaben korrigieren: ${labels}`);
+      return false;
+    }
     const ids = Array.from(this.dirtyIds);
     this.saving.set(true);
     try {

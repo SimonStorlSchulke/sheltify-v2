@@ -2,4 +2,13 @@
 
 input {
   max-width: 96px;
+
+  &.invalid {
+    outline: 2px solid $error;
+  }
+}
+
+.error {
+  color: $error;
+  max-width: 160px;
 }

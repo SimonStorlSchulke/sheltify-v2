@@ -6,4 +6,17 @@
 </div>
 
 
-<input [id]="idName()" [name]="idName()" type="number" [step]="stepSize()" [min]="min()" [max]="max()" [value]="twoWayModel()" (input)="onInput($event)" [placeholder]="placeholder() ?? ''">
+<input
+  [id]="idName()"
+  [name]="idName()"
+  type="text"
+  [attr.inputmode]="integer() && min() >= 0 ? 'numeric' : 'decimal'"
+  [class.invalid]="!!error()"
+  [attr.aria-invalid]="!!error()"
+  [attr.aria-describedby]="error() ? idName() + '-error' : null"
+  [value]="displayValue()"
+  (input)="onInput($event)"
+  [placeholder]="placeholder() ?? ''">
+@if (error(); as error) {
+  <small class="error" [id]="idName() + '-error'">{{ error }}</small>
+}

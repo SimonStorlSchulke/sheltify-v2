@@ -25,7 +25,7 @@ import { TenantConfigurationService } from '@app/services/tenant-configuration.s
 export class TenantConfigurationComponent implements OnInit {
   private cmsRequestService = inject(CmsRequestService);
   private tenantConfigurationService = inject(TenantConfigurationService);
-  private askSaveService = inject(AskSaveService);
+  protected askSaveService = inject(AskSaveService);
 
   options = model<CmsTenantConfiguration | undefined>(undefined);
   isAdmin = inject(AuthService).isAdmin();

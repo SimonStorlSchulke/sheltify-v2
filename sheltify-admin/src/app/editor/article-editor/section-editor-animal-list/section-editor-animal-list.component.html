@@ -3,6 +3,7 @@
     <app-number-input
       idName="amount" label="Maximal angezeigte Anzahl (freilassen für alle)"
       [(twoWayModel)]="section().Content.MaxNumber"
+      [integer]="true" [max]="1000"
     />
 
     <div class="sui flex-x gap-3 wrap">

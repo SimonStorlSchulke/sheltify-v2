@@ -1,7 +1,7 @@
 <div class="sui p-2 flex-y gap-2">
   <div class="sui flex-x jc-space-between">
     <h1>Tiertabelle</h1>
-    <button class="primary" (click)="saveEditedAnimals()" [disabled]="!askSaveService.dirty()">Speichern</button>
+    <button class="primary" (click)="askSaveService.save()" [disabled]="!askSaveService.dirty() || askSaveService.saving()">Speichern</button>
   </div>
 
   <div class="table-toolbar">
@@ -96,10 +96,10 @@
                     <app-date-picker [editedId]="animal.ID" [idName]="animal.ID + '-birthday'" label="" mode="SqlNullTime" [(twoWayModelSqlNullTime)]="animal.Birthday"/>
                   }
                   @case ('weight') {
-                    <app-number-input [editedId]="animal.ID" [idName]="animal.ID + '-weight'" label="" [stepSize]="0.25" [max]="200" [(twoWayModel)]="animal.WeightKg"/>
+                    <app-number-input [editedId]="animal.ID" [idName]="animal.ID + '-weight'" label="" fieldName="Gewicht" [stepSize]="0.25" [max]="200" [(twoWayModel)]="animal.WeightKg"/>
                   }
                   @case ('shoulderHeight') {
-                    <app-number-input [editedId]="animal.ID" [idName]="animal.ID + '-shoulderheight'" label="" [(twoWayModel)]="animal.ShoulderHeightCm"/>
+                    <app-number-input [editedId]="animal.ID" [idName]="animal.ID + '-shoulderheight'" label="" fieldName="Schulterhöhe" [integer]="true" [max]="150" [(twoWayModel)]="animal.ShoulderHeightCm"/>
                   }
                   @case ('castrated') {
                     <app-checkbox-input [editedId]="animal.ID" [idName]="animal.ID + '-kastriert'" label="" [(nullBoolModel)]="animal.Castrated"/>
@@ -162,7 +162,7 @@
                     <app-text-input [editedId]="animal.ID" [idName]="animal.ID + '-patrons'" label="" [(twoWayModel)]="animal.Patrons"/>
                   }
                   @case ('priority') {
-                    <app-number-input [editedId]="animal.ID" [idName]="animal.ID + '-priority'" label="" [(twoWayModel)]="animal.Priority"/>
+                    <app-number-input [editedId]="animal.ID" [idName]="animal.ID + '-priority'" label="" fieldName="Priorität" [integer]="true" [min]="-10000" [max]="10000" [(twoWayModel)]="animal.Priority"/>
                   }
                 }
               </td>

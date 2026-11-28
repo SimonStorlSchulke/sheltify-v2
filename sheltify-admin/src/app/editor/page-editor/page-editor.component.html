@@ -11,7 +11,6 @@
 
     <app-manage-entry-buttons
       [entry]="page"
-      (save)="save()"
       (togglePublished)="togglePublished()"
       (delete)="delete()"
     />
@@ -39,7 +38,7 @@
           </div>
         </div>
         <div class="sui flex-x gap-2 wrap">
-          <app-number-input idName="priority" label="Priorität" explanation="Bei höherer Priorität wird diese Seite weiter vorne im Header angezeigt. Auch negative Werte sind möglich. Es ist zu empfehlen in Zehnerschritten zu arbeiten, damit man notfalls Seiten dazwischenschieben kann." [(twoWayModel)]="page().Priority"/>
+          <app-number-input idName="priority" label="Priorität" [integer]="true" [min]="-10000" [max]="10000" explanation="Bei höherer Priorität wird diese Seite weiter vorne im Header angezeigt. Auch negative Werte sind möglich. Es ist zu empfehlen in Zehnerschritten zu arbeiten, damit man notfalls Seiten dazwischenschieben kann." [(twoWayModel)]="page().Priority"/>
           <app-checkbox-input idName="show-in-menu" label="In Header-Menü anzeigen" [(twoWayModel)]="page().ShowInMenu"/>
           <app-checkbox-input idName="show-in-footer" label="Im Footer verlinken" [(twoWayModel)]="page().LinkInFooter"/>
         </div>

@@ -12,14 +12,13 @@ import { AskSaveService } from '@app/services/ask-save.service';
 export class ManageEntryButtonsComponent {
   entry = input<{PublishedAt?: SqlNullTime}>();
   togglePublished = output();
-  save = output();
   delete = output();
   private askSaveService = inject(AskSaveService);
 
   dirty = this.askSaveService.dirty;
+  saving = this.askSaveService.saving;
 
   triggerSave() {
-    this.save.emit();
-    this.askSaveService.clean();
+    this.askSaveService.save();
   }
 }

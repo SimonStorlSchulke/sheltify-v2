@@ -18,6 +18,13 @@ import { AuthService, CmsUser } from './auth.service';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map, timer, tap, OperatorFunction, lastValueFrom, Subject, firstValueFrom, defer } from 'rxjs';
 
+/** The backend answers errors with plain text, which HttpClient fails to parse as JSON. */
+function errorMessage(e: any): string {
+  const body = e?.error;
+  const text = typeof body === 'string' ? body : body?.text ?? body?.message;
+  if (typeof text === 'string' && text.trim() !== '') return text.trim();
+  return e?.status ? `Anfrage fehlgeschlagen (${e.status} ${e.statusText ?? ''})`.trim() : 'Anfrage fehlgeschlagen';
+}
 
 export type CollectionResult<T> = {
   results: T[] | null,
@@ -482,12 +489,7 @@ export class CmsRequestService {
           },
           error: (e) => {
             console.log(e.error);
-            this.alertService.openToast(
-              e.error.replace ? e.error.replace("\n", "<br>") : '',
-              "Fehler",
-              'error',
-              //{enableHtml: true, timeOut: 2500}
-            );
+            this.alertService.openToast(errorMessage(e).replaceAll('\n', '<br>'), "Fehler", 'error');
           },
           finalize: () => {
             timerSub.unsubscribe();

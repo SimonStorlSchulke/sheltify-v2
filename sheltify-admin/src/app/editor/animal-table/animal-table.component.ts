@@ -145,7 +145,7 @@ export class AnimalTableComponent implements OnInit {
   constructor() {
     this.tenantConfigurationService.animalKinds().then(animalKinds => this.animalKinds.set(['alle', ...animalKinds]));
     this.animalService.reloadAnimals();
-    this.askSaveService.registerSaveHandler(ids => this.saveOnReroute(ids), inject(DestroyRef));
+    this.askSaveService.registerSaveHandler(ids => this.saveDirtyAnimals(ids), inject(DestroyRef));
   }
 
   async ngOnInit() {
@@ -263,13 +263,8 @@ export class AnimalTableComponent implements OnInit {
     this.askSaveService.markDirty(animal.ID);
   }
 
-  async saveEditedAnimals() {
-    const unsavedAnimals = this.animalList().filter(animal => this.askSaveService.getDirtyIds().has(animal.ID));
-    await this.saveAnimals(unsavedAnimals);
-  }
-
-  private async saveOnReroute(ids: string[]): Promise<boolean> {
-    const unsavedAnimals = this.animalList().filter(animal => ids.includes(animal.ID));
+  private async saveDirtyAnimals(ids: string[]): Promise<boolean> {
+    const unsavedAnimals = this.animalService.animals().filter(animal => ids.includes(animal.ID));
     return this.saveAnimals(unsavedAnimals);
   }
 

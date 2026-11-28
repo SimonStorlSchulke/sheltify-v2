@@ -3,6 +3,7 @@
   <app-number-input
     idName="amount" label="Tage"
     [(twoWayModel)]="section().Content.days"
+    [integer]="true" [max]="365"
   />
 
   <app-select-input

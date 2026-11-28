@@ -24,7 +24,7 @@ import { CmsRequestService } from '@app/services/cms-request.service';
 export class HomeFoundEditorComponent {
   private alertService = inject(AlertService);
   private cmsRequestService = inject(CmsRequestService);
-  private askSaveService = inject(AskSaveService);
+  protected askSaveService = inject(AskSaveService);
 
   entry = input.required<CmsHomeFoundEntry>();
 
