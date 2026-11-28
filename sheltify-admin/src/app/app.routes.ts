@@ -31,7 +31,7 @@ export const routes: Routes = [
       {path: "blog/:id", component: BlogListComponent, canActivate: [AuthGuard], canDeactivate: [askSaveGuard], resolve: {blog: blogResolver}},
       {path: "rueckmeldungen", component: HomeFoundListComponent, canActivate: [AuthGuard]},
       {path: "rueckmeldungen/:id", component: HomeFoundListComponent, canActivate: [AuthGuard], canDeactivate: [askSaveGuard], resolve: {entry: homeFoundResolver}},
-      {path: "media", component: MediaLibraryComponent, canActivate: [AuthGuard]},
+      {path: "media", component: MediaLibraryComponent, canActivate: [AuthGuard], canDeactivate: [askSaveGuard]},
       {path: "optionen", component: TenantConfigurationComponent, canActivate: [AuthGuard], canDeactivate: [askSaveGuard]},
       {path: "tiere", component: AnimalListComponent, canActivate: [AuthGuard]},
       {path: "tiertabelle", component: AnimalTableComponent, canActivate: [AuthGuard], canDeactivate: [askSaveGuard]},

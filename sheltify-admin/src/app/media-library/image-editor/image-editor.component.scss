@@ -61,6 +61,20 @@
 
 }
 
+.save-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-bottom: 8px;
+  background: $neutral0;
+}
+
+.unsaved-hint {
+  color: $warning;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
 .tags-label {
   font-size: 0.8rem;
   font-weight: bold;

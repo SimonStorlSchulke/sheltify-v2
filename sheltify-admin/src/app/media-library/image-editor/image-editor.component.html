@@ -1,3 +1,11 @@
+@let unsaved = !isModal && askSaveService.dirty();
+<div class="save-bar sui flex-x ai-center gap-2">
+  <button class="primary sui grow-1" data-testid="btn-save-image" [disabled]="askSaveService.saving()" (click)="save()">Speichern</button>
+  @if (unsaved) {
+    <span class="unsaved-hint" role="status">Nicht gespeichert</span>
+  }
+</div>
+
 @if (image()?.NonImage) {
   {{ image().Title }}
 } @else {
@@ -53,7 +61,7 @@
   />
 
   <app-text-input
-    idName="title"
+    idName="description"
     label="Beschreibung"
     [long]="true"
     explanation="Wird z.B. in Gallerien unter dem Bild angezeigt"
@@ -71,6 +79,7 @@
         <ng-select
           [notFoundText]="'keine'"
           [(ngModel)]="selectedTags"
+          (change)="markDirty()"
           [multiple]="true"
           placeholder="...Tags zuweisen"
         >
@@ -86,7 +95,7 @@
   <span class="tags-label">Tiere</span>
   <span class="sui flex-x gap-1">
       <div class="tag-selector sui flex-x">
-        <ng-select [notFoundText]="'keine'" [(ngModel)]="selectedAnimals" [multiple]="true" placeholder="...Tiere zuweisen">
+        <ng-select [notFoundText]="'keine'" [(ngModel)]="selectedAnimals" (change)="markDirty()" [multiple]="true" placeholder="...Tiere zuweisen">
           @for (animal of animalService.animals(); track animal) {
             <ng-option [value]="animal.Name">
               {{ animal.Name }}
@@ -97,7 +106,6 @@
   </span>
 </div>
 
-<button class="primary sui w-100" (click)="save()">Speichern</button>
 
 @if(showFullscreenImg()) {
   <div class="img-fullscreen" (click)="showFullscreenImg.set(false)">

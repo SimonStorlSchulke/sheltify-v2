@@ -1,11 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, model, ModelSignal, OnInit, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, model, ModelSignal, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TagsManagerComponent } from '@app/editor/tags-manager/tags-manager.component';
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
 import { LoaderService } from '@app/layout/loader/loader.service';
 import { AlertService } from '@app/services/alert.service';
 import { AnimalService } from '@app/services/animal.service';
+import { AskSaveService } from '@app/services/ask-save.service';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { ImageConverterService } from '@app/services/image-converter.service';
 import { FinishableDialog, ModalService } from '@app/services/modal.service';
@@ -42,6 +43,8 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
   private loaderService = inject(LoaderService);
   private imageConverterService = inject(ImageConverterService);
   private alertService = inject(AlertService);
+  protected askSaveService = inject(AskSaveService);
+  private destroyRef = inject(DestroyRef);
 
   openedAsModalImage?: CmsImage;
   image = model<CmsImage>() as ModelSignal<CmsImage>; //Workaround for modalService manually setting image
@@ -65,6 +68,9 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
   }
 
   async ngOnInit() {
+    if (!this.isModal) {
+      this.askSaveService.registerSaveHandler(() => this.updateMedia(), this.destroyRef);
+    }
     await this.setModalImage();
     this.selectedTags.set(this.image().MediaTags.map(tag => tag.ID));
   }
@@ -78,20 +84,30 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
   }
 
   async save() {
-    await this.updateMedia();
     if (this.isModal) {
-      this.finishWith(this.image());
+      if (await this.updateMedia()) this.finishWith(this.image());
+    } else {
+      await this.askSaveService.save();
     }
   }
 
-  async updateMedia() {
+  async updateMedia(): Promise<boolean> {
     const img = this.image();
     img.MediaTags = this.tagsService.availableTags().filter(tag => this.selectedTags().includes(tag.ID));
     img.TaggedAnimals = this.animalService.animals().filter(animal => this.selectedAnimals().includes(animal.Name));
-    const editedImage = await this.cmsRequestSv.updateMedia(img);
-    if (editedImage) {
-      this.editedImage.emit(editedImage)
+    try {
+      const editedImage = await this.cmsRequestSv.updateMedia(img);
+      if (editedImage) {
+        this.editedImage.emit(editedImage)
+      }
+      return true;
+    } catch {
+      return false;
     }
+  }
+
+  markDirty() {
+    if (!this.isModal) this.askSaveService.markDirty();
   }
 
   editFocusPoint() {
@@ -101,13 +117,15 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
   setFocusPointOrFullscreen(event: MouseEvent) {
     if (!this.editFocusMode) {
       this.showFullscreenImg.set(true);
-    };
+      return;
+    }
     const rect = (event.target as HTMLElement).getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width;
     const y = (event.clientY - rect.top) / rect.height;
     this.editFocusMode = false;
     this.image().FocusX = x;
     this.image().FocusY = y;
+    this.markDirty();
   }
 
   isSvgImage = isSvgImage;

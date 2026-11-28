@@ -11,6 +11,8 @@ export abstract class InputBaseComponent {
   explanation = input<string>();
   label = input.required<string>();
   editedId = input<string>();
+  /** Off for inputs that don't edit content, like search fields. */
+  tracksChanges = input<boolean>(true);
 
   abstract twoWayModel: ModelSignal<any>;
 
@@ -18,6 +20,7 @@ export abstract class InputBaseComponent {
   askSaveService = inject(AskSaveService);
 
   markDirty() {
+    if (!this.tracksChanges()) return;
     this.askSaveService.markDirty(this.editedId());
   }
 

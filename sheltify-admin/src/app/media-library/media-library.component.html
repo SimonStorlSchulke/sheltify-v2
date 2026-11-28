@@ -53,7 +53,7 @@
     <div class="sui flex-y gap-2 grow-1 py-3">
       <h1>Medien</h1>
       <div class="sui flex-x gap-2 ai-center jc-space-between">
-        <app-text-input class="search-input" data-testid="input-search-images" idName="media-search" label=""
+        <app-text-input class="search-input" data-testid="input-search-images" idName="media-search" label="" [tracksChanges]="false"
                         placeholder="Suche nach Titel, Tags oder Tieren..."
                         [twoWayModel]="searchQuery()" (twoWayModelChange)="onSearchChange($event ?? '')"/>
         <div class="sui flex-x gap-2">

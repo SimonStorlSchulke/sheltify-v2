@@ -14,6 +14,12 @@ export class AskSaveService {
   private readonly saveHandlers = new Set<SaveHandler>();
   private readonly invalidFields = new Map<symbol, string>();
 
+  constructor() {
+    window.addEventListener('beforeunload', event => {
+      if (this.dirty()) event.preventDefault();
+    });
+  }
+
   /** Registers the save logic of an editor for as long as the editor lives. */
   registerSaveHandler(handler: SaveHandler, destroyRef: DestroyRef) {
     this.saveHandlers.add(handler);

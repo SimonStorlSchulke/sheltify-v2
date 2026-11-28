@@ -9,6 +9,7 @@ import { MediaEntryComponent } from '@app/media-library/media-entry/media-entry.
 import { UnusedMediafilesComponent } from '@app/media-library/unused-mediafiles/unused-mediafiles.component';
 import { AlertService } from '@app/services/alert.service';
 import { AnimalService } from '@app/services/animal.service';
+import { AskSaveService } from '@app/services/ask-save.service';
 import { AuthService } from '@app/services/auth.service';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { ImageConverterService } from '@app/services/image-converter.service';
@@ -59,6 +60,7 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
   private modalService = inject(ModalService);
   private alertService = inject(AlertService);
   private cdRef = inject(ChangeDetectorRef);
+  private askSaveService = inject(AskSaveService);
 
   selectedTags = signal<string[]>([]);
   selectedAnimals = signal<CmsAnimal[]>([]);
@@ -205,7 +207,15 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
     }
   }
 
-  toggleSelect(id: string, e: MouseEvent, currentImageList: CmsImage[]) {
+  async toggleSelect(id: string, e: MouseEvent, currentImageList: CmsImage[]) {
+    // in the picker, pending changes belong to the editor the library was opened from
+    if (!this.isModal && id !== this.activeImageId()) {
+      const hadChanges = this.askSaveService.dirty();
+      if (!await this.askSaveService.askSave()) return;
+      // edits are made on the listed image itself - reload to drop discarded ones
+      if (hadChanges) this.refreshImages.update(i => i + 1);
+    }
+
     this.selectedImageIds.update(ids => {
       if (e.shiftKey) {
         const allIds = currentImageList.map(i => i.ID);
