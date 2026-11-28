@@ -88,8 +88,11 @@ export class AnimalEditorComponent implements OnInit {
     const animal = this.animal();
     if (!animal) return false;
     const articleEditor = this.articleEditor();
-    const askForUpdateText = animal.HomeFoundStatus !== 'yes';
-    const saveOptions = await this.modalService.openFinishable(SaveAnimalComponent, {askForUpdateText, animalName: animal.Name});
+    // update notes only appear in "Tierupdates" sections, which list unadopted animals with an article
+    if (!animal.ArticleID || animal.HomeFoundStatus === 'yes') {
+      return this.save(animal, articleEditor, false);
+    }
+    const saveOptions = await this.modalService.openFinishable(SaveAnimalComponent, {animalName: animal.Name});
     if (!saveOptions) return false;
     return this.save(animal, articleEditor, saveOptions.pushUpdate, saveOptions.updateNote);
   }
