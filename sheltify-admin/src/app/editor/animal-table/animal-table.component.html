@@ -96,10 +96,10 @@
                     <app-date-picker [editedId]="animal.ID" [idName]="animal.ID + '-birthday'" label="" mode="SqlNullTime" [(twoWayModelSqlNullTime)]="animal.Birthday"/>
                   }
                   @case ('weight') {
-                    <app-number-input [editedId]="animal.ID" [idName]="animal.ID + '-weight'" label="" fieldName="Gewicht" [stepSize]="0.25" [max]="200" [(twoWayModel)]="animal.WeightKg"/>
+                    <app-number-input [editedId]="animal.ID" [idName]="animal.ID + '-weight'" label="" fieldName="Gewicht" [zeroMeansUnknown]="true" [stepSize]="0.25" [max]="200" [(twoWayModel)]="animal.WeightKg"/>
                   }
                   @case ('shoulderHeight') {
-                    <app-number-input [editedId]="animal.ID" [idName]="animal.ID + '-shoulderheight'" label="" fieldName="Schulterhöhe" [integer]="true" [max]="150" [(twoWayModel)]="animal.ShoulderHeightCm"/>
+                    <app-number-input [editedId]="animal.ID" [idName]="animal.ID + '-shoulderheight'" label="" fieldName="Schulterhöhe" [zeroMeansUnknown]="true" [integer]="true" [max]="150" [(twoWayModel)]="animal.ShoulderHeightCm"/>
                   }
                   @case ('castrated') {
                     <app-checkbox-input [editedId]="animal.ID" [idName]="animal.ID + '-kastriert'" label="" [(nullBoolModel)]="animal.Castrated"/>

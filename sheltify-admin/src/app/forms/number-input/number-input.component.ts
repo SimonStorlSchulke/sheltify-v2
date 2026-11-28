@@ -18,13 +18,17 @@ export class NumberInputComponent extends InputBaseComponent implements OnDestro
   integer = input<boolean>(false);
   /** Names the field in error messages when it has no visible label. */
   fieldName = input<string>();
+  /** For values stored as 0 when unknown: 0 is shown as an empty field and an empty field is stored as 0. */
+  zeroMeansUnknown = input<boolean>(false);
 
   /** Invalid input is shown but not written to the model. */
   error = signal<string | undefined>(undefined);
 
   displayValue = computed(() => {
     const value = this.twoWayModel();
-    return value === undefined || value === null ? '' : String(value).replace('.', ',');
+    if (value === undefined || value === null) return '';
+    if (value === 0 && this.zeroMeansUnknown()) return '';
+    return String(value).replace('.', ',');
   });
 
   onInput(event: Event) {
@@ -32,7 +36,7 @@ export class NumberInputComponent extends InputBaseComponent implements OnDestro
     const text = (event.target as HTMLInputElement).value.trim();
     if (text === '') {
       this.setError(undefined);
-      this.twoWayModel.set(undefined);
+      this.twoWayModel.set(this.zeroMeansUnknown() ? 0 : undefined);
       return;
     }
 
@@ -53,6 +57,7 @@ export class NumberInputComponent extends InputBaseComponent implements OnDestro
   private validate(value: number): string | undefined {
     if (Number.isNaN(value)) return this.integer() ? 'Bitte eine ganze Zahl eingeben' : 'Bitte eine Zahl eingeben (z.B. 12,5)';
     if (this.integer() && !Number.isInteger(value)) return 'Bitte eine ganze Zahl eingeben';
+    if (value === 0 && this.zeroMeansUnknown()) return 'Leer lassen, wenn unbekannt';
     if (value < this.min()) return `Mindestens ${this.min()}`;
     if (value > this.max()) return `Höchstens ${this.max()}`;
     return undefined;

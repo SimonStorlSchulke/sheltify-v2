@@ -16,7 +16,7 @@
   [attr.aria-describedby]="error() ? idName() + '-error' : null"
   [value]="displayValue()"
   (input)="onInput($event)"
-  [placeholder]="placeholder() ?? ''">
+  [placeholder]="placeholder() ?? (zeroMeansUnknown() ? 'unbekannt' : '')">
 @if (error(); as error) {
   <small class="error" [id]="idName() + '-error'">{{ error }}</small>
 }
