@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ActivatedRouteSnapshot, ResolveFn, Router } from '@angular/router';
 import { createNewBlog } from '@app/cms-types/cms-type.factory';
+import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 import { BlogEditorComponent } from '@app/editor/blog-editor/blog-editor.component';
 import { RadioButtonsInputComponent } from '@app/forms/radio-buttons-input/radio-buttons-input.component';
 import { TextInputModalComponent } from '@app/forms/text-input-modal/text-input-modal.component';
@@ -25,6 +26,7 @@ export const blogResolver: ResolveFn<CmsBlogEntry> = (route: ActivatedRouteSnaps
   imports: [
     DatePipe,
     BlogEditorComponent,
+    BtIconComponent,
     LeftSidebarLayoutComponent,
     RadioButtonsInputComponent,
   ],
