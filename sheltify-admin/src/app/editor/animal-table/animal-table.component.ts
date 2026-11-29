@@ -17,6 +17,7 @@ import { CmsRequestService } from '@app/services/cms-request.service';
 import { ModalService } from '@app/services/modal.service';
 import { TenantConfigurationService } from '@app/services/tenant-configuration.service';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
+import { AnimalFilter, AnimalFilterComponent, defaultAnimalFilter, matchesAnimalFilter } from '../animal-filter/animal-filter.component';
 import { firstValueFrom } from 'rxjs';
 import { CmsAnimal, SqlNullTimeNow } from 'sheltify-lib/dist/cms-types';
 
@@ -53,6 +54,7 @@ const nullBoolValue = (value: { Valid: boolean, Bool: boolean }) =>
   imports: [
     CheckboxInputComponent,
     RadioButtonsInputComponent,
+    AnimalFilterComponent,
     ImagePickerSingleComponent,
     RouterLink,
     BtIconComponent,
@@ -73,6 +75,7 @@ export class AnimalTableComponent implements OnInit {
   private alertService = inject(AlertService);
 
   search = signal('');
+  filter = signal<AnimalFilter>(defaultAnimalFilter);
 
   animalKinds = signal<string[]>(['alle']);
   selectedAnimalKind = model<string>('alle');
@@ -131,7 +134,7 @@ export class AnimalTableComponent implements OnInit {
     const filtered = this.animalService.animals().filter(animal => {
       const matchesSearch = animal.Name?.toLowerCase().includes(this.search().toLowerCase());
       const matchesAnimalKind = this.selectedAnimalKind() == 'alle' || this.selectedAnimalKind() == animal.AnimalKind;
-      return matchesSearch && matchesAnimalKind;
+      return matchesSearch && matchesAnimalKind && matchesAnimalFilter(animal, this.filter());
     });
 
     // Note: edits mutate the animals in place and don't re-trigger this computed,

@@ -10,6 +10,7 @@ import { AnimalService, validateAnimalName } from '@app/services/animal.service'
 import { ModalService } from '@app/services/modal.service';
 import { TenantConfigurationService } from '@app/services/tenant-configuration.service';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
+import { AnimalFilter, AnimalFilterComponent, defaultAnimalFilter, matchesAnimalFilter } from '../animal-filter/animal-filter.component';
 import { CmsImageDirective } from '@app/ui/cms-image.directive';
 import { firstValueFrom } from 'rxjs';
 import { CmsAnimal } from 'sheltify-lib/cms-types';
@@ -31,6 +32,7 @@ export const animalResolver: ResolveFn<CmsAnimal> = (route: ActivatedRouteSnapsh
     BtIconComponent,
     LeftSidebarLayoutComponent,
     RadioButtonsInputComponent,
+    AnimalFilterComponent,
   ],
   templateUrl: './animal-list.component.html',
   styleUrl: './animal-list.component.scss',
@@ -66,6 +68,7 @@ export class AnimalListComponent {
   })
 
   search = signal('');
+  filter = signal<AnimalFilter>(defaultAnimalFilter);
 
   animalKinds = signal<string[]>(['alle']);
   selectedAnimalKind = model<string>('alle');
@@ -80,7 +83,7 @@ export class AnimalListComponent {
     return this.animalService.animals().filter(animal => {
       const matchesSearch = animal.Name?.toLowerCase().includes(this.search().toLowerCase());
       const matchesAnimalKind = this.selectedAnimalKind() == 'alle' || this.selectedAnimalKind() == animal.AnimalKind;
-      return matchesSearch && matchesAnimalKind;
+      return matchesSearch && matchesAnimalKind && matchesAnimalFilter(animal, this.filter());
     });
   })
 

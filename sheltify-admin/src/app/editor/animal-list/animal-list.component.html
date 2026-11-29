@@ -20,6 +20,8 @@
       (input)="search.set($any($event.target).value)"
     >
 
+    <app-animal-filter [(filter)]="filter" />
+
     <div class="animals list sui flex-x ai-start wrap gap-4">
       <table>
         <thead>

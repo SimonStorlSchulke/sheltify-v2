@@ -1,0 +1,23 @@
+@use "colors" as *;
+
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+select {
+  flex: 1 1 140px;
+  min-width: 0;
+  border-radius: 5px;
+  padding: 0.5rem;
+  background-color: #fff;
+  border: 1.5px solid $neutral150;
+  cursor: pointer;
+
+  &:focus {
+    background-color: $primary-h10;
+    outline: none;
+    border: 1.5px solid $primary;
+  }
+}
