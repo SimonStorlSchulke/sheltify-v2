@@ -22,4 +22,15 @@
     idName="PageSize"
     label="Einträge pro Seite"
   />
+
+  <app-number-input
+    [(twoWayModel)]="section().Content.MaxEntries"
+    [integer]="true"
+    [max]="300"
+    [zeroMeansUnknown]="true"
+    idName="MaxEntries"
+    label="Anzahl angezeigter Einträge"
+    placeholder="alle"
+    explanation="Zeigt nur die neuesten Einträge an. Leer lassen, um alle anzuzeigen."
+  />
 </div>

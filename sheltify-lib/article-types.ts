@@ -181,6 +181,8 @@ export type SectionBlogs = {
     Categories: string[] | undefined,
     PageSize: number,
     ShowAllCategoriesButton: boolean,
+    /** Only the newest n entries are shown, 0 or undefined shows all. */
+    MaxEntries?: number,
   },
   TempBlogs: CmsBlogEntry[],
 };

@@ -17,8 +17,8 @@
   let selectedCategory = $state('');
 
   let entriesForCategory = $derived.by(() => {
-    if (!selectedCategory) return section.TempBlogs;
-    return section.TempBlogs.filter(blog => blog.Category == selectedCategory);
+    const entries = selectedCategory ? section.TempBlogs.filter(blog => blog.Category == selectedCategory) : section.TempBlogs;
+    return section.Content.MaxEntries ? entries.slice(0, section.Content.MaxEntries) : entries;
   });
 
   let pageIndex = $state(1);

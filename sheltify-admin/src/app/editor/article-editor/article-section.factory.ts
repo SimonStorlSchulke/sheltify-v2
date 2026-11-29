@@ -169,6 +169,7 @@ export function createEmptySection(SectionType: SectionType): Section {
             Categories: undefined,
             PageSize: 10,
             ShowAllCategoriesButton: true,
+            MaxEntries: 0,
           },
           TempBlogs: [],
         };
