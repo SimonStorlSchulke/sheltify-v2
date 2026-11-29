@@ -182,7 +182,7 @@ func DefaultDeleteByIds[T shtypes.Validatable](w http.ResponseWriter, r *http.Re
 		emptyOkResponse(w)
 		return ids
 	} else {
-		internalServerErrorResponse(w, r, fmt.Sprintf("Failed deleting by ids: %v", ids))
+		internalServerErrorResponse(w, r, fmt.Sprintf("Failed deleting by ids %v: %v", ids, err))
 	}
 	return []string{}
 }

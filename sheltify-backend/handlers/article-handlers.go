@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"sheltify-backend/logger"
 	"sheltify-backend/repository"
+	"sheltify-backend/services"
 	"sheltify-backend/shtypes"
 )
 
@@ -33,5 +34,19 @@ func SaveArticle(w http.ResponseWriter, r *http.Request) {
 }
 
 func DeleteArticles(w http.ResponseWriter, r *http.Request) {
-	DefaultDeleteByIds[*shtypes.Article](w, r, false)
+	user := services.UserFromRequest(r)
+	if user.TenantID == "" {
+		return
+	}
+	ids, err := idsFromQuery(w, r)
+	if err != nil {
+		return
+	}
+
+	if err := repository.DeleteArticles(ids, user.TenantID); err != nil {
+		internalServerErrorResponse(w, r, fmt.Sprintf("Failed deleting articles %v: %v", ids, err))
+		return
+	}
+	logger.Deleted(r, ids)
+	emptyOkResponse(w)
 }

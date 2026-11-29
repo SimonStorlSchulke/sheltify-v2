@@ -98,6 +98,7 @@ func DeleteOrphanedArticles(tenantId string) error {
       WHERE tenant_id = ?
         AND id NOT IN (SELECT article_id FROM animals WHERE tenant_id = ? AND article_id IS NOT NULL)
         AND id NOT IN (SELECT article_id FROM pages WHERE tenant_id = ? AND article_id IS NOT NULL)
+        AND id NOT IN (SELECT article_id FROM blog_entries WHERE tenant_id = ? AND article_id IS NOT NULL)
     `
-	return db.Exec(sql, tenantId, tenantId, tenantId).Error
+	return db.Exec(sql, tenantId, tenantId, tenantId, tenantId).Error
 }
