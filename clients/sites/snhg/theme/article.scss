@@ -107,17 +107,18 @@
   }
 
   .section-home-found {
-    --home-found-portrait-size: 140px;
+    --home-found-portrait-size: 165px;
 
     // at least two columns, also on small screens
     .home-found-grid {
-      grid-template-columns: repeat(auto-fill, minmax(min(200px, calc(50% - 10px)), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(230px, calc(50% - 10px)), 1fr));
+      gap: 2px;
     }
 
     .home-found-card {
       display: block;
       position: relative;
-      max-height: 130px;
+      height: var(--home-found-portrait-size);
 
       .home-found-image {
         width: 100%;
@@ -129,6 +130,7 @@
         bottom: 0;
         width: 100%;
         color: #fff;
+        pointer-events: none;
       }
     }
   }
