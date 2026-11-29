@@ -53,6 +53,9 @@
     @case ('separator-x') {
       <hr>
     }
+    @case ('spacer') {
+      <div [style.height.px]="sectionVal.Content.Height"></div>
+    }
     @case ('home-found') {
       <!--suppress AngularUndefinedBinding -->
       <section-home-found [section]="sectionVal"/>

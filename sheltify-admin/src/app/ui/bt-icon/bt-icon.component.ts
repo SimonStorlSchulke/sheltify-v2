@@ -30,6 +30,7 @@ import {
   bootstrapTextParagraph,
   bootstrapCodeSlash,
   bootstrapDashLg,
+  bootstrapArrowsVertical,
   bootstrapLayoutThreeColumns,
   bootstrapImages,
   bootstrapCameraVideo,
@@ -81,6 +82,7 @@ export type IconName =
   | 'TextParagraph'
   | 'CodeSlash'
   | 'DashLg'
+  | 'ArrowsVertical'
   | 'LayoutThreeColumns'
   | 'Images'
   | 'CameraVideo'
@@ -136,6 +138,7 @@ export type IconName =
       bootstrapTextParagraph,
       bootstrapCodeSlash,
       bootstrapDashLg,
+      bootstrapArrowsVertical,
       bootstrapLayoutThreeColumns,
       bootstrapImages,
       bootstrapCameraVideo,

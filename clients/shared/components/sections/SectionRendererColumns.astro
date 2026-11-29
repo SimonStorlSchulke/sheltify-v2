@@ -35,6 +35,9 @@ const {section, allAnimalsByArticle, tenantConfig} = Astro.props;
         case 'separator-x':
           comp = <hr/>;
           break;
+        case 'spacer':
+          comp = <div style={`height: ${section.Content.Height}px`}/>;
+          break;
         case 'hero':
           comp = <RenderSectionHero section={section} client:visible/>;
           break;

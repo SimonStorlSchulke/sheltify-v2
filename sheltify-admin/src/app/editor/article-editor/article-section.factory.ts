@@ -134,6 +134,14 @@ export function createEmptySection(SectionType: SectionType): Section {
         SectionType,
         BackgroundColor: '',
       };
+    case 'spacer':
+      return {
+        SectionType,
+        BackgroundColor: '',
+        Content: {
+          Height: 32,
+        },
+      };
     case 'file':
       return {
         SectionType,

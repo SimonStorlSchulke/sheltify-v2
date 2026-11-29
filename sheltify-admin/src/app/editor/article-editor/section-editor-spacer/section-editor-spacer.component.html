@@ -1,0 +1,7 @@
+<app-radio-buttons-input
+  idName="spacerHeight" label="Abstand"
+  [options]="heightOptions"
+  [optionTranslations]="heightLabels"
+  [twoWayModel]="'' + section().Content.Height"
+  (twoWayModelChange)="setHeight($event)"
+/>

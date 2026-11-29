@@ -21,7 +21,7 @@ interface SectionGroup {
 })
 export class PickNewSectionComponent extends FinishableDialog<SectionType | SectionSpecial> {
   readonly sectionGroups: SectionGroup[] = [
-    { label: 'Text & Layout', types: ['title', 'text', 'columns', 'separator-x', 'html'] },
+    { label: 'Text & Layout', types: ['title', 'text', 'columns', 'separator-x', 'spacer', 'html'] },
     { label: 'Medien', types: ['image', 'video', 'hero', 'file'] },
     { label: 'Tiere', types: ['animal-list', 'home-found', 'home-found-feedback', 'animal-updates'] },
     { label: 'Sonstiges', types: ['form', 'blogs', 'team-member'] },
@@ -32,6 +32,7 @@ export class PickNewSectionComponent extends FinishableDialog<SectionType | Sect
     'text': 'TextParagraph',
     'columns': 'LayoutThreeColumns',
     'separator-x': 'DashLg',
+    'spacer': 'ArrowsVertical',
     'html': 'CodeSlash',
     'image': 'Images',
     'video': 'CameraVideo',

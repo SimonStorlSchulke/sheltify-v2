@@ -11,6 +11,7 @@ export const sectionLabels = new Map<SectionType, string>([
   ['html', 'HTML'],
   ['animal-list', 'Tierliste (statisch)'],
   ['separator-x', 'Trenner'],
+  ['spacer', 'Abstand'],
   ['hero', 'Hero'],
   ['columns', 'Spalten'],
   ['form', 'Formular'],

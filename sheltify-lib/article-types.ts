@@ -1,6 +1,6 @@
 import { CmsAnimal, CmsBlogEntry, CmsHomeFoundEntry, CmsImage, CmsType, SqlNullTime } from './cms-types';
 
-export const SectionTypes = ['title', 'text', 'video', 'image', 'hero', 'animal-list', 'html', 'separator-x', 'home-found', 'home-found-feedback', 'columns', 'form', 'file', 'animal-updates', 'special', 'blogs', 'team-member'] as const;
+export const SectionTypes = ['title', 'text', 'video', 'image', 'hero', 'animal-list', 'html', 'separator-x', 'home-found', 'home-found-feedback', 'columns', 'form', 'file', 'animal-updates', 'special', 'blogs', 'team-member', 'spacer'] as const;
 
 export type SectionType = (typeof SectionTypes)[number];
 
@@ -24,6 +24,7 @@ export type Section =
   | SectionAnimalList
   | SectionHtml
   | SectionSeparatorX
+  | SectionSpacer
   | SectionHero
   | SectionHomeFound
   | SectionHomeFoundFeedback
@@ -225,4 +226,15 @@ export type SectionVideo = {
 export type SectionSeparatorX = {
   SectionType: 'separator-x',
   BackgroundColor: string,
+};
+
+export const SpacerHeights = [16, 32, 64, 128] as const;
+
+export type SectionSpacer = {
+  SectionType: 'spacer',
+  BackgroundColor: string,
+  Content: {
+    /** in px */
+    Height: (typeof SpacerHeights)[number],
+  },
 };

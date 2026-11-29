@@ -9,6 +9,10 @@
   &:hover {
     background: none !important;
   }
+
+  &.section-spacer {
+    min-height: 0;
+  }
 }
 
  hr {
