@@ -7,10 +7,6 @@ import { CmsRequestService } from '@app/services/cms-request.service';
 export class PagesService {
   private readonly cmsRequestService = inject(CmsRequestService);
 
-  constructor() {
-    this.reloadPages();
-  }
-
   pages = signal<CmsPage[]>([]);
 
   async reloadPages() {

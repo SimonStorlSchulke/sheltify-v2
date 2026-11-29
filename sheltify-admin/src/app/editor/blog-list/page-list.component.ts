@@ -58,6 +58,7 @@ export class PageListComponent {
   private alertService = inject(AlertService);
 
   constructor() {
+    this.pagesService.reloadPages();
     this.activatedRoute.data.pipe(takeUntilDestroyed())
       .subscribe(({page}) => this.selectedPage.set(page));
   }
