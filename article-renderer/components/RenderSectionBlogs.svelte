@@ -25,7 +25,7 @@
 
   let entryPagesForCategory = $derived.by(() => {
     return entriesForCategory.slice((pageIndex - 1) * section.Content.PageSize, pageIndex * section.Content.PageSize);
-  })
+  });
 
   let pageAmount = $derived(Math.ceil(entriesForCategory.length / section.Content.PageSize));
 
@@ -85,10 +85,12 @@
   </div>
 
 
-  <div class="sui flex-y gap-4">
+  <div class="blog-list sui flex-y gap-4">
     {#each entryPagesForCategory as entry}
       <a class="blogtile" href={pathFromTitle(entry.Title)}>
-        <Image img={entry.Thumbnail} size={"medium"}/>
+        <div class="blogtile-image">
+          <Image img={entry.Thumbnail} size={"medium"}/>
+        </div>
         <div class="tile-content sui flex-y pb-2 pt-3 pl-3 pr-3">
           <h3>{entry.Title}</h3>
           <span>{entry.Description}</span>

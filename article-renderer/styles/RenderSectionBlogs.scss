@@ -8,10 +8,21 @@
     box-shadow: 4px 4px 16px #0002;
     overflow: hidden;
 
+    &:hover .blogtile-image img {
+      transform: scale(1.04);
+    }
+  }
+
+  .blogtile-image {
+    flex: 0 0 var(--blog-preview-height, 300px);
+    height: var(--blog-preview-height, 300px);
+    overflow: hidden;
+
     img {
-      width: var(--blog-preview-height, 300px);
-      min-width: var(--blog-preview-height, 300px);
-      height: var(--blog-preview-height, 300px);
+      display: block;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.3s;
     }
   }
 }

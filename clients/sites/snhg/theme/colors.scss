@@ -9,8 +9,23 @@
 
   --hover-effect: 0 0 16px color-mix(in oklab, var(--c-primary) 65%, #0003);
 
+  // shared look of all cards (animals, updates, blogs, home found, feedback, cv)
+  --card-bg: #fff;
+  --card-radius: 6px;
+  --card-shadow: 0 0 16px #0000004a;
+  --card-gap: 20px;
+  --card-padding: 14px 18px;
+  --card-title-size: 1.15rem;
+
   // required
   --themable-bg-accent-1: #e4ded8;
   --themable-bg-accent-2: #ffdbb3;
   --themable-bg-accent-3: #ff8a80;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --card-gap: 12px;
+    --card-padding: 10px 12px;
+  }
 }

@@ -82,17 +82,33 @@
     }
   }
 
+  .section-animal-list .animal-list {
+    gap: var(--card-gap);
+  }
+
   .section-animal-updates {
+    .animal-updates-grid {
+      gap: var(--card-gap);
+    }
+
     .update-entry {
       transition: box-shadow 0.4s;
-      box-shadow: 0 0 16px #0000004a;
-      background: var(--c-accent);
-      border-radius: 6px;
+      box-shadow: var(--card-shadow);
+      background: var(--card-bg);
+      border-radius: var(--card-radius);
       overflow: hidden;
 
       &:hover {
         box-shadow: var(--hover-effect);
       }
+    }
+
+    .update-text {
+      padding: var(--card-padding);
+    }
+
+    .update-title {
+      font-size: var(--card-title-size);
     }
   }
 
@@ -113,14 +129,17 @@
 
     // at least two columns, also on small screens
     .home-found-grid {
-      grid-template-columns: repeat(auto-fill, minmax(min(230px, calc(50% - 10px)), 1fr));
-      gap: 2px;
+      grid-template-columns: repeat(auto-fill, minmax(min(230px, calc(50% - var(--card-gap) / 2)), 1fr));
+      gap: var(--card-gap);
     }
 
     .home-found-card {
       display: block;
       position: relative;
       height: var(--home-found-portrait-size);
+      background: var(--card-bg);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
 
       .home-found-image {
         width: 100%;
@@ -138,11 +157,27 @@
   }
 
   .section-blogs {
+    .blog-list {
+      gap: var(--card-gap);
+    }
+
     .blogtile {
-      background: var(--c-accent);
+      transition: box-shadow 0.4s;
+      background: var(--card-bg);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
 
       &:hover {
         box-shadow: var(--hover-effect);
+      }
+
+      .tile-content {
+        padding: var(--card-padding);
+      }
+
+      h3 {
+        margin: 0 0 4px;
+        font-size: var(--card-title-size);
       }
     }
   }
@@ -151,12 +186,18 @@
   .section-home-found-feedback {
     --feedback-image-size: 185px;
     --feedback-collapsed-height: 170px;
+    --feedback-card-bg: var(--card-bg);
 
     .feedback-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(max(min(420px, 100%), calc((100% - 2 * 20px) / 3)), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(max(min(420px, 100%), calc((100% - 2 * var(--card-gap)) / 3)), 1fr));
       align-items: start;
-      gap: 20px;
+      gap: var(--card-gap);
+    }
+
+    .feedback-card {
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
     }
 
     // fills the card height, also when the text is taller than the image
@@ -171,11 +212,11 @@
     }
 
     .feedback-text {
-      padding: 16px 20px;
+      padding: var(--card-padding);
 
       h3 {
         margin-bottom: 4px;
-        font-size: 1.15rem;
+        font-size: var(--card-title-size);
       }
     }
 
@@ -206,7 +247,6 @@
 
       .feedback-text {
         flex: 1 1 0;
-        padding: 12px 14px;
       }
 
       .feedback-card.has-image .feedback-toggle {

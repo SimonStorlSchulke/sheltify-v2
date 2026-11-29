@@ -6,21 +6,34 @@
   --c-cto: #ff2f40;
   --c-text: #454545;
   --padding-article: 64px;
+  --hover-effect: 0 0 16px color-mix(in oklab, var(--c-primary) 65%, #0003);
+  --card-bg: #fff;
+  --card-radius: 6px;
+  --card-shadow: 0 0 16px #0000004a;
+  --card-gap: 20px;
+  --card-padding: 14px 18px;
+  --card-title-size: 1.15rem;
   --themable-bg-accent-1: #e4ded8;
   --themable-bg-accent-2: #ffdbb3;
   --themable-bg-accent-3: #ff8a80;
 }
 
+@media (max-width: 600px) {
+  :root {
+    --card-gap: 12px;
+    --card-padding: 10px 12px;
+  }
+}
 .themable.animal-card {
-  transition: transform 0.23s, box-shadow 0.4s, color 0.23s;
-  border-radius: 6px;
+  transition: transform 0.23s, box-shadow 0.4s;
+  background: var(--card-bg);
+  border-radius: var(--card-radius);
   outline: none;
-  box-shadow: 0 0 16px rgba(0, 0, 0, 0.2901960784);
+  box-shadow: var(--card-shadow);
 }
 .themable.animal-card:hover {
-  box-shadow: 0 0 16px color-mix(in oklab, var(--c-primary) 65%, rgba(0, 0, 0, 0.2));
+  box-shadow: var(--hover-effect);
   outline: none;
-  color: var(--c-primary) !important;
 }
 .themable.animal-card .name-row {
   padding-left: 0.5rem;
@@ -243,15 +256,27 @@
   left: 20px;
   font-size: 60px;
 }
+.themable.article .section-animal-list .animal-list {
+  gap: var(--card-gap);
+}
+.themable.article .section-animal-updates .animal-updates-grid {
+  gap: var(--card-gap);
+}
 .themable.article .section-animal-updates .update-entry {
   transition: box-shadow 0.4s;
-  box-shadow: 0 0 16px rgba(0, 0, 0, 0.2901960784);
-  background: var(--c-accent);
-  border-radius: 6px;
+  box-shadow: var(--card-shadow);
+  background: var(--card-bg);
+  border-radius: var(--card-radius);
   overflow: hidden;
 }
 .themable.article .section-animal-updates .update-entry:hover {
-  box-shadow: 0 0 16px color-mix(in oklab, var(--c-primary) 65%, rgba(0, 0, 0, 0.2));
+  box-shadow: var(--hover-effect);
+}
+.themable.article .section-animal-updates .update-text {
+  padding: var(--card-padding);
+}
+.themable.article .section-animal-updates .update-title {
+  font-size: var(--card-title-size);
 }
 .themable.article .section-file a {
   outline: none;
@@ -265,13 +290,16 @@
   --home-found-portrait-size: 165px;
 }
 .themable.article .section-home-found .home-found-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(230px, 50% - 10px), 1fr));
-  gap: 2px;
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 50% - var(--card-gap) / 2), 1fr));
+  gap: var(--card-gap);
 }
 .themable.article .section-home-found .home-found-card {
   display: block;
   position: relative;
   height: var(--home-found-portrait-size);
+  background: var(--card-bg);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
 }
 .themable.article .section-home-found .home-found-card .home-found-image {
   width: 100%;
@@ -284,15 +312,39 @@
   color: #fff;
   pointer-events: none;
 }
+.themable.article .section-blogs .blog-list {
+  gap: var(--card-gap);
+}
+.themable.article .section-blogs .blogtile {
+  transition: box-shadow 0.4s;
+  background: var(--card-bg);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+}
+.themable.article .section-blogs .blogtile:hover {
+  box-shadow: var(--hover-effect);
+}
+.themable.article .section-blogs .blogtile .tile-content {
+  padding: var(--card-padding);
+}
+.themable.article .section-blogs .blogtile h3 {
+  margin: 0 0 4px;
+  font-size: var(--card-title-size);
+}
 .themable.article .section-home-found-feedback {
   --feedback-image-size: 185px;
   --feedback-collapsed-height: 170px;
+  --feedback-card-bg: var(--card-bg);
 }
 .themable.article .section-home-found-feedback .feedback-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(min(420px, 100%), (100% - 40px) / 3), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(min(420px, 100%), (100% - 2 * var(--card-gap)) / 3), 1fr));
   align-items: start;
-  gap: 20px;
+  gap: var(--card-gap);
+}
+.themable.article .section-home-found-feedback .feedback-card {
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
 }
 .themable.article .section-home-found-feedback .feedback-card .feedback-image {
   height: auto;
@@ -303,11 +355,11 @@
   inset: 0;
 }
 .themable.article .section-home-found-feedback .feedback-text {
-  padding: 16px 20px;
+  padding: var(--card-padding);
 }
 .themable.article .section-home-found-feedback .feedback-text h3 {
   margin-bottom: 4px;
-  font-size: 1.15rem;
+  font-size: var(--card-title-size);
 }
 .themable.article .section-home-found-feedback .feedback-card.overflowing .feedback-text {
   padding-bottom: 36px;
@@ -333,7 +385,6 @@
   }
   .themable.article .section-home-found-feedback .feedback-text {
     flex: 1 1 0;
-    padding: 12px 14px;
   }
   .themable.article .section-home-found-feedback .feedback-card.has-image .feedback-toggle {
     left: var(--feedback-image-size);

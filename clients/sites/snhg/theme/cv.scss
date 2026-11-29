@@ -1,7 +1,12 @@
 .themable.cv {
   .cv-body {
     padding: 24px;
-    border-radius: 12px;
-    background: #fff;
+    border-radius: var(--card-radius);
+    background: var(--card-bg);
+    box-shadow: var(--card-shadow);
+  }
+
+  .cv-img {
+    border-radius: var(--card-radius);
   }
 }
