@@ -51,6 +51,16 @@
       />
     </div>
 
+    <app-radio-buttons-input
+      idName="homeFoundStatusExclude"
+      label="Ausgeschlossene Vermittlungsstati"
+      [options]="['no', 'reserved', 'yes']"
+      [optionTranslations]="['unvermittelt', 'reserviert', 'Zuhause gefunden']"
+      [multiSelect]="true"
+      [(twoWayModelMulti)]="section().Content.HomeFoundStatusExclude"
+      (twoWayModelMultiChange)="onInput.next()"
+    />
+
   <br>
   <h2>Reihenfolge <button class="small secondary questionmark" type="button" (click)="showExplanation()"><span>?</span></button></h2>
     <div class="lists">

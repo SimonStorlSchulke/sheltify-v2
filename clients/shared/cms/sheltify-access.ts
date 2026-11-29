@@ -133,6 +133,7 @@ export class SheltifyAccess {
     if (filter.MaxNumber) query += `maxNumber=${filter.MaxNumber}&`;
     if (filter.StatusInclude?.length) query += `statusInclude=${encodeURIComponent(filter.StatusInclude.join(';'))}&`;
     if (filter.StatusExclude?.length) query += `statusExclude=${encodeURIComponent(filter.StatusExclude.join(';'))}&`;
+    if (filter.HomeFoundStatusExclude?.length) query += `homeFoundStatusExclude=${filter.HomeFoundStatusExclude.join(';')}&`;
     if (filter.AgeRange[0]) query += `ageMin=${filter.AgeRange[0]}&`;
     if (filter.AgeRange[1]) query += `ageMax=${filter.AgeRange[1]}&`;
     if (filter.SizeRange[0]) query += `sizeMin=${filter.SizeRange[0]}&`;

@@ -208,6 +208,7 @@ export type AnimalsFilter = {
   SizeRange: [number | undefined, number | undefined],
   StatusInclude: string[],
   StatusExclude: string[],
+  HomeFoundStatusExclude?: CmsAnimal['HomeFoundStatus'][],
   AnimalIdsFront: string[],
   AnimalIdsBack: string[],
   Gender: 'male' | 'female' | 'both',

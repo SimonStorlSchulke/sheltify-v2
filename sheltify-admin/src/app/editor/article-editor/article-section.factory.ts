@@ -101,6 +101,7 @@ export function createEmptySection(SectionType: SectionType): Section {
           SizeRange: [undefined, undefined],
           StatusInclude: [],
           StatusExclude: [],
+          HomeFoundStatusExclude: [],
           Gender: 'both',
           InGermany: undefined,
           Names: '',
