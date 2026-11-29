@@ -21,6 +21,20 @@
         "start"
       ],
       "port": 4201
+    },
+    {
+      "name": "snhg-theme-test",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "clients",
+        "run",
+        "snhg",
+        "--",
+        "--port",
+        "4206"
+      ],
+      "port": 4206
     }
   ]
 }

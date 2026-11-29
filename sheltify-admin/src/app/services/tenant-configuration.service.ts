@@ -1,4 +1,4 @@
-import { Service, signal, inject, Renderer2 } from '@angular/core';
+import { Service, signal, inject, Renderer2, isDevMode } from '@angular/core';
 import { firstValueFrom, of, tap } from 'rxjs';
 import { CmsTenantConfiguration, SpecialArticleSections } from 'sheltify-lib/cms-types';
 import { CmsRequestService } from '@app/services/cms-request.service';
@@ -110,15 +110,28 @@ export class TenantConfigurationService {
       const id = `style-${tenantId}`;
       const elementExists = !!document.getElementById(id);
       if (elementExists || !url) return;
-      const link = document.createElement("link");
-      link.id = id;
-      link.href = url;
-      link.type = "text/css";
-      link.rel = "stylesheet";
-      renderer.appendChild(document.head, link);
+      this.appendStyleLink(renderer, id, url);
+      // while developing, theme changes on the website should show up without reloading the admin
+      if (isDevMode()) {
+        window.addEventListener('focus', () => this.appendStyleLink(renderer, id, url));
+      }
     } else {
       console.log("No tenant defined to load style")
     }
+  }
+
+  /** Replaces the old link only once the new stylesheet has loaded, so the preview never flashes unstyled. */
+  private appendStyleLink(renderer: Renderer2, id: string, url: string) {
+    const previous = document.getElementById(id);
+    const link: HTMLLinkElement = renderer.createElement('link');
+    link.type = 'text/css';
+    link.rel = 'stylesheet';
+    link.href = `${url}?v=${Date.now()}`;
+    link.onload = () => {
+      previous?.remove();
+      link.id = id;
+    };
+    renderer.appendChild(document.head, link);
   }
 
   async reloadConfig() {

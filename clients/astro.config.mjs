@@ -1,11 +1,12 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
+import articleTheme from './shared/article-theme-integration.mjs';
 
 // https://astro.build/config
 export default defineConfig({
     srcDir: './', // Allow flexible src paths
-    integrations: [svelte()],
+    integrations: [svelte(), articleTheme()],
     vite: {
         resolve: {
             alias: {
