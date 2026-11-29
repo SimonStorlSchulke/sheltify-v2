@@ -1,5 +1,5 @@
 import type { SeoData } from '@shared/types/seo-data';
-import { animalsByArticleId } from 'sheltify-lib/animal-util.ts';
+import { animalsByArticleId, hasAnimalArticlePage } from 'sheltify-lib/animal-util.ts';
 import { type AnimalsFilter, type CmsArticle } from 'sheltify-lib/article-types.ts';
 import { type CmsAnimal, type CmsBlogEntry, type CmsHomeFoundEntry, type CmsImage, type CmsPage, type CmsTenantConfiguration } from 'sheltify-lib/cms-types';
 import { filterPublishedAndHasArticle, sortByPriorityAndUpdatedAt, sortOrderedAnimalList } from 'sheltify-lib/cms-utils.ts';
@@ -58,8 +58,7 @@ export class SheltifyAccess {
 
     const defaultAnimalKind = (await this.tenantConfig).DefaultAnimalKind;
 
-    const paths = Object.entries(animalsByArticle).map(entry => {
-      const animals = entry[1];
+    const paths = Object.values(animalsByArticle).filter(hasAnimalArticlePage).map(animals => {
       const animalNames = animals.map(animal => animal.Name).join('-');
 
       return {

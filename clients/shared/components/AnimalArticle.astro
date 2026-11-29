@@ -1,5 +1,6 @@
 ---
 import { cms } from "@shared/cms/sheltify-access.ts";
+import { hasAnimalArticlePage } from 'sheltify-lib/dist/animal-util.ts';
 import Article from "./Article.astro";
 import AnimalCV from './svelte-parts/AnimalCV.svelte'
 
@@ -12,7 +13,8 @@ const animals = await cms.getAnimalsByNames(animalNames);
 ---
 
 {
-  animals.map((animal) => (
+  animals.filter(animal => animal.HomeFoundStatus != 'yes').map((animal) => (
+
     <AnimalCV animal={animal}/>
   ))
 }

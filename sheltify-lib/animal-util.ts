@@ -9,6 +9,11 @@ export function animalsByArticleId(animals: CmsAnimal[]): Record<string, CmsAnim
   }, {} as Record<string, CmsAnimal[]>);
 }
 
+/** Articles of animals that have all found a home get no page on the website. */
+export function hasAnimalArticlePage(animalsInArticle: CmsAnimal[]): boolean {
+  return animalsInArticle.some(animal => animal.HomeFoundStatus !== 'yes');
+}
+
 export function removeDuplicateAnimalsByArticleId(animals: CmsAnimal[]): CmsAnimal[] {
   const seen = new Set<string | number>();
 
