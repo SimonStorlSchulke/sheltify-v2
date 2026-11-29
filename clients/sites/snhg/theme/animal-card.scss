@@ -16,6 +16,11 @@
     font-weight: bold;
   }
 
+  &.has-subtitle .name-row {
+    padding-top: 0.1rem;
+    line-height: 1.3;
+  }
+
   .gender-icon {
     font-family: fantasy, sans-serif;
     font-size: 1.2rem;

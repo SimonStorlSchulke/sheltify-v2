@@ -13,12 +13,5 @@ export default defineConfig({
                 '@shared': new URL('./shared', import.meta.url).pathname,
             },
         },
-        build: {
-            rollupOptions: {
-                input: {
-                    article: "theme/provided-article-theme.css",
-                },
-            }
-        }
     },
 });

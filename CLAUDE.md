@@ -17,7 +17,7 @@ Monorepo for a CMS for animal shelters. UI texts are German.
   - Typecheck with `npx tsc -p tsconfig.app.json --noEmit`.
 - `clients/`: Astro websites, one per tenant in `sites/<tenant>` (snhg, mft, hhg, test). Shared code is in `clients/shared`, e.g. `components/Article.astro` and `SectionRendererColumns.astro`.
   - Tenant themes live in `sites/<tenant>/theme/*.scss`. The website imports them directly.
-  - The admin preview loads the compiled `sites/<tenant>/public/provided-article-theme.css` instead. Regenerate it with `npm run provided-article-theme:<tenant>`, run in `clients/`.
+  - The admin preview loads `/provided-article-theme.css` from the site instead. `shared/article-theme-integration.mjs` compiles it from `theme/article.scss`: on every request in dev, and into the output directory on build. In dev the admin reloads it when its tab regains focus.
 - `sheltify-backend/`: Go API on port 3000. Section contents are stored as JSON and not validated per field, so new section fields need no backend change.
 
 # Local dev

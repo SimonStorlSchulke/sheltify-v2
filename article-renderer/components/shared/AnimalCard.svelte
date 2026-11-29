@@ -16,7 +16,7 @@
 
 </script>
 
-<div class="themable animal-card sui fade-in" id={"animal-card-" + animal.ID}>
+<div class="themable animal-card sui fade-in" class:has-subtitle={!!animal.SubTitle} id={"animal-card-" + animal.ID}>
   <div class="portrait-frame">
     <Image cssClass="portrait" img={animal.Portrait} size={"medium"} />
   </div>
@@ -25,6 +25,9 @@
     <span class="sui text-center p-1 px-2">{animal.Name}</span>
     <span class="gender-icon">{animal.Gender == "male" ? "♂" : "♀"}</span>
   </div>
+  {#if animal.SubTitle}
+    <div class="subtitle">{animal.SubTitle}</div>
+  {/if}
 
   <div class="bubbles">
     {#each getBubbles() as bubble}

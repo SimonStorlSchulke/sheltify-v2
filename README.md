@@ -16,7 +16,7 @@
 `npm run mft`
 `npm run hhg`
 
-* build article-theme: `npm run provided-article-theme:snhg`
+* the article theme for the cms preview (`/provided-article-theme.css`) is compiled from `theme/article.scss` automatically
 
 ## Spezialsektion für tenant erstellen:
 - Sektionsdefinition hinzufügen in clients/sites/{tenant}/public/provided-special-sections.json
