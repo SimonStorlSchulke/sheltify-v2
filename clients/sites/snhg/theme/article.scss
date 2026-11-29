@@ -137,12 +137,12 @@
 
   // feedback texts are usually short here: small cards, up to three per row
   .section-home-found-feedback {
-    --feedback-image-size: 140px;
+    --feedback-image-size: 185px;
     --feedback-collapsed-height: 170px;
 
     .feedback-list {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(max(min(320px, 100%), calc((100% - 2 * 20px) / 3)), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(max(min(420px, 100%), calc((100% - 2 * 20px) / 3)), 1fr));
       align-items: start;
       gap: 20px;
     }

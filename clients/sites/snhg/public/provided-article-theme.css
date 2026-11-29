@@ -282,12 +282,12 @@
   color: #fff;
 }
 .themable.article .section-home-found-feedback {
-  --feedback-image-size: 140px;
+  --feedback-image-size: 185px;
   --feedback-collapsed-height: 170px;
 }
 .themable.article .section-home-found-feedback .feedback-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(min(320px, 100%), (100% - 40px) / 3), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max(min(420px, 100%), (100% - 40px) / 3), 1fr));
   align-items: start;
   gap: 20px;
 }
