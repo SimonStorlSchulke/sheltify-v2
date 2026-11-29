@@ -1,14 +1,22 @@
 @media (max-width: 600px) {
-  .section-animal-list .animal-list {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    align-items: stretch;
+  .section-animal-list .animal-list.sui {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     width: 100%;
 
     > a {
       display: block;
+      min-width: 0;
+    }
+
+    > a .animal-card {
       width: 100%;
+      height: auto;
+
+      img {
+        width: 100%;
+      }
     }
   }
 }
