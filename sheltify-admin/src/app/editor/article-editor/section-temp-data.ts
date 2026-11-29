@@ -24,6 +24,9 @@ export async function loadSectionTempData(section: Section, cmsRequestService: C
     case 'home-found-feedback':
       section.TempData = await firstValueFrom(cmsRequestService.getHomeFoundEntries());
       return true;
+    case 'blogs':
+      section.TempBlogs = await firstValueFrom(cmsRequestService.getPaginatedBlogEntries(300, 1, ''));
+      return true;
     case 'columns': {
       const loaded = await Promise.all(section.Content.Columns
         .flatMap(column => column.Sections)

@@ -2,3 +2,49 @@
 
 - Do not write comments that only make sense in the context of the current task or conversation: no explanations of a bug that was just fixed, what changed, why something was moved, or which rule used to override it. That belongs in the commit message, not the code.
 - Only add a comment when it explains something a future reader can't see from the code itself and that stays true independent of how the code got there. When in doubt, leave it out.
+
+# Project overview
+
+Monorepo for a CMS for animal shelters. UI texts are German.
+
+- `sheltify-lib/`: shared TypeScript types (`article-types.ts`, `cms-types.ts`) and utils (`animal-util.ts`, ...). Always import from source: `sheltify-lib/<file>`, never `sheltify-lib/dist/...`. No `tsc` build is needed. Inside the lib, use relative imports (`./cms-types`).
+- `article-renderer/`: Svelte 5 custom elements, one per section type (`components/RenderSection*.svelte`). Styles live in `styles/*.scss`, imported via `styles/_index.scss`.
+  - `npm run build` (esbuild) writes `dist/web-components.js`. The admin loads that bundle, so rebuild after renderer changes for the admin preview.
+  - The websites import the `.svelte` and `.scss` sources directly.
+- `sheltify-admin/`: Angular 22 admin, run with `ng serve`.
+  - `tsconfig.json` maps `sheltify-lib/*` to `../sheltify-lib/*`, so lib changes are picked up without clearing the `.angular` cache.
+  - `ng test` currently fails because jsdom/happy-dom is missing.
+  - Typecheck with `npx tsc -p tsconfig.app.json --noEmit`.
+- `clients/`: Astro websites, one per tenant in `sites/<tenant>` (snhg, mft, hhg, test). Shared code is in `clients/shared`, e.g. `components/Article.astro` and `SectionRendererColumns.astro`.
+  - Tenant themes live in `sites/<tenant>/theme/*.scss`. The website imports them directly.
+  - The admin preview loads the compiled `sites/<tenant>/public/provided-article-theme.css` instead. Regenerate it with `npm run provided-article-theme:<tenant>`, run in `clients/`.
+- `sheltify-backend/`: Go API on port 3000. Section contents are stored as JSON and not validated per field, so new section fields need no backend change.
+
+# Local dev
+
+- Admin: http://localhost:4201. It proxies `/api` and `/admin/api` to the backend on port 3000.
+- snhg website: http://localhost:4202 (mft 4203, hhg 4204, test 4205). `.claude/launch.json` has configs `sheltify-admin` and `snhg`.
+- Admin routes: `/seiten/<path>` (page editor), `/blog` (blog list).
+- The local snhg data has a test page whose path the user may rename; check the `/seiten` list. Test animals have names starting with "Test-" and the internal note "Testtier für Tier-Updates". There are also blog entries "Test-Blog 1" and "Test-Blog 2".
+- Many files are CRLF in the working tree. Exact string replacements in scripts must normalize line endings.
+
+# Adding a section type
+
+1. `sheltify-lib/article-types.ts`: add to `SectionTypes`, define the `Section<Name>` type, and add it to the `Section` union.
+2. Admin:
+   - Default content in `editor/article-editor/article-section.factory.ts`, plus its spec list.
+   - Picker group and icon in `pick-new-section.component.ts`. New bootstrap icons must be registered in `bt-icon.component.ts`.
+   - Label in `services/article-renderer.ts` (`sectionLabels`).
+   - Editor component `section-editor-<name>`, registered in `section-editor-all-sections` (.ts and .html) and, if allowed in columns, in `section-editor-column-sections`.
+   - Preview in `section-renderer/section-renderer.component.html`.
+3. Renderer: `RenderSection<Name>.svelte`, exported in `components/index.js`, styles in `styles/` and `_index.scss`.
+4. Website: `case` in `clients/shared/components/Article.astro` and `SectionRendererColumns.astro`.
+5. Dynamic data:
+   - Sections show data in `Temp*` fields, e.g. `TempBlogs` and `TempAnimalsByArticle`.
+   - The website fills them in `Article.astro`.
+   - The admin preview fills them in `editor/article-editor/section-temp-data.ts`. Both should load the same data.
+
+# Styling notes
+
+- Website rows get vertical padding `--section-gap-y/2`. The admin preview gives each section `min-height: 50px`. Sections that must look identical (e.g. spacer) override both.
+- Card hover effects follow `AnimalCard`: shadow change plus a slight image zoom (`scale(1.04)`), no text color change in section cards.
