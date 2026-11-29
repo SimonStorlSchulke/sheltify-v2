@@ -83,13 +83,14 @@
 
   .section-animal-updates {
     .update-entry {
-      box-shadow: 2px 2px 6px #00000036;
+      transition: box-shadow 0.4s;
+      box-shadow: 0 0 16px #0000004a;
       background: var(--c-accent);
-      border-radius: 10px;
+      border-radius: 6px;
       overflow: hidden;
 
       &:hover {
-        color: var(--c-primary) !important;
+        box-shadow: 0 0 16px color-mix(in oklab, var(--c-primary) 65%, #0003);
       }
     }
   }

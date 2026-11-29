@@ -9,23 +9,56 @@
   import type { CmsAnimal } from 'sheltify-lib/cms-types';
   import type { SectionAnimalUpdates } from 'sheltify-lib/article-types';
   import { getMultiAnimalTitle } from 'sheltify-lib/dist/animal-util';
-  import { getImageSrc, getAnimalLink } from '../util';
+  import Image from './shared/Image.svelte';
+  import { getAnimalLink } from '../util';
   let { section, allAnimalsByArticle }: { section: SectionAnimalUpdates; allAnimalsByArticle?: Record<string, CmsAnimal[]> } = $props();
-  const animalEntries = Object.entries(section.TempAnimalsByArticle);
+
+  /** Cards with more portraits span several grid columns, so every portrait stays recognizable. */
+  const PORTRAITS_PER_COLUMN = 3;
+  /** Wider cards take the full row, the grid always has at least this many columns on desktop. */
+  const MAX_SPAN = 2;
+
+  function updatedAt(animals: CmsAnimal[]): number {
+    const time = animals[0].Article?.ContentUpdateAt;
+    return time?.Valid && time.Time ? new Date(time.Time).getTime() : 0;
+  }
+
+  /** Most recently updated first. */
+  const entries = $derived(
+    Object.values(section.TempAnimalsByArticle ?? {})
+      .filter(animals => animals.length > 0)
+      .sort((a, b) => updatedAt(b) - updatedAt(a))
+  );
 </script>
 
-<div class="sui flex-x gap-2 wrap">
-  {#each animalEntries as [_, animals]}
-    <a href={getAnimalLink(animals[0], allAnimalsByArticle)} class="sui update-entry flex-x">
-      {#each animals as animal}
-        {#if animal.Portrait}
-        <img loading="lazy" src={getImageSrc(animal.Portrait, 'small')} class="sui card-image" />
+<div class="animal-updates-grid" class:large={section.Content?.layout === 'large'}>
+  {#each entries as animals (animals[0].ArticleID ?? animals[0].ID)}
+    {@const portraits = animals.filter(animal => animal.Portrait)}
+    {@const span = Math.max(1, Math.ceil(portraits.length / PORTRAITS_PER_COLUMN))}
+    <a
+      href={getAnimalLink(animals[0], allAnimalsByArticle)}
+      class="update-entry"
+      class:wide={span > 1}
+      class:full-row={span > MAX_SPAN}
+      style={`--span: ${span}`}
+    >
+      <div class="update-portraits">
+        {#each portraits as animal (animal.ID)}
+          <div class="update-portrait">
+            <Image img={animal.Portrait} size={portraits.length > 1 ? 'small' : 'medium'}/>
+          </div>
+        {:else}
+          <div class="update-portrait"></div>
+        {/each}
+      </div>
+      <div class="update-text">
+        <b class="update-title">{getMultiAnimalTitle(animals)}</b>
+        {#if animals[0].Article?.ContentUpdateNote}
+          <span class="update-note">{animals[0].Article.ContentUpdateNote}</span>
         {/if}
-      {/each}
-      <div class="sui flex-y gap-1 p-2">
-        <b>{getMultiAnimalTitle(animals)}</b>
-        <span>{animals[0].Article?.ContentUpdateNote}</span>
       </div>
     </a>
+  {:else}
+    <p class="update-empty">Keine aktuellen Updates.</p>
   {/each}
 </div>

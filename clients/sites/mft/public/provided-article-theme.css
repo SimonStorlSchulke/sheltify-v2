@@ -147,13 +147,17 @@
   font-size: 60px;
 }
 .themable.article .section-animal-updates .update-entry {
-  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2117647059);
+  transition: box-shadow 0.4s;
+  box-shadow: 0 0 16px rgba(0, 0, 0, 0.2901960784);
   background: var(--c-accent);
-  border-radius: 10px;
+  border-radius: 6px;
   overflow: hidden;
 }
 .themable.article .section-animal-updates .update-entry:hover {
-  color: var(--c-primary) !important;
+  box-shadow: 0 0 16px color-mix(in oklab, var(--c-primary) 65%, rgba(0, 0, 0, 0.2));
+}
+.themable.article .button-group {
+  display: flex;
 }
 .themable.article .button-group button {
   border-radius: 0;

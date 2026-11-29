@@ -10,9 +10,19 @@
   overflow: hidden;
   cursor: pointer;
 
+  .portrait-frame {
+    overflow: hidden;
+  }
+
   img {
+    display: block;
     height: 160px;
     width: 210px;
+    transition: transform 0.3s;
+  }
+
+  &:hover img {
+    transform: scale(1.04);
   }
 
   .name-row {
