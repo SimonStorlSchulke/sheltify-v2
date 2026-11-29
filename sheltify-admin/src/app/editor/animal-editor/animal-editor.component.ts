@@ -207,26 +207,38 @@ export class AnimalEditorComponent implements OnInit {
     this.animalService.setStatus(animal, status, active, this.animalStati)
   }
 
+  /** The website shows no page for an article whose animals have all found a home. */
+  allAnimalsInArticleHomeFound(animal: CmsAnimal): boolean {
+    return animal.HomeFoundStatus === 'yes' && this.otherAnimalsInArticle().every(other => other.HomeFoundStatus === 'yes');
+  }
+
   async setHomeFoundAt(homeFoundStatus: string | undefined) {
     const animal = this.animal();
     if(homeFoundStatus == 'yes' && animal) {
       animal.HomeFoundAt = SqlNullTimeNow();
-      const animalsInArticle = this.animalService.animalsByArticleID()[animal.ArticleID ?? ''];
+      if (!Log.assertExists(this.animalService.animalsByArticleID()[animal.ArticleID ?? ''])) return;
+      if (!this.allAnimalsInArticleHomeFound(animal)) return;
 
-      if (Log.assertExists(animalsInArticle)) {
-        if(animalsInArticle.some(cAnimal => cAnimal.ID !== animal.ID && cAnimal.HomeFoundStatus !== 'yes')) return;
-
-        const prefix = animalsInArticle.length > 1 ? 'Alle Tiere des Artikels wurden' : `${animal.Name} wurde`;
-        const answer = await this.alertService.openAlert(
-          'Darf der Artikel gelöscht werden?',
-          `${prefix} auf 'vermittelt' gestellt. Kann der Artikel gelöscht werden um Speicherplatz zu sparen? Die Steckbriefinformationen des Tieres bleiben bestehen."`,
-          ['ja', 'nein']
-        );
-
-        if(answer == 'ja') {
-          await lastValueFrom(this.cmsRequestService.deleteArticles([animal.ArticleID!]));
-        }
-      }
+      const prefix = this.otherAnimalsInArticle().length > 0 ? 'Alle Tiere des Artikels wurden' : `${animal.Name} wurde`;
+      await this.removeArticle(animal, 'Darf der Artikel gelöscht werden?', `${prefix} auf 'vermittelt' gestellt. `);
     }
+  }
+
+  async removeArticle(animal: CmsAnimal, title = 'Artikel entfernen?', intro = '') {
+    const articleId = animal.ArticleID;
+    if (!articleId) return;
+
+    const answer = await this.alertService.openAlert(
+      title,
+      `${intro}Der Artikel wird nicht mehr auf der Webseite angezeigt und kann gelöscht werden, um Speicherplatz auf dem Server zu sparen. Die Steckbriefinformationen bleiben bestehen.`,
+      ['ja', 'nein']
+    );
+    if (answer !== 'ja') return;
+
+    await lastValueFrom(this.cmsRequestService.deleteArticles([articleId]));
+    // the backend unlinks the article from all of its animals
+    animal.ArticleID = undefined;
+    animal.Article = undefined;
+    await this.animalService.reloadAnimals();
   }
 }

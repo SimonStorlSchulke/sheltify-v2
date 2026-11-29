@@ -124,6 +124,12 @@
           <button data-testid="btn-unlink-article" (click)="unlinkArticle()" class="secondary small">Vom Artikel trennen</button>
         </div>
       }
+      @if (allAnimalsInArticleHomeFound(animal)) {
+        <div class="sui flex-x ai-center gap-2 wrap mt-2">
+          <span>{{ otherAnimalsInArticle().length > 0 ? 'Alle Tiere des Artikels sind' : animal.Name + ' ist' }} vermittelt. Der Artikel wird nicht mehr auf der Webseite angezeigt und kann entfernt werden, um Speicherplatz auf dem Server zu sparen.</span>
+          <button data-testid="btn-remove-article" (click)="removeArticle(animal)" class="secondary small">Artikel entfernen</button>
+        </div>
+      }
       <app-article-editor [showUpdateNote]="true" [articleId]="animal.ArticleID ?? ''" [saveArticle]="saveArticle$" class="sui flex-y grow-1 mt-2"/>
     } @else {
       <div class="sui flex-x gap-2">
