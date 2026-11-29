@@ -7,6 +7,8 @@
   --c-text: #454545;
   --padding-article: 64px;
 
+  --hover-effect: 0 0 16px color-mix(in oklab, var(--c-primary) 65%, #0003);
+
   // required
   --themable-bg-accent-1: #e4ded8;
   --themable-bg-accent-2: #ffdbb3;

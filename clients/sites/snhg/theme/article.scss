@@ -8,6 +8,7 @@
   --section-gap-y: 50px;
   --hero-height: 650px;
   --hero-top-height: 450px;
+
 }
 
 .themable.article {
@@ -90,7 +91,7 @@
       overflow: hidden;
 
       &:hover {
-        box-shadow: 0 0 16px color-mix(in oklab, var(--c-primary) 65%, #0003);
+        box-shadow: var(--hover-effect);
       }
     }
   }
@@ -132,6 +133,16 @@
         width: 100%;
         color: #fff;
         pointer-events: none;
+      }
+    }
+  }
+
+  .section-blogs {
+    .blogtile {
+      background: var(--c-accent);
+
+      &:hover {
+        box-shadow: var(--hover-effect);
       }
     }
   }
