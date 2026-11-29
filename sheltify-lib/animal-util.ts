@@ -1,4 +1,4 @@
-import { CmsAnimal } from 'cms-types';
+import { CmsAnimal } from './cms-types';
 
 export function animalsByArticleId(animals: CmsAnimal[]): Record<string, CmsAnimal[]> {
   return animals.reduce((acc, animal) => {

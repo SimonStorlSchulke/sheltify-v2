@@ -8,8 +8,8 @@
 <script lang="ts">
   import { searchAnimal } from '../special-section-utils';
   import AnimalCard from '../../shared/AnimalCard.svelte';
-  import type { SectionSpecial } from 'sheltify-lib/dist/article-types';
-  import type { CmsAnimal } from 'sheltify-lib/dist/cms-types';
+  import type { SectionSpecial } from 'sheltify-lib/article-types';
+  import type { CmsAnimal } from 'sheltify-lib/cms-types';
   import { getAnimalLink, yearsOld } from '../../../util';
 
   let {section}: { section: SectionSpecial } = $props();

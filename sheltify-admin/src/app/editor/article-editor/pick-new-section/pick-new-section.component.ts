@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { SectionSpecial, SectionType } from 'sheltify-lib/article-types';
-import { SpecialArticleSections } from 'sheltify-lib/dist/cms-types';
+import { SpecialArticleSections } from 'sheltify-lib/cms-types';
 import { newSpecialSection } from '@app/editor/article-editor/article-section.factory';
 import { sectionLabels } from '@app/services/article-renderer';
 import { FinishableDialog } from '@app/services/modal.service';

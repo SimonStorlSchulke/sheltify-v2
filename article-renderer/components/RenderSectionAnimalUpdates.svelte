@@ -8,7 +8,7 @@
 <script lang="ts">
   import type { CmsAnimal } from 'sheltify-lib/cms-types';
   import type { SectionAnimalUpdates } from 'sheltify-lib/article-types';
-  import { getMultiAnimalTitle } from 'sheltify-lib/dist/animal-util';
+  import { getMultiAnimalTitle } from 'sheltify-lib/animal-util';
   import Image from './shared/Image.svelte';
   import { getAnimalLink } from '../util';
   let { section, allAnimalsByArticle }: { section: SectionAnimalUpdates; allAnimalsByArticle?: Record<string, CmsAnimal[]> } = $props();

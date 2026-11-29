@@ -1,5 +1,5 @@
-import type { SectionSpecial } from 'sheltify-lib/dist/article-types';
-import { CmsAnimal, CmsImage } from 'sheltify-lib/dist/cms-types';
+import type { SectionSpecial } from 'sheltify-lib/article-types';
+import { CmsAnimal, CmsImage } from 'sheltify-lib/cms-types';
 
 export function getPropValue<T extends string | number | boolean | CmsImage>(section: SectionSpecial, propName: string): T {
   const index = section.Content.Properties.findIndex(prop => prop[0] === propName);

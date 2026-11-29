@@ -4,9 +4,11 @@
   "compileOnSave": false,
   "compilerOptions": {
     "paths": {
-      "@app/*": ["./src/app/*"]
+      "@app/*": ["./src/app/*"],
+      "sheltify-lib/*": ["../sheltify-lib/*"]
     },
     "outDir": "./dist/out-tsc",
+    "rootDir": "..",
     "strict": true,
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,

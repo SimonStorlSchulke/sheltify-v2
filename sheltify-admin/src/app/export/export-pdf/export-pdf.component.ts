@@ -5,8 +5,8 @@ import { SectionRendererComponent } from '@app/section-renderer/section-renderer
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { TenantConfigurationService } from '@app/services/tenant-configuration.service';
 import { lastValueFrom } from 'rxjs';
-import { CmsArticle } from 'sheltify-lib/dist/article-types';
-import { CmsAnimal } from 'sheltify-lib/dist/cms-types';
+import { CmsArticle } from 'sheltify-lib/article-types';
+import { CmsAnimal } from 'sheltify-lib/cms-types';
 
 @Component({
   selector: 'app-export-pdf',

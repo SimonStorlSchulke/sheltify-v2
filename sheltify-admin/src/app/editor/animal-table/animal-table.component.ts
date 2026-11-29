@@ -19,7 +19,7 @@ import { TenantConfigurationService } from '@app/services/tenant-configuration.s
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 import { AnimalFilter, AnimalFilterComponent, defaultAnimalFilter, matchesAnimalFilter } from '../animal-filter/animal-filter.component';
 import { firstValueFrom } from 'rxjs';
-import { CmsAnimal, SqlNullTimeNow } from 'sheltify-lib/dist/cms-types';
+import { CmsAnimal, SqlNullTimeNow } from 'sheltify-lib/cms-types';
 
 type ColumnKey =
   | 'portrait' | 'animalKind' | 'race' | 'subTitle' | 'gender' | 'birthday' | 'weight' | 'shoulderHeight'

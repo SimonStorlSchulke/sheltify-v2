@@ -7,8 +7,8 @@
 
 <script lang="ts">
   import Image from '../../shared/Image.svelte';
-  import type { SectionSpecial } from 'sheltify-lib/dist/article-types';
-  import type { CmsImage } from 'sheltify-lib/dist/cms-types';
+  import type { SectionSpecial } from 'sheltify-lib/article-types';
+  import type { CmsImage } from 'sheltify-lib/cms-types';
   import { getPropValue } from '../special-section-utils';
 
   let {section}: { section: SectionSpecial } = $props();

@@ -7,7 +7,7 @@ import { bootstrapEye, bootstrapGripVertical, bootstrapPlus, bootstrapX } from '
 import { provideIcons } from '@ng-icons/core';
 import { lastValueFrom, Observable } from 'rxjs';
 import { SqlNullTimeNow } from 'sheltify-lib/cms-types';
-import { Section } from 'sheltify-lib/dist/article-types';
+import { Section } from 'sheltify-lib/article-types';
 import { createEmptyArticle } from '@app/cms-types/cms-type.factory';
 import { ArticleEditorService } from '@app/editor/article-editor/article-editor.service';
 import { createEmptySection } from '@app/editor/article-editor/article-section.factory';

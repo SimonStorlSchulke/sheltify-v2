@@ -7,7 +7,7 @@
 
 <script lang="ts">
   import LightBox from './shared/LightBox.svelte';
-  import type { SectionImages } from 'sheltify-lib/dist/article-types';
+  import type { SectionImages } from 'sheltify-lib/article-types';
   import { getImageSrc } from '../util';
   import { onMount } from "svelte";
 

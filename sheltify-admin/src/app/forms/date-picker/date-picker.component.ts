@@ -1,5 +1,5 @@
 import { Component, computed, input, model, ChangeDetectionStrategy } from '@angular/core';
-import { SqlNullTime } from 'sheltify-lib/dist/cms-types';
+import { SqlNullTime } from 'sheltify-lib/cms-types';
 import { InputBaseComponent } from '@app/forms/input-base.component';
 
 @Component({

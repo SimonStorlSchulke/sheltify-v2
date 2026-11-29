@@ -1,7 +1,7 @@
 import { DialogRef } from '@angular/cdk/dialog';
 import { Component, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { CmsImage } from 'sheltify-lib/dist/cms-types';
+import { CmsImage } from 'sheltify-lib/cms-types';
 import { MediaEntryComponent } from '@app/media-library/media-entry/media-entry.component';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { FinishableDialog } from '@app/services/modal.service';

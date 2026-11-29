@@ -1,7 +1,7 @@
 <script lang="ts">
   import SvgIcon from 'article-renderer/components/shared/SvgIcon.svelte';
   import { getImageSrc } from '@shared/cms/cms-image.ts';
-  import type { CmsAnimal } from 'sheltify-lib/dist/cms-types.ts';
+  import type { CmsAnimal } from 'sheltify-lib/cms-types.ts';
 
   let {animal}: { animal: CmsAnimal } = $props();
 

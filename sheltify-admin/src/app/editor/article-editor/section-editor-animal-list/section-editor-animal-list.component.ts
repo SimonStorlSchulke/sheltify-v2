@@ -12,7 +12,7 @@ import { NumberInputComponent } from '@app/forms/number-input/number-input.compo
 import { RangeInputComponent } from '@app/forms/range-input/range-input.component';
 import { SelectInputComponent } from '@app/forms/select-input/select-input.component';
 import { CmsRequestService } from '@app/services/cms-request.service';
-import { CmsAnimal } from 'sheltify-lib/dist/cms-types';
+import { CmsAnimal } from 'sheltify-lib/cms-types';
 import { loadSectionTempData } from '@app/editor/article-editor/section-temp-data';
 
 @Component({

@@ -1,6 +1,6 @@
 import { firstValueFrom } from 'rxjs';
 import { Section } from 'sheltify-lib/article-types';
-import { animalsByArticleId, isAnimalHomeFoundBetween } from 'sheltify-lib/dist/animal-util';
+import { animalsByArticleId, isAnimalHomeFoundBetween } from 'sheltify-lib/animal-util';
 import { CmsRequestService } from '@app/services/cms-request.service';
 
 /**

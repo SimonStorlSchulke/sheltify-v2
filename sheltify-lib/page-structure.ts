@@ -1,4 +1,4 @@
-import { CmsPage } from 'cms-types';
+import { CmsPage } from './cms-types';
 
 export type MenuEntry = {
   title: string,
