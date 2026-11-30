@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, model, ModelSignal, OnInit, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, model, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TagsManagerComponent } from '@app/editor/tags-manager/tags-manager.component';
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
@@ -50,7 +50,8 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
   private destroyRef = inject(DestroyRef);
 
   openedAsModalImage?: CmsImage;
-  image = model<CmsImage>() as ModelSignal<CmsImage>; //Workaround for modalService manually setting image
+  // Unset until bound, or until ngOnInit takes openedAsModalImage when opened as a dialog.
+  image = model<CmsImage>(undefined as unknown as CmsImage);
   selectedTags = signal<string[]>([]);
   selectedAnimals = signal<string[]>([]);
   showFullscreenImg = signal(false);

@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, inject, OnInit, output, Pipe, PipeTransform, Signal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, output, Pipe, PipeTransform, Signal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LoaderService } from '@app/layout/loader/loader.service';
 import { FileDropDirective } from '@app/media-library/file-drop.directive';
@@ -59,7 +59,6 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
   animalService = inject(AnimalService);
   private modalService = inject(ModalService);
   private alertService = inject(AlertService);
-  private cdRef = inject(ChangeDetectorRef);
   private askSaveService = inject(AskSaveService);
 
   selectedTags = signal<string[]>([]);
@@ -280,13 +279,6 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
 
     try {
       console.log(`Uploading ${files.length} files...`);
-
-      const imageTypes = new Set([
-        "image/jpeg",
-        "image/png",
-        "image/webp",
-        "image/svg",
-      ]);
 
       const tags = this.tagsService
         .availableTags()
