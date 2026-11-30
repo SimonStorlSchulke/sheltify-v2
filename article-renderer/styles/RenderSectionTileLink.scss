@@ -1,4 +1,9 @@
-.animal-card.tile-link {
-  text-decoration: none;
+.section-tile-link {
   justify-self: center;
+
+  .animal-card.tile-link {
+    text-decoration: none;
+    justify-self: center;
+  }
 }
+
