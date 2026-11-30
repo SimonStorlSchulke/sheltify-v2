@@ -1,0 +1,9 @@
+.unused-dialog {
+  max-height: calc(90dvh - 32px);
+  max-width: 1020px;
+}
+
+.unused-list {
+  min-height: 0;
+  overflow-y: auto;
+}

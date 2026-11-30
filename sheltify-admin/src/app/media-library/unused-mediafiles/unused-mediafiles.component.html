@@ -1,9 +1,9 @@
 @if(unusedMediafiles.length > 0) {
-<div class="sui flex-y gap-2">
+<div class="sui flex-y gap-2 unused-dialog">
   <h3>Die folgenden Bilder sind ungenutzt</h3>
   <span>Dürfen diese enternt werden um Speicherplatz zu sparen?</span>
 
-  <div class="sui flex-x gap-1 wrap">
+  <div class="sui flex-x gap-1 wrap unused-list">
 
   @for (mediaFile of unusedMediafiles; track $index) {
     <app-media-entry [media]="mediaFile" [selected]="selectedEntries().has(mediaFile.ID)" (click)="toggleSelectEntry(mediaFile.ID)"/>
