@@ -1,7 +1,6 @@
 import { AsyncPipe } from '@angular/common';
 import { Component, ChangeDetectionStrategy, computed, inject } from '@angular/core';
 import { AttentionListComponent } from '@app/pages/dashboard/attention-list/attention-list.component';
-import { HomeFoundOverviewComponent } from '@app/pages/dashboard/home-found-overview/home-found-overview.component';
 import { RecentFormsComponent } from '@app/pages/dashboard/recent-forms/recent-forms.component';
 import { RecentlyEditedComponent } from '@app/pages/dashboard/recently-edited/recently-edited.component';
 import { AnimalService } from '@app/services/animal.service';
@@ -14,7 +13,6 @@ import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
   imports: [
     AsyncPipe,
     AttentionListComponent,
-    HomeFoundOverviewComponent,
     BtIconComponent,
     RecentlyEditedComponent,
     RecentFormsComponent,

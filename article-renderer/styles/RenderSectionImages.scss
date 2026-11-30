@@ -134,6 +134,25 @@
     }
   }
 
+  // a fixed height with max-width: 100% would letterbox images wider than the screen
+  @media (max-width: 800px) {
+    .image-grid.horizontal {
+      &.small img {
+        height: auto;
+        max-height: 150px;
+      }
+
+      &.medium img {
+        height: auto;
+        max-height: 400px;
+      }
+
+      img {
+        max-width: 100%;
+      }
+    }
+  }
+
 
 
   @container (width > 700px) {
