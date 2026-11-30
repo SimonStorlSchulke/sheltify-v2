@@ -17,6 +17,6 @@
   </div>
 
   <div class="sui flex-x center ai-center name-row">
-    <span class="sui text-center p-1 px-2">{section.Content.Text}</span>
+    <span class="sui text-center">{section.Content.Text}</span>
   </div>
 </a>
