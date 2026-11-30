@@ -134,11 +134,17 @@ body {
 @media (max-width: 1000px) {
   .left-sidebar-layout {
     overflow-x: hidden;
-    min-width: calc(100dvw - 80px);
-    max-width: calc(100dvw - 80px);
+    min-width: calc(100dvw - 64px);
+    max-width: calc(100dvw - 64px);
     .left-sidebar {
-      min-width: calc(100dvw - 80px);
-      max-width: calc(100dvw - 80px);
+      min-width: calc(100dvw - 64px);
+      max-width: calc(100dvw - 64px);
+
+      // scrollbar at the screen edge instead of inside the sidebar padding
+      .list {
+        margin-right: -16px;
+        padding-right: 4px;
+      }
     }
   }
 }

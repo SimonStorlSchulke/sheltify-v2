@@ -3,19 +3,23 @@
 
 
 :host {
-  min-width: 80dvw;
   display: block;
   height: 100%;
 }
 
+// the image list takes the remaining space and scrolls, the page itself never does
+.media-layout,
+.main-column,
+.main-column-content {
+  min-width: 0;
+  min-height: 0;
+}
+
 .list {
-  height: calc(100dvh - 280px);
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
   align-content: baseline;
-
-  &.with-picker {
-    height: calc(100dvh - 200px);
-  }
 }
 
 .dropzone {
@@ -40,10 +44,12 @@
   border-radius: 8px;
   padding: 16px;
   right: 10px;
+  overflow-y: auto;
+  contain: size;
 }
 
 .search-input {
-  flex: 1 1 auto;
+  flex: 1 1 200px;
   max-width: 400px;
 }
 

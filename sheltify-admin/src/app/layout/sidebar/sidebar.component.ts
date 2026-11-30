@@ -7,6 +7,7 @@ import { CmsRequestService } from '@app/services/cms-request.service';
 import { TenantConfigurationService } from '@app/services/tenant-configuration.service';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 import { UserMenuComponent } from './user-menu/user-menu.component';
+import { LeftSidebarLayoutService } from '@app/layout/left-sidebar-layout/left-sidebar-layout.component';
 import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 
 @Component({
@@ -28,6 +29,7 @@ export class SidebarComponent {
   private alertService = inject(AlertService);
 
   router = inject(Router);
+  leftSidebarLayout = inject(LeftSidebarLayoutService);
   tenantConfigurationService = inject(TenantConfigurationService);
   isSuperAdmin = inject(AuthService).isSuperAdmin;
   building = signal(false);

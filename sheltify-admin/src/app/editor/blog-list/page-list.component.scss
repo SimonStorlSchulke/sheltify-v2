@@ -1,5 +1,13 @@
 @use 'colors' as *;
 
+.page-list {
+  max-width: 300px;
+
+  @media (max-width: 1000px) {
+    max-width: none;
+  }
+}
+
 // sub page, e.g. "Hündinnen" below "Hunde"
 .list-entry.sub-entry {
   padding-left: 24px;

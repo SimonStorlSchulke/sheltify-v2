@@ -1,5 +1,5 @@
 @let images = images$() | async;
-<div class="sui flex-x h-100">
+<div class="media-layout sui flex-x h-100">
   <div class="tags-and-animals">
     <!-- plain input: filtering the list must not mark the page as unsaved -->
     <input
@@ -54,15 +54,15 @@
 
 
   <div appFileDrop (filesDropped)="onFilesDropped($event)" (filesHovered)="onFilesHovered($event)"
-       class="sui pl-2 flex-x gap-2 grow-1">
+       class="main-column sui pl-2 flex-x gap-2 grow-1">
 
-    <div class="sui flex-y gap-2 grow-1 py-3">
+    <div class="main-column-content sui flex-y gap-2 grow-1 py-3">
       <h1>Medien</h1>
-      <div class="sui flex-x gap-2 ai-center jc-space-between">
+      <div class="toolbar sui flex-x wrap gap-2 ai-center jc-space-between">
         <app-text-input class="search-input" data-testid="input-search-images" idName="media-search" label="" [tracksChanges]="false"
                         placeholder="Suche nach Titel, Tags oder Tieren..."
                         [twoWayModel]="searchQuery()" (twoWayModelChange)="onSearchChange($event ?? '')"/>
-        <div class="sui flex-x gap-2">
+        <div class="sui flex-x wrap gap-2">
           <button class="primary" data-testid="btn-upload-images" (click)="uploadImages()">Hochladen</button>
           <button class="red" data-testid="btn-delete-images" [disabled]="selectedImageIds().size === 0" title="Zum Löschen zuerst Bilder auswählen" (click)="deleteSelectedImages()">Löschen</button>
           <button class="primary secondary" data-testid="btn-update-unused-images" (click)="updateUnusedMediaFiles()">unverwendete Bilder suchen</button>
@@ -74,8 +74,7 @@
         @let pagedImages = getPagedImages(filteredImages);
         @let pageCount = getPageCount(filteredImages.length);
         @let page = getClampedPage(filteredImages.length);
-        <div #list class="sui flex-x gap-2 wrap list dropzone" [class.files-hovered]="filesHovered()"
-             [class.with-picker]="true">
+        <div #list class="sui flex-x gap-2 wrap list dropzone" [class.files-hovered]="filesHovered()">
           @for (image of pagedImages; track image.ID) {
             <app-media-entry
               [attr.data-testid]="'media-entry-' + image.Title"
