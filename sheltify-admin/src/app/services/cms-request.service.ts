@@ -184,20 +184,9 @@ export class CmsRequestService {
   }
 
   getFilteredAnimals(filter: AnimalsFilter): Observable<CmsAnimal[]> {
-    let query = ``;
-
-    if(filter.AnimalKind) query += `animalKind=${filter.AnimalKind}&`;
-    if(filter.MaxNumber) query += `maxNumber=${filter.MaxNumber}&`;
-    if (filter.StatusInclude?.length) query += `statusInclude=${encodeURIComponent(filter.StatusInclude.join(';'))}&`;
-    if (filter.StatusExclude?.length) query += `statusExclude=${encodeURIComponent(filter.StatusExclude.join(';'))}&`;
-    if (filter.HomeFoundStatusExclude?.length) query += `homeFoundStatusExclude=${filter.HomeFoundStatusExclude.join(';')}&`;
-    if(filter.AgeRange[0]) query += `ageMin=${filter.AgeRange[0]}&`;
-    if(filter.AgeRange[1]) query += `ageMax=${filter.AgeRange[1]}&`;
-    if(filter.SizeRange[0]) query += `sizeMin=${filter.SizeRange[0]}&`;
-    if(filter.SizeRange[1]) query += `sizeMax=${filter.SizeRange[1]}&`;
-    if(filter.Gender != 'both') query += `gender=${filter.Gender}&`;
-
-    return this.get<CmsAnimal[]>(`${this.publicTenantsUrl}/animals/filtered?${query}`)
+    const url = `${this.publicTenantsUrl}/animals/filtered`;
+    return this.httpClient.post<CmsAnimal[]>(url, filter, this.options())
+      .pipe(this.handleRequest(url))
       .pipe(map(animals => sortOrderedAnimalList(filter, filterPublishedAndHasArticle(animals))));
   }
 

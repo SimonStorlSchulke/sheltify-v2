@@ -127,21 +127,7 @@ export class SheltifyAccess {
   }
 
   async getFilteredAnimals(filter: AnimalsFilter): Promise<CmsAnimal[]> {
-    let query = ``;
-
-    if (filter.AnimalKind) query += `animalKind=${filter.AnimalKind}&`;
-    if (filter.MaxNumber) query += `maxNumber=${filter.MaxNumber}&`;
-    if (filter.StatusInclude?.length) query += `statusInclude=${encodeURIComponent(filter.StatusInclude.join(';'))}&`;
-    if (filter.StatusExclude?.length) query += `statusExclude=${encodeURIComponent(filter.StatusExclude.join(';'))}&`;
-    if (filter.HomeFoundStatusExclude?.length) query += `homeFoundStatusExclude=${filter.HomeFoundStatusExclude.join(';')}&`;
-    if (filter.AgeRange[0]) query += `ageMin=${filter.AgeRange[0]}&`;
-    if (filter.AgeRange[1]) query += `ageMax=${filter.AgeRange[1]}&`;
-    if (filter.SizeRange[0]) query += `sizeMin=${filter.SizeRange[0]}&`;
-    if (filter.SizeRange[1]) query += `sizeMax=${filter.SizeRange[1]}&`;
-    if (filter.Gender != 'both') query += `gender=${filter.Gender}&`;
-    if (filter.Names != 'both') query += `names=${filter.Names}&`;
-
-    const animals = filterPublishedAndHasArticle(await this.get<CmsAnimal[]>(`animals/filtered?${query}`));
+    const animals = filterPublishedAndHasArticle(await this.post<CmsAnimal[]>('animals/filtered', filter));
 
     return sortOrderedAnimalList(filter, animals);
   }
@@ -207,6 +193,26 @@ export class SheltifyAccess {
     const data = await res.json();
     if (!this.isDev) {
       this.cache.set(path, data)
+    }
+    return data as T;
+  }
+
+  async post<T>(path: string, body: unknown) {
+    const bodyJson = JSON.stringify(body);
+    const cacheKey = `POST ${path} ${bodyJson}`;
+    if (this.cache.has(cacheKey)) return this.cache.get(cacheKey) as T;
+    const res = await fetch(this.apiBaseUrl + path, {
+      method: 'POST',
+      headers: this.headers,
+      body: bodyJson,
+    });
+    if (!res.ok) {
+      console.trace(`Failed to fetch ${path}: ${res.status} ${res.statusText}`)
+      throw new Error(`Failed to fetch ${path}: ${res.status} ${res.statusText}`);
+    }
+    const data = await res.json();
+    if (!this.isDev) {
+      this.cache.set(cacheKey, data)
     }
     return data as T;
   }

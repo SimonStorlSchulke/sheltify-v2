@@ -223,6 +223,7 @@ export type AnimalsFilter = {
   AnimalIdsFront: string[],
   AnimalIdsBack: string[],
   Gender: 'male' | 'female' | 'both',
+  NoAdoption?: 'yes' | 'no' | 'both',
   InGermany: boolean | undefined,
   Names: string | undefined,
 }

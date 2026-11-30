@@ -20,6 +20,7 @@ type AnimalsFilter struct {
 	StatusExclude          []string
 	HomeFoundStatusExclude []string
 	Gender                 string
+	NoAdoption             string // "yes", "no" or "" for both
 	InGermany              bool
 	Names                  string //separated by "-"
 }
@@ -42,6 +43,10 @@ func GetFilteredAnimals(filter AnimalsFilter, tenant string) (*[]shtypes.Animal,
 
 	if filter.Gender != "" {
 		query = query.Where("gender = ?", filter.Gender)
+	}
+
+	if filter.NoAdoption == "yes" || filter.NoAdoption == "no" {
+		query = query.Where("no_adoption = ?", filter.NoAdoption == "yes")
 	}
 
 	if filter.SizeMin > 0 {

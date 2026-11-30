@@ -1,3 +1,4 @@
+@let config = tenantConfigurationService.config();
 <div class="sui flex-y gap-2 wrap" (input)="onInput.next()">
 
     <app-number-input
@@ -30,6 +31,20 @@
         (onInputChange)="onInput.next()"
         [(twoWayModel)]="section().Content.Gender"
       />
+      @if (config?.AnimalFeatureNoAdoption) {
+        <app-select-input
+          class="sui grow-1"
+          idName="noAdoption" label="Nur Paten"
+          [options]="['both', 'yes', 'no']"
+          [optionTranslations]="{
+          both: 'beide',
+          yes: 'ja',
+          no: 'nein',
+        }"
+          (onInputChange)="onInput.next()"
+          [(twoWayModel)]="section().Content.NoAdoption"
+        />
+      }
     </div>
 
     <div class="sui flex-x gap-2 wrap">

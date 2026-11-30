@@ -22,7 +22,11 @@ func GetFilteredAnimals(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	animalsFilter := services.BuildAnimalsFilterFromQuery(r)
+	animalsFilter, err := services.BuildAnimalsFilterFromBody(r.Body)
+	if err != nil {
+		http.Error(w, "invalid filter", http.StatusBadRequest)
+		return
+	}
 	animals, err := repository.GetFilteredAnimals(animalsFilter, tenant)
 
 	if err != nil {

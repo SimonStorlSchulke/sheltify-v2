@@ -1,49 +1,72 @@
 package services
 
 import (
-	"net/http"
+	"encoding/json"
+	"io"
+	"math"
 	"sheltify-backend/repository"
-	"strconv"
-	"strings"
 )
 
-func BuildAnimalsFilterFromQuery(r *http.Request) repository.AnimalsFilter {
-	q := r.URL.Query()
+// AnimalsFilterRequest mirrors the AnimalsFilter type in sheltify-lib/article-types.ts.
+type AnimalsFilterRequest struct {
+	AnimalKind             *string
+	MaxNumber              *float64
+	AgeRange               [2]*float64
+	SizeRange              [2]*float64
+	StatusInclude          []string
+	StatusExclude          []string
+	HomeFoundStatusExclude []string
+	Gender                 *string
+	NoAdoption             *string // "yes", "no" or "both"
+	InGermany              *bool
+	Names                  *string // separated by "-"
+}
 
-	parseInt := func(s string) int {
-		i, _ := strconv.Atoi(s)
-		return i
+func BuildAnimalsFilterFromBody(body io.Reader) (repository.AnimalsFilter, error) {
+	var req AnimalsFilterRequest
+	if err := json.NewDecoder(body).Decode(&req); err != nil && err != io.EOF {
+		return repository.AnimalsFilter{}, err
 	}
 
-	parseFloat := func(s string) float64 {
-		f, _ := strconv.ParseFloat(s, 64)
-		return f
-	}
-
-	parseBool := func(s string) bool {
-		b, _ := strconv.ParseBool(s)
-		return b
-	}
-
-	parseStringSlice := func(s string) []string {
-		if s == "" {
-			return nil
+	str := func(s *string) string {
+		if s == nil {
+			return ""
 		}
-		return strings.Split(s, ";")
+		return *s
+	}
+	float := func(f *float64) float64 {
+		if f == nil {
+			return 0
+		}
+		return *f
+	}
+	integer := func(f *float64) int {
+		return int(math.Round(float(f)))
+	}
+
+	gender := str(req.Gender)
+	if gender == "both" {
+		gender = ""
+	}
+
+	noAdoption := str(req.NoAdoption)
+	if noAdoption == "both" {
+		noAdoption = ""
 	}
 
 	return repository.AnimalsFilter{
-		AnimalKind:             q.Get("animalKind"),
-		Names:                  q.Get("names"),
-		MaxNumber:              parseInt(q.Get("maxNumber")),
-		AgeMin:                 parseFloat(q.Get("ageMin")),
-		AgeMax:                 parseFloat(q.Get("ageMax")),
-		StatusInclude:          parseStringSlice(q.Get("statusInclude")),
-		StatusExclude:          parseStringSlice(q.Get("statusExclude")),
-		HomeFoundStatusExclude: parseStringSlice(q.Get("homeFoundStatusExclude")),
-		SizeMin:                parseInt(q.Get("sizeMin")),
-		SizeMax:                parseInt(q.Get("sizeMax")),
-		Gender:                 q.Get("gender"),
-		InGermany:              parseBool(q.Get("inGermany")),
-	}
+		AnimalKind:             str(req.AnimalKind),
+		Names:                  str(req.Names),
+		MaxNumber:              integer(req.MaxNumber),
+		AgeMin:                 float(req.AgeRange[0]),
+		AgeMax:                 float(req.AgeRange[1]),
+		SizeMin:                integer(req.SizeRange[0]),
+		SizeMax:                integer(req.SizeRange[1]),
+		StatusInclude:          req.StatusInclude,
+		StatusExclude:          req.StatusExclude,
+		HomeFoundStatusExclude: req.HomeFoundStatusExclude,
+		Gender:                 gender,
+		NoAdoption:             noAdoption,
+		InGermany:              req.InGermany != nil && *req.InGermany,
+	}, nil
 }

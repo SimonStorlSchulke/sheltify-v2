@@ -30,7 +30,7 @@ func initRoutes(r *chi.Mux) {
 
 func publicRoutes(r *chi.Mux) {
 	r.Get("/animals/{id}", handlers.GetAnimalById)
-	r.Get("/animals/filtered", handlers.GetFilteredAnimals)
+	r.Post("/animals/filtered", handlers.GetFilteredAnimals)
 	r.Get("/animals/by-article/{id}", handlers.GetAnimalsByArticleId)
 	r.Get("/animals/updates/{days}", handlers.GetAnimalUpdates)
 	r.Get("/animals", handlers.GetAnimals)

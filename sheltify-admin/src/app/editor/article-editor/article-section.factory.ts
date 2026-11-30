@@ -103,6 +103,7 @@ export function createEmptySection(SectionType: SectionType): Section {
           StatusExclude: [],
           HomeFoundStatusExclude: [],
           Gender: 'both',
+          NoAdoption: 'both',
           InGermany: undefined,
           Names: '',
           AnimalIdsFront: [],
