@@ -1,5 +1,6 @@
 @use "colors" as *;
 @use "sass:color";
+@use "breakpoints" as *;
 
 // --------------------------------------
 // Move-to controls
@@ -82,6 +83,11 @@
 @media (hover: none) {
   .section-preview {
     outline: 1px solid $neutral150;
+  }
+
+  // no hover on touch screens: the section actions must stay reachable
+  .section-preview .preview-badge {
+    opacity: 1;
   }
 }
 
@@ -176,4 +182,11 @@
   position: fixed;
   right: 24px;
   bottom: 12px;
+
+  @media (max-width: $breakpoint-md) {
+    width: auto;
+    right: 8px;
+    bottom: 8px;
+    padding: 4px;
+  }
 }

@@ -28,10 +28,14 @@ export class LeftSidebarLayoutComponent {
   private injector = inject(Injector);
   private router = inject(Router);
   private state = inject(LeftSidebarLayoutService);
-  private area = inject(ActivatedRoute).snapshot.routeConfig?.path?.split('/')[0] ?? '';
+  private route = inject(ActivatedRoute).snapshot;
+  private area = this.route.routeConfig?.path?.split('/')[0] ?? '';
 
+  // A link that opens the app directly on an entry shows that entry, not the list.
+  private navigation = this.router.currentNavigation() ?? this.router.lastSuccessfulNavigation();
   mobileOpen = signal(
-    this.state.openArea === this.area && this.router.currentNavigation()?.trigger !== 'popstate'
+    (this.state.openArea === this.area && this.navigation?.trigger !== 'popstate')
+    || (!!this.navigation && !this.navigation.previousNavigation && this.route.paramMap.keys.length > 0)
   );
 
   constructor() {

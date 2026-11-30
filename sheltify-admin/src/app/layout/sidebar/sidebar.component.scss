@@ -1,5 +1,6 @@
 @use "colors" as *;
 @use "sass:color";
+@use "breakpoints" as *;
 
 .sidebar {
   min-width: 180px;
@@ -45,7 +46,14 @@ a {
   width: 220px;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: $breakpoint-md) {
+  // the animal table needs a wide screen
+  .hide-mobile {
+    display: none !important;
+  }
+}
+
+@media (max-width: $breakpoint-lg) {
   .buttons {
     padding: 0 4px;
   }

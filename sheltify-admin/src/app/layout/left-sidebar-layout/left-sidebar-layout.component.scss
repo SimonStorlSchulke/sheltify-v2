@@ -1,3 +1,4 @@
+@use "breakpoints" as *;
 .opener {
   display: none;
   position: absolute;
@@ -8,7 +9,7 @@
   z-index: 100;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: $breakpoint-md) {
   .left-sidebar-layout {
     &.mobile-open {
       .left-sidebar {
@@ -17,6 +18,13 @@
 
       .opener {
         display: block;
+        position: fixed;
+        left: 64px;
+        bottom: 8px;
+        padding: 6px 12px;
+        font-size: 22px;
+        border-radius: 0 6px 6px 0;
+        box-shadow: 0 0 12px #0002;
       }
     }
   }

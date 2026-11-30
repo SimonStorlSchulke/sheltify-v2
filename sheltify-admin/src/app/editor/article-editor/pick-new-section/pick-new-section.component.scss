@@ -1,4 +1,5 @@
 @use "colors" as *;
+@use "breakpoints" as *;
 
 .pick-new-section {
   // 32px panel padding (.modal-lg) + 16px breathing room on each side
@@ -28,7 +29,7 @@
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: 8px;
 
-  @media (max-width: 480px) {
+  @media (max-width: $breakpoint-xs) {
     grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
     gap: 6px;
   }
@@ -47,7 +48,7 @@
   overflow-wrap: anywhere;
   hyphens: auto;
 
-  @media (max-width: 480px) {
+  @media (max-width: $breakpoint-xs) {
     min-height: 72px;
     padding: 6px 4px;
     font-size: 0.9em;

@@ -1,9 +1,15 @@
 @use "colors" as *;
+@use "breakpoints" as *;
 
 app-manage-entry-buttons {
   margin-top: -56px;
   margin-right: 16px;
   display: block;
+
+  @media (max-width: $breakpoint-md) {
+    margin: 0;
+    padding: 0 12px 8px;
+  }
 }
 
 .home-found-image {

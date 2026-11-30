@@ -1,5 +1,6 @@
 @use "colors" as *;
 @use "sass:color";
+@use "breakpoints" as *;
 
 :root {
   --sui-spacing-factor: 28px;
@@ -12,7 +13,7 @@ body {
   font-size: 0.95rem;
 }
 
-@media (max-width: 1600px) {
+@media (max-width: $breakpoint-xl) {
   body {
     font-size: 0.82rem;
     line-height: 1.2;
@@ -64,6 +65,26 @@ body {
   min-height: 74px;
   padding: 16px;
   background: $neutral100;
+  box-sizing: border-box;
+
+  @media (max-width: $breakpoint-md) {
+    min-height: 0;
+    padding: 12px 12px 8px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+
+    h1 {
+      overflow-wrap: anywhere;
+    }
+
+    > .flex-x {
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      white-space: nowrap;
+    }
+  }
 }
 
 .text-meta {
@@ -131,14 +152,45 @@ body {
   }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: $breakpoint-md) {
   .left-sidebar-layout {
     overflow-x: hidden;
     min-width: calc(100dvw - 64px);
     max-width: calc(100dvw - 64px);
+    .content {
+      min-width: 0;
+    }
+
+    // one scroll area for header, buttons and form instead of a nested one
+    .editor-layout {
+      height: auto;
+      max-height: none;
+      overflow: visible;
+    }
+
+    &:not(.mobile-open) .content {
+      display: none;
+    }
+
     .left-sidebar {
       min-width: calc(100dvw - 64px);
       max-width: calc(100dvw - 64px);
+
+      button {
+        white-space: nowrap;
+      }
+
+      // title and "new entry" button
+      .sidebar > .flex-x:first-child {
+        flex-wrap: wrap;
+        row-gap: 8px;
+      }
+
+      // finger-sized tap targets
+      .list-entry {
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
 
       // scrollbar at the screen edge instead of inside the sidebar padding
       .list {
@@ -170,13 +222,13 @@ body {
   }
 }
 
-@media (min-width: 1201px) {
+@media (min-width: $breakpoint-lg + 1) {
   .only-narrow {
     display: none;
   }
 }
 
-@media (max-width: 1200px) {
+@media (max-width: $breakpoint-lg) {
   .only-wide {
     display: none;
   }

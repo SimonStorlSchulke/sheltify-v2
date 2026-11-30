@@ -7,11 +7,11 @@
   <a class="sui flex-x gap-1" title="Seiten" routerLink="seiten" routerLinkActive="active" (click)="leftSidebarLayout.showList()"> <app-bt-icon name="FileEarmarkFill"/> <span>Seiten</span></a>
   <a class="sui flex-x gap-1" title="Blogs" routerLink="blog" routerLinkActive="active" (click)="leftSidebarLayout.showList()"> <app-bt-icon name="JournalBookmarkFill"/> <span>Blogs</span></a>
   <a class="sui flex-x gap-1" title="Tiere" routerLink="tiere" routerLinkActive="active" (click)="leftSidebarLayout.showList()"> <app-bt-icon name="Paw"/> <span>Tiere</span></a>
-  <a class="sui flex-x gap-1" title="Tiertabelle" routerLink="tiertabelle" routerLinkActive="active" (click)="leftSidebarLayout.showList()"> <app-bt-icon name="Table"/> <span>Tiertabelle</span></a>
+  <a class="sui flex-x gap-1 hide-mobile" title="Tiertabelle" routerLink="tiertabelle" routerLinkActive="active" (click)="leftSidebarLayout.showList()"> <app-bt-icon name="Table"/> <span>Tiertabelle</span></a>
   <a class="sui flex-x gap-1" title="Rückmeldungen" routerLink="rueckmeldungen" routerLinkActive="active" (click)="leftSidebarLayout.showList()"> <app-bt-icon name="HeartFill"/> <span>Rückmeldungen</span></a>
   <a class="sui flex-x gap-1" title="Medien" routerLink="media" routerLinkActive="active" (click)="leftSidebarLayout.showList()"> <app-bt-icon name="CardImage"/> <span>Medien</span></a>
   <a class="sui flex-x gap-1" title="Organisationsdaten" routerLink="optionen" routerLinkActive="active" (click)="leftSidebarLayout.showList()"> <app-bt-icon name="GearFill"/> <span>Organisationsdaten</span></a>
-  <a class="sui flex-x gap-1" title="Organisationsdaten" routerLink="formulare" routerLinkActive="active" (click)="leftSidebarLayout.showList()"> <app-bt-icon name="EnvelopeFill"/> <span>Formulare</span></a>
+  <a class="sui flex-x gap-1" title="Formulare" routerLink="formulare" routerLinkActive="active" (click)="leftSidebarLayout.showList()"> <app-bt-icon name="EnvelopeFill"/> <span>Formulare</span></a>
 
   @if(isSuperAdmin()) {
     <a class="sui flex-x gap-1" title="Administration" routerLink="administration" routerLinkActive="active" (click)="leftSidebarLayout.showList()"> <app-bt-icon name="GearFill"/> <span>Administration</span></a>

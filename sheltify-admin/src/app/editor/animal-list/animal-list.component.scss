@@ -1,11 +1,12 @@
 @use "colors" as *;
+@use "breakpoints" as *;
 
 // Fixed width, so the list doesn't change size with the editor next to it.
 .sidebar {
   width: 380px;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: $breakpoint-md) {
   .sidebar {
     width: auto;
   }

@@ -1,5 +1,6 @@
 @use "colors" as *;
 @use "sass:color";
+@use "breakpoints" as *;
 
 
 :host {
@@ -156,4 +157,105 @@
   padding: 8px 6px;
   color: $neutral600;
   font-style: italic;
+}
+
+.filter-toggle,
+.sheet-close {
+  display: none;
+}
+
+// stacked: filter list (collapsible), images, then the editor for the selection
+@media (max-width: $breakpoint-md) {
+  :host {
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+
+  .media-layout {
+    flex-direction: column;
+    height: auto;
+    gap: 8px;
+    padding-top: 12px;
+  }
+
+  .filter-toggle {
+    display: inline-block;
+  }
+
+  .tags-and-animals {
+    display: none;
+    order: 1;
+    width: auto;
+    min-width: 0;
+    max-height: 45dvh;
+    contain: none;
+    margin: 0 12px;
+    border-radius: 8px;
+  }
+
+  .filters-open .tags-and-animals {
+    display: flex;
+  }
+
+  .main-column {
+    display: contents;
+  }
+
+  .main-column-content {
+    display: contents;
+
+    > * {
+      order: 2;
+      margin: 0 12px;
+    }
+
+    > h1,
+    > .toolbar {
+      order: 0;
+    }
+  }
+
+  .list {
+    flex: none;
+    overflow-y: visible;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  }
+
+  // fullscreen, the list can be hundreds of images long
+  .sidebar {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    width: auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+    contain: none;
+    border-radius: 0;
+    padding: 8px;
+
+    &:empty {
+      display: none;
+    }
+
+    > :not(.sheet-close) {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    app-image-editor {
+      height: auto;
+      box-shadow: none;
+    }
+  }
+
+  .sheet-close {
+    display: block;
+    flex-shrink: 0;
+    align-self: flex-start;
+  }
 }

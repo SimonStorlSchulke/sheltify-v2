@@ -75,6 +75,11 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
   currentPage = signal<number>(0);
   searchQuery = signal<string>("");
 
+  /** On narrow screens the tags & animals filter list is collapsed behind a button */
+  filtersOpen = signal<boolean>(false);
+  activeFilterCount = computed(() =>
+    this.selectedTags().length + this.selectedAnimals().length + (this.onlyUnsorted() ? 1 : 0));
+
   /** Search in the tags & animals filter list (selected entries stay visible) */
   filterQuery = signal<string>("");
 
@@ -218,6 +223,11 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
     } else {
       this.alertService.openToast('Keine unverwendeten Bilder gefunden', '', 'success')
     }
+  }
+
+  clearSelection() {
+    this.selectedImageIds.set(new Set());
+    this.activeImageId.set("");
   }
 
   async toggleSelect(id: string, e: MouseEvent, currentImageList: CmsImage[]) {

@@ -1,4 +1,5 @@
 @use "colors" as *;
+@use "breakpoints" as *;
 
 .modal-lg,
 .modal-alert,
@@ -43,7 +44,7 @@
     outline: none;
   }
 
-  @media (max-width: 700px) {
+  @media (max-width: $breakpoint-sm) {
     width: 100vw;
     border-radius: 0;
   }
@@ -54,7 +55,7 @@
   overflow-y: auto;
   background: $neutral0;
 
-  @media (max-width: 700px) {
+  @media (max-width: $breakpoint-sm) {
     max-height: 100dvh;
     height: 100dvh;
   }

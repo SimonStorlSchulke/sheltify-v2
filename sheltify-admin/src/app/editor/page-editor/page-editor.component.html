@@ -22,7 +22,7 @@
     <h3>Seiteneinstellungen</h3>
     <form class="sui grow-1 flex-y gap-2">
       <div class="sui flex-x gap-2 wrap">
-        <div data-testid="form-animal-editor" class="sui flex-y gap-3">
+        <div data-testid="form-animal-editor" class="page-settings sui flex-y gap-3">
         <div class="sui grow-1 flex-y">
           <div class="sui flex-x ai-center gap-1">
             @let url = tenantConfigurationService.config()?.SiteUrl + '/';
@@ -32,7 +32,7 @@
               [text]="`Hier kann ein URL Pfad, endend mit dem Titel der Seite angegeben werden. Z.B. 'hunde/Rüden' - dann wird der Link Seite im Header-Menü unter dem Reiter 'Hunde' → 'Rüden' angezeigt und ist unter dem Link '${url}hunde/Rüden' aufrufbar`"
             />
           </div>
-          <div class="sui flex-x ai-center">
+          <div class="path-row sui flex-x ai-center">
             <span class="path-prefix">{{ url }}</span>
             <app-text-input idName="path" label="" [(twoWayModel)]="page().Path"/>
           </div>

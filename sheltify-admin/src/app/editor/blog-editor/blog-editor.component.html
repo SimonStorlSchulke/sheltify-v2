@@ -16,9 +16,9 @@
 
 <div class="editor-layout sui p-2">
   <div data-testid="form-animal-editor" class="sui flex-y gap-1 grow-1 card">
-    <form class="sui grow-1 flex-x gap-2">
+    <form class="sui grow-1 flex-x wrap gap-2">
       <app-image-picker-single [cropped]="true" label="Vorschaubild" idName="thumbnail" [(twoWayModel)]="blog().Thumbnail"/>
-      <div class="sui flex-y gap-2 grow-1">
+      <div class="blog-fields sui flex-y gap-2 grow-1">
         <app-text-input idName="title" label="Titel" [(twoWayModel)]="blog().Title"/>
 
         <div class="sui flex-x gap-2 wrap">

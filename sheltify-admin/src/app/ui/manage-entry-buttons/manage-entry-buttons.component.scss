@@ -1,3 +1,21 @@
+@use "breakpoints" as *;
+@media (max-width: $breakpoint-md) {
+  .flex-x {
+    gap: 8px !important;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  button {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  button[data-testid="save-entry"] {
+    width: auto !important;
+  }
+}
+
 .blocked-reason {
   max-width: 260px;
   text-align: right;

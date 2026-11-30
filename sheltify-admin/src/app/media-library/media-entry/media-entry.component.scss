@@ -1,4 +1,5 @@
 @use "colors" as *;
+@use "breakpoints" as *;
 
 :host {
   display: flex;
@@ -41,5 +42,17 @@
   img, .file {
     height: calc(100% - 2.5rem);
     width: 100%;
+  }
+}
+
+@media (max-width: $breakpoint-md) {
+  :host {
+    width: auto;
+
+    span {
+      width: auto;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
   }
 }

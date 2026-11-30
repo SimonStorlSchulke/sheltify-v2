@@ -68,9 +68,12 @@
 
 }
 
+// sticks flush to the top edge of the scrolling card, covering its 16px padding
 .save-bar {
   position: sticky;
-  top: 0;
+  top: -16px;
+  margin-top: -16px;
+  padding-top: 16px;
   z-index: 1;
   padding-bottom: 8px;
   background: $neutral0;

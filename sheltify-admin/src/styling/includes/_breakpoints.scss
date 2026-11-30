@@ -1,0 +1,6 @@
+// Viewport widths for @media (max-width: ...) queries
+$breakpoint-xl: 1600px; // smaller base font size
+$breakpoint-lg: 1200px; // main navigation collapses to icons
+$breakpoint-md: 1000px; // list and editor no longer side by side
+$breakpoint-sm: 700px;  // dialogs fullscreen
+$breakpoint-xs: 480px;

@@ -4,6 +4,20 @@
   text-transform: capitalize;
 }
 
+.page-settings {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.path-row {
+  flex-wrap: wrap;
+
+  app-text-input {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+}
+
 .path-prefix {
   font-size: $fontsize-small;
 }
