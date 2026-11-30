@@ -48,6 +48,7 @@ import {
   bootstrapCopy,
   bootstrapArrowClockwise,
   bootstrapArrowCounterclockwise,
+  bootstrapShare,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 
@@ -102,6 +103,7 @@ export type IconName =
   | 'Copy'
   | 'ArrowClockwise'
   | 'ArrowCounterclockwise'
+  | 'Share'
 
 @Component({
   selector: 'app-bt-icon',
@@ -158,8 +160,9 @@ export type IconName =
       bootstrapGrid,
       bootstrapScissors,
       bootstrapCopy,
-  bootstrapArrowClockwise,
-  bootstrapArrowCounterclockwise,
+      bootstrapArrowClockwise,
+      bootstrapArrowCounterclockwise,
+      bootstrapShare,
     }
   )]
 })

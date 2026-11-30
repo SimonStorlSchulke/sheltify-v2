@@ -24,7 +24,7 @@ export class PickNewSectionComponent extends FinishableDialog<SectionType | Sect
     { label: 'Text & Layout', types: ['title', 'text', 'columns', 'separator-x', 'spacer', 'html'] },
     { label: 'Medien', types: ['image', 'video', 'hero', 'file'] },
     { label: 'Tiere', types: ['animal-list', 'home-found', 'home-found-feedback', 'animal-updates'] },
-    { label: 'Sonstiges', types: ['form', 'blogs', 'team-member', 'tile-link'] },
+    { label: 'Sonstiges', types: ['form', 'blogs', 'team-member', 'tile-link', 'social-links'] },
   ];
 
   readonly sectionIcons: Record<Exclude<SectionType, 'special'>, IconName> = {
@@ -46,6 +46,7 @@ export class PickNewSectionComponent extends FinishableDialog<SectionType | Sect
     'blogs': 'Newspaper',
     'team-member': 'PersonBadge',
     'tile-link': 'CardImage',
+    'social-links': 'Share',
   };
 
   sectionLabels = sectionLabels;

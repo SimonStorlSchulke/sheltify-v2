@@ -208,6 +208,14 @@ export function createEmptySection(SectionType: SectionType): Section {
             Link: '',
           },
         };
+    case 'social-links':
+        return {
+          SectionType,
+          BackgroundColor: '',
+          Content: {
+            HiddenLinks: [],
+          },
+        };
     default:
       assertUnreachable(SectionType);
   }

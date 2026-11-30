@@ -1,6 +1,6 @@
 import { CmsAnimal, CmsBlogEntry, CmsHomeFoundEntry, CmsImage, CmsType, SqlNullTime } from './cms-types';
 
-export const SectionTypes = ['title', 'text', 'video', 'image', 'hero', 'animal-list', 'html', 'separator-x', 'home-found', 'home-found-feedback', 'columns', 'form', 'file', 'animal-updates', 'special', 'blogs', 'team-member', 'spacer', 'tile-link'] as const;
+export const SectionTypes = ['title', 'text', 'video', 'image', 'hero', 'animal-list', 'html', 'separator-x', 'home-found', 'home-found-feedback', 'columns', 'form', 'file', 'animal-updates', 'special', 'blogs', 'team-member', 'spacer', 'tile-link', 'social-links'] as const;
 
 export type SectionType = (typeof SectionTypes)[number];
 
@@ -36,6 +36,7 @@ export type Section =
   | SectionBlogs
   | SectionTeamMember
   | SectionTileLink
+  | SectionSocialLinks
 
 export type SectionColumns = {
   SectionType: 'columns',
@@ -251,5 +252,20 @@ export type SectionSpacer = {
   Content: {
     /** in px */
     Height: (typeof SpacerHeights)[number],
+  },
+};
+
+/** Suffixes of the `Link*` fields in the tenant configuration */
+export const SocialLinkKeys = ['Instagram', 'Facebook', 'Tiktok', 'Youtube'] as const;
+
+export type SocialLinkKey = (typeof SocialLinkKeys)[number];
+
+/** Shows the social media links from the tenant configuration. */
+export type SectionSocialLinks = {
+  SectionType: 'social-links',
+  BackgroundColor: string,
+  Content: {
+    /** Stored as hidden instead of shown links, so links are shown by default. */
+    HiddenLinks: SocialLinkKey[],
   },
 };

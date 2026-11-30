@@ -18,6 +18,7 @@ import { SectionEditorTextComponent } from '@app/editor/article-editor/text-sect
 import { SectionEditorFormComponent } from "../../section-editor-form/section-editor-form.component";
 import { SectionEditorFileComponent } from '../../section-editor-file/section-editor-file.component';
 import { SectionEditorSpacerComponent } from '../../section-editor-spacer/section-editor-spacer.component';
+import { SectionEditorSocialLinksComponent } from '../../section-editor-social-links/section-editor-social-links.component';
 
 @Component({
   selector: 'app-section-editor-all-sections',
@@ -40,6 +41,7 @@ import { SectionEditorSpacerComponent } from '../../section-editor-spacer/sectio
     SectionEditorTeamMember,
     SectionEditorTileLink,
     SectionEditorSpacerComponent,
+    SectionEditorSocialLinksComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './section-editor-all-sections.component.html',

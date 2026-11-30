@@ -1,0 +1,13 @@
+<div class="sui flex-y gap-2">
+  <app-radio-buttons-input
+    idName="socialLinksShown" label="Angezeigte Links"
+    [multiSelect]="true"
+    [options]="linkOptions"
+    [optionTranslations]="linkLabels"
+    [twoWayModelMulti]="shownLinks()"
+    (twoWayModelMultiChange)="setShownLinks($event)"
+  />
+  <span class="sui text-secondary">
+    Die Links selbst können unter <a routerLink="/optionen" target="_blank">Organisationsdaten</a> gesetzt werden.
+  </span>
+</div>

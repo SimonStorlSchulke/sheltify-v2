@@ -1,8 +1,10 @@
 ---
 import { cms } from "@shared/cms/sheltify-access"
 import SocialLinks from "@shared/components/SocialLinks.astro"
+import { getSocialLinks } from "article-renderer/social-links.ts"
 
 const config = await cms.tenantConfig;
+const hasSocialLinks = getSocialLinks(config).length > 0;
 ---
 
 <div data-pagefind-ignore class="snhg-footer article">
@@ -49,7 +51,7 @@ const config = await cms.tenantConfig;
         }
 
       </div>
-      {[config.LinkInstagram, config.LinkFacebook, config.LinkTiktok, config.LinkYoutube].some(Boolean) &&
+      {hasSocialLinks &&
         <div>
           <h2>Soziale Netzwerke</h2>
           <SocialLinks config={config} />

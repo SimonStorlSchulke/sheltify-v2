@@ -21,6 +21,7 @@ export const sectionLabels = new Map<SectionType, string>([
   ['blogs','Blogeinträge Übersicht'],
   ['team-member','Teammitglied'],
   ['tile-link','Kachellink'],
+  ['social-links','Social Media Links'],
   ['file', 'Datei'],
 ]);
 

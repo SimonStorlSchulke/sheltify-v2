@@ -1,22 +1,12 @@
 ---
 import type { CmsTenantConfiguration } from "sheltify-lib/cms-types.ts";
-import iconInstagram from "@shared/icons/instagram.svg?raw";
-import iconFacebook from "@shared/icons/facebook.svg?raw";
-import iconTiktok from "@shared/icons/tiktok.svg?raw";
-import iconYoutube from "@shared/icons/youtube.svg?raw";
+import { getSocialLinks } from "article-renderer/social-links.ts";
 
 interface Props {
   config: CmsTenantConfiguration;
 }
 
-const { config } = Astro.props;
-
-const links = [
-  { label: "Instagram", href: config.LinkInstagram, icon: iconInstagram },
-  { label: "Facebook", href: config.LinkFacebook, icon: iconFacebook },
-  { label: "TikTok", href: config.LinkTiktok, icon: iconTiktok },
-  { label: "YouTube", href: config.LinkYoutube, icon: iconYoutube },
-].filter(link => link.href);
+const links = getSocialLinks(Astro.props.config);
 ---
 
 {links.length > 0 &&

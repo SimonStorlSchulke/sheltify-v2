@@ -7,6 +7,7 @@ import { SectionEditorHomeFoundComponent } from '@app/editor/article-editor/sect
 import { SectionEditorSpecialComponent } from '@app/editor/article-editor/section-editor-special/section-editor-special.component';
 import { SectionEditorTileLink } from '@app/editor/article-editor/section-editor-tile-link/section-editor-tile-link.component';
 import { SectionEditorTeamMember } from '@app/editor/article-editor/section-editor-team-member/section-editor-team-member.component';
+import { SectionEditorSocialLinksComponent } from '@app/editor/article-editor/section-editor-social-links/section-editor-social-links.component';
 import { Section } from 'sheltify-lib/article-types';
 import { SectionEditorHeroComponent } from '@app/editor/article-editor/section-editor-hero/section-editor-hero.component';
 import { SectionEditorHtmlComponent } from '@app/editor/article-editor/section-editor-html/section-editor-html.component';
@@ -33,6 +34,7 @@ import { SectionEditorTextComponent } from '@app/editor/article-editor/text-sect
     SectionEditorHomeFoundFeedbackComponent,
     SectionEditorTeamMember,
     SectionEditorTileLink,
+    SectionEditorSocialLinksComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './section-editor-column-sections.component.html',

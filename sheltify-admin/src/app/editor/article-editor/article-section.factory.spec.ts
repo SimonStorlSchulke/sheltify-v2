@@ -5,6 +5,7 @@ describe('createEmptySection', () => {
   const types: SectionType[] = [
     'columns', 'form', 'title', 'text', 'video', 'image', 'hero', 'html', 'animal-list', 'home-found',
     'home-found-feedback', 'separator-x', 'file', 'animal-updates', 'blogs', 'special', 'team-member', 'spacer', 'tile-link',
+    'social-links',
   ];
 
   it.each(types)('creates a %s section', type => {
