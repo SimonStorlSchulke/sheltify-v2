@@ -1,5 +1,6 @@
 ---
 import { cms } from "@shared/cms/sheltify-access"
+import SocialLinks from "@shared/components/SocialLinks.astro"
 
 const config = await cms.tenantConfig;
 ---
@@ -48,9 +49,12 @@ const config = await cms.tenantConfig;
         }
 
       </div>
-      <div>
-        <h2>Soziale Netzwerke</h2>
-      </div>
+      {[config.LinkInstagram, config.LinkFacebook, config.LinkTiktok, config.LinkYoutube].some(Boolean) &&
+        <div>
+          <h2>Soziale Netzwerke</h2>
+          <SocialLinks config={config} />
+        </div>
+      }
     </div>
   </div>
 </div>

@@ -1,0 +1,50 @@
+---
+import type { CmsTenantConfiguration } from "sheltify-lib/cms-types.ts";
+import iconInstagram from "@shared/icons/instagram.svg?raw";
+import iconFacebook from "@shared/icons/facebook.svg?raw";
+import iconTiktok from "@shared/icons/tiktok.svg?raw";
+import iconYoutube from "@shared/icons/youtube.svg?raw";
+
+interface Props {
+  config: CmsTenantConfiguration;
+}
+
+const { config } = Astro.props;
+
+const links = [
+  { label: "Instagram", href: config.LinkInstagram, icon: iconInstagram },
+  { label: "Facebook", href: config.LinkFacebook, icon: iconFacebook },
+  { label: "TikTok", href: config.LinkTiktok, icon: iconTiktok },
+  { label: "YouTube", href: config.LinkYoutube, icon: iconYoutube },
+].filter(link => link.href);
+---
+
+{links.length > 0 &&
+  <div class="social-links">
+    {links.map(link => (
+      <a href={link.href} target="_blank" rel="noopener" aria-label={link.label} title={link.label} set:html={link.icon} />
+    ))}
+  </div>
+}
+
+<style lang="scss">
+  .social-links {
+    display: flex;
+    gap: 16px;
+
+    a {
+      display: flex;
+      color: inherit;
+      transition: opacity 0.2s;
+
+      &:hover {
+        opacity: 0.7;
+      }
+    }
+
+    :global(svg) {
+      width: 28px;
+      height: 28px;
+    }
+  }
+</style>
