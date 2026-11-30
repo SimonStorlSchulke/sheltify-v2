@@ -14,6 +14,12 @@
     @let tags = visibleTags();
     @let animals = visibleAnimals();
 
+    <label class="filter-option unsorted-option" [class.checked]="onlyUnsorted()"
+           title="Medien ohne zugeordnete Tags oder Tiere">
+      <input type="checkbox" data-testid="checkbox-unsorted" [ngModel]="onlyUnsorted()" (change)="toggleUnsorted($event)">
+      <span class="filter-option-name">Unsortiert</span>
+    </label>
+
     <div class="filter-heading tags-heading">
       <b>Tags</b>
       <a class="link manage-tags" (click)="openTagsManager()">Tags verwalten</a>

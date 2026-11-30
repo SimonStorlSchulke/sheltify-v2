@@ -64,6 +64,8 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
 
   selectedTags = signal<string[]>([]);
   selectedAnimals = signal<CmsAnimal[]>([]);
+  /** Show only media without tags and animals; excludes the tag and animal filters */
+  onlyUnsorted = signal<boolean>(false);
   activeImageId = signal<string>("");
   selectedImageIds = signal(new Set<string>());
   filesHovered = signal<boolean>(false);
@@ -116,8 +118,19 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
     const tenant = this.authSv.getTenantID();
     const selectedTags = this.selectedTags()
     const selectedAnimals = this.selectedAnimals()
+    const onlyUnsorted = this.onlyUnsorted();
     this.refreshImages();
 
+    if (onlyUnsorted) {
+      return this.cmsRequestSv.getMediaByTags([], tenant).pipe(
+        map(images => images
+          .filter(image => !image.MediaTags?.length && !image.TaggedAnimals?.length)
+          .sort((a, b) => {
+            if (a.Title == b.Title) return a.ID < b.ID ? -1 : 1
+            else return a.Title < b.Title ? -1 : 1
+          })),
+      );
+    }
 
     if(selectedAnimals.length > 0) {
       const animalIds = selectedAnimals.map(animal => animal.ID);
@@ -415,8 +428,19 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
     if (list) list.scrollTop = 0;
   }
 
+  toggleUnsorted(e: Event) {
+    this.currentPage.set(0);
+    const checked = (e.target as HTMLInputElement).checked;
+    if (checked) {
+      this.selectedTags.set([]);
+      this.selectedAnimals.set([]);
+    }
+    this.onlyUnsorted.set(checked);
+  }
+
   toggleTag(e: Event, tagId: string) {
     this.currentPage.set(0);
+    this.onlyUnsorted.set(false);
     const checked = (e.target as HTMLInputElement).checked;
     const previousTags = this.selectedTags();
     if(!checked) {
@@ -429,6 +453,7 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
 
   toggleAnimal(e: Event, animal: CmsAnimal) {
     this.currentPage.set(0);
+    this.onlyUnsorted.set(false);
     const checked = (e.target as HTMLInputElement).checked;
     const previousTags = this.selectedAnimals();
     if(!checked) {
