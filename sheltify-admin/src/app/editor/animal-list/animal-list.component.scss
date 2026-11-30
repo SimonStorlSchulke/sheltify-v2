@@ -3,7 +3,7 @@
 
 // Fixed width, so the list doesn't change size with the editor next to it.
 .sidebar {
-  width: 380px;
+  width: 280px;
 }
 
 @media (max-width: $breakpoint-md) {
@@ -36,11 +36,6 @@
 
     .td-name {
       overflow-wrap: anywhere;
-    }
-
-    .td-born {
-      width: 108px;
-      white-space: nowrap;
     }
   }
 }

@@ -1,4 +1,3 @@
-import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, model, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ActivatedRouteSnapshot, ResolveFn, Router } from '@angular/router';
@@ -26,7 +25,6 @@ export const animalResolver: ResolveFn<CmsAnimal> = (route: ActivatedRouteSnapsh
 @Component({
   selector: 'app-animal-list',
   imports: [
-    DatePipe,
     AnimalEditorComponent,
     CmsImageDirective,
     BtIconComponent,
