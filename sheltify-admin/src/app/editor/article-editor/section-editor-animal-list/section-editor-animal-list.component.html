@@ -79,6 +79,10 @@
           <div class="animal-mini-card" cdkDrag>
             <img [cmsImage]="animal.Portrait!">
             <span>{{ animal.Name }}</span>
+            <a class="open-animal" [routerLink]="['/tiere', animal.ID]" target="_blank" rel="noopener"
+               title="Tier in neuem Tab bearbeiten" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
+              <app-bt-icon name="BoxArrowUpRight" size="s"/>
+            </a>
           </div>
         }
       </div>
@@ -98,6 +102,10 @@
           <div class="animal-mini-card" cdkDrag>
             <img [cmsImage]="animal.Portrait!">
             <span>{{ animal.Name }}</span>
+            <a class="open-animal" [routerLink]="['/tiere', animal.ID]" target="_blank" rel="noopener"
+               title="Tier in neuem Tab bearbeiten" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
+              <app-bt-icon name="BoxArrowUpRight" size="s"/>
+            </a>
           </div>
         }
       </div>
@@ -117,6 +125,10 @@
           <div class="animal-mini-card" cdkDrag>
             <img [cmsImage]="animal.Portrait!">
             <span>{{ animal.Name }}</span>
+            <a class="open-animal" [routerLink]="['/tiere', animal.ID]" target="_blank" rel="noopener"
+               title="Tier in neuem Tab bearbeiten" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
+              <app-bt-icon name="BoxArrowUpRight" size="s"/>
+            </a>
           </div>
         }
       </div>

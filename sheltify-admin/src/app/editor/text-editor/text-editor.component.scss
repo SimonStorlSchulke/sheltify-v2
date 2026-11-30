@@ -1,3 +1,8 @@
+// Leaves room for the heading dropdown, which would otherwise be clipped by the section editor.
+:host ::ng-deep .NgxEditor__Content {
+  min-height: 140px;
+}
+
 .tenant-placeholder-select {
   font-size: 0.85em;
   padding: 2px 4px;

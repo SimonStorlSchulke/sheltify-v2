@@ -1,6 +1,6 @@
 import { CmsAnimal, CmsBlogEntry, CmsHomeFoundEntry, CmsImage, CmsType, SqlNullTime } from './cms-types';
 
-export const SectionTypes = ['title', 'text', 'video', 'image', 'hero', 'animal-list', 'html', 'separator-x', 'home-found', 'home-found-feedback', 'columns', 'form', 'file', 'animal-updates', 'special', 'blogs', 'team-member', 'spacer'] as const;
+export const SectionTypes = ['title', 'text', 'video', 'image', 'hero', 'animal-list', 'html', 'separator-x', 'home-found', 'home-found-feedback', 'columns', 'form', 'file', 'animal-updates', 'special', 'blogs', 'team-member', 'spacer', 'tile-link'] as const;
 
 export type SectionType = (typeof SectionTypes)[number];
 
@@ -35,6 +35,7 @@ export type Section =
   | SectionSpecial
   | SectionBlogs
   | SectionTeamMember
+  | SectionTileLink
 
 export type SectionColumns = {
   SectionType: 'columns',
@@ -198,6 +199,16 @@ export type SectionTeamMember = {
     Phone: string;
     PortraitID?: string;
     Portrait?: CmsImage;
+  },
+};
+
+export type SectionTileLink = {
+  SectionType: 'tile-link',
+  BackgroundColor: string,
+  Content: {
+    Image: CmsImage | undefined,
+    Text: string,
+    Link: string,
   },
 };
 

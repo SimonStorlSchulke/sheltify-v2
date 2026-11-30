@@ -1,5 +1,6 @@
 import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { SectionEditorHomeFoundFeedbackComponent } from '@app/editor/article-editor/section-editor-home-found-feedback/section-editor-home-found-feedback.component';
+import { SectionEditorTileLink } from '@app/editor/article-editor/section-editor-tile-link/section-editor-tile-link.component';
 import { SectionEditorTeamMember } from '@app/editor/article-editor/section-editor-team-member/section-editor-team-member.component';
 import { Section } from 'sheltify-lib/article-types';
 import { SectionEditorAnimalListComponent } from '@app/editor/article-editor/section-editor-animal-list/section-editor-animal-list.component';
@@ -37,6 +38,7 @@ import { SectionEditorSpacerComponent } from '../../section-editor-spacer/sectio
     SectionEditorBlogsComponent,
     SectionEditorHomeFoundFeedbackComponent,
     SectionEditorTeamMember,
+    SectionEditorTileLink,
     SectionEditorSpacerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,

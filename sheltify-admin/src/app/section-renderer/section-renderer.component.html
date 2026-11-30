@@ -80,6 +80,10 @@
       <!--suppress AngularUndefinedBinding -->
       <section-team-member [section]="sectionVal"/>
     }
+    @case ('tile-link') {
+      <!--suppress AngularUndefinedBinding -->
+      <section-tile-link [section]="sectionVal"/>
+    }
     @case ('special') {
       @switch (sectionVal.Content.Type) {
         @case ('Sponsor') {

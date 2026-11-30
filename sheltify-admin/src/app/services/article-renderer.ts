@@ -20,6 +20,7 @@ export const sectionLabels = new Map<SectionType, string>([
   ['animal-updates','Tier-Updates'],
   ['blogs','Blogeinträge Übersicht'],
   ['team-member','Teammitglied'],
+  ['tile-link','Kachellink'],
   ['file', 'Datei'],
 ]);
 

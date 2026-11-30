@@ -197,6 +197,16 @@ export function createEmptySection(SectionType: SectionType): Section {
             Description: '',
           },
         };
+    case 'tile-link':
+        return {
+          SectionType,
+          BackgroundColor: '',
+          Content: {
+            Image: undefined,
+            Text: '',
+            Link: '',
+          },
+        };
     default:
       assertUnreachable(SectionType);
   }

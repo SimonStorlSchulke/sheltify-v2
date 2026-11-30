@@ -1,0 +1,9 @@
+<div data-testid="section-tile-link-editor" class="sui flex-x gap-3 grow-1">
+  <form class="sui grow-1 flex-x gap-2 card">
+    <app-image-picker-single label="Bild" idName="image" [(twoWayModel)]="section().Content.Image"/>
+    <div class="sui flex-y gap-2 grow-1">
+      <app-text-input idName="text" label="Text" [(twoWayModel)]="section().Content.Text"/>
+      <app-text-input idName="link" label="Link" [(twoWayModel)]="section().Content.Link"/>
+    </div>
+  </form>
+</div>

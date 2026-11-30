@@ -13,6 +13,8 @@ import { RangeInputComponent } from '@app/forms/range-input/range-input.componen
 import { SelectInputComponent } from '@app/forms/select-input/select-input.component';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { CmsAnimal } from 'sheltify-lib/cms-types';
+import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
+import { RouterLink } from '@angular/router';
 import { loadSectionTempData } from '@app/editor/article-editor/section-temp-data';
 
 @Component({
@@ -24,7 +26,9 @@ import { loadSectionTempData } from '@app/editor/article-editor/section-temp-dat
     NumberInputComponent,
     RadioButtonsInputComponent,
     CmsImageDirective,
-    DragDropModule
+    DragDropModule,
+    RouterLink,
+    BtIconComponent,
   ],
   templateUrl: './section-editor-animal-list.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

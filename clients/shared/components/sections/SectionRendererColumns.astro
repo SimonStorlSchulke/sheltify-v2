@@ -10,6 +10,7 @@ import RenderSectionFile from 'article-renderer/components/RenderSectionFile.sve
 import RenderSectionHero from 'article-renderer/components/RenderSectionHero.svelte';
 import RenderSectionVideo from 'article-renderer/components/RenderSectionVideo.svelte';
 import RenderSectionTeamMember from 'article-renderer/components/RenderSectionTeamMember.svelte';
+import RenderSectionTileLink from 'article-renderer/components/RenderSectionTileLink.svelte';
 
 interface Props {
   section: SectionColumns,
@@ -58,6 +59,9 @@ const {section, allAnimalsByArticle, tenantConfig} = Astro.props;
           break;
         case 'team-member':
           comp = <RenderSectionTeamMember section={section}/>;
+          break;
+        case 'tile-link':
+          comp = <RenderSectionTileLink section={section}/>;
           break;
         default:
           comp = <div>Sektionstyp nicht unterstützt</div>;
