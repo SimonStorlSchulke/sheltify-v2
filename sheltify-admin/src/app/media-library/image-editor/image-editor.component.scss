@@ -54,6 +54,13 @@
     }
   }
 
+  .rotate-buttons button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+
   .meta {
     font-size: $fontsize-small-2;
     color: $neutral600

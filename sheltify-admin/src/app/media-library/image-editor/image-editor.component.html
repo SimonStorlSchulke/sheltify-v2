@@ -33,6 +33,17 @@
       wenn aufgrund des Seitenverhältnisses ein Teil des Bildes abgeschnitten wird."
     class="primary small secondary sui w-100"
   />
+
+  @if (!isSvgImage(image())) {
+    <div class="rotate-buttons sui flex-x gap-1 mt-1">
+      <button class="small secondary sui grow-1" data-testid="btn-rotate-left" title="90° gegen den Uhrzeigersinn drehen" (click)="rotateImage(-1)">
+        <app-bt-icon name="ArrowCounterclockwise" size="s"/> Links drehen
+      </button>
+      <button class="small secondary sui grow-1" data-testid="btn-rotate-right" title="90° im Uhrzeigersinn drehen" (click)="rotateImage(1)">
+        Rechts drehen <app-bt-icon name="ArrowClockwise" size="s"/>
+      </button>
+    </div>
+  }
 }
 
 <div class="sui flex-y gap-1 grow-1">

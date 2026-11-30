@@ -18,6 +18,8 @@ import { NgOptionComponent, NgSelectComponent } from '@ng-select/ng-select';
 import { lastValueFrom } from 'rxjs';
 import { CmsImage, CmsImagesSize } from 'sheltify-lib/cms-types';
 import { isSvgImage } from 'sheltify-lib/image-utils';
+import { getImageFormatUrl } from '@app/services/article-renderer';
+import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 
 @Component({
   selector: 'app-image-editor',
@@ -30,6 +32,7 @@ import { isSvgImage } from 'sheltify-lib/image-utils';
     NgSelectComponent,
     FormsModule,
     ExplainedButtonComponent,
+    BtIconComponent,
   ],
   templateUrl: './image-editor.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -161,6 +164,39 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
     fileInput.multiple = true;
     fileInput.click();
     fileInput.onchange = () => this.onFilesDropped(fileInput.files!);
+  }
+
+  /** Rotates the stored image files by 90°, clockwise for 1 and counterclockwise for -1 */
+  async rotateImage(quarterTurn: 1 | -1) {
+    const loaderText = 'Bild drehen...';
+    this.loaderService.setLoading(loaderText);
+    try {
+      const img = this.image();
+      const response = await fetch(getImageFormatUrl(img, img.LargestAvailableSize), { cache: 'no-store' });
+      if (!response.ok) {
+        throw new Error(`Bild konnte nicht geladen werden (${response.status})`);
+      }
+      const rotated = await this.imageConverterService.rotate(await response.blob(), quarterTurn, img.OriginalFileName);
+      const scaledImages = await this.imageConverterService.prepareUpload(rotated, true);
+      const replaced = await lastValueFrom(this.cmsRequestSv.replaceScaledImage(scaledImages, img.ID));
+
+      const { FocusX: x, FocusY: y } = img;
+      img.FocusX = quarterTurn === 1 ? 1 - y : y;
+      img.FocusY = quarterTurn === 1 ? x : 1 - x;
+      img.LargestAvailableSize = replaced.LargestAvailableSize;
+      this.editFocusMode = false;
+
+      const saved = this.isModal ? await this.updateMedia() : await this.askSaveService.save();
+      if (!saved) {
+        this.alertService.openAlert('Fehler', 'Das Bild wurde gedreht, der Fokuspunkt konnte aber nicht gespeichert werden.');
+      }
+      this.image.set({ ...img });
+    } catch (error) {
+      console.error(error);
+      this.alertService.openAlert('Fehler', 'Das Bild konnte nicht gedreht werden.');
+    } finally {
+      this.loaderService.unsetLoading(loaderText);
+    }
   }
 
   async onFilesDropped(files: FileList) {
