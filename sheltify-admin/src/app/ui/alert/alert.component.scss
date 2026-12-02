@@ -4,6 +4,22 @@
   max-width: 850px;
 }
 
+.message {
+  white-space: pre-line;
+}
+
+.details {
+  max-height: 40vh;
+  overflow: auto;
+  margin: 0;
+  padding: 8px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
+}
+
 .icon {
   width: 28px;
   height: 28px;

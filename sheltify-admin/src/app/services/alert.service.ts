@@ -22,6 +22,17 @@ export class AlertService {
     ))?.choice;
   }
 
+  async openErrorWithDetails(title: string, message: string, details: string): Promise<void> {
+    await this.modalService.openFinishable(AlertComponent, {
+        title,
+        message,
+        details,
+        buttons: ['ok'],
+        type: 'error',
+      }, 'modal-alert'
+    );
+  }
+
   /** @param entry what gets deleted, e.g. 'Tier „Bello“' */
   async confirmDelete(entry: string): Promise<boolean> {
     const result = await this.openAlert(

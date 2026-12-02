@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { FinishableDialog } from '@app/services/modal.service';
 
 export type AlertChoice = 'ok' | 'ja' | 'nein' | 'abbrechen' | 'löschen';
@@ -17,6 +17,14 @@ export class AlertComponent extends FinishableDialog<{choice: AlertChoice, optio
   buttons: AlertChoice[] = [];
   options?: string[];
   optionTranslations?: string[];
+  /** technical information, shown in a scrollable box with a copy button */
+  details?: string;
+  detailsCopied = signal(false);
+
+  async copyDetails() {
+    await navigator.clipboard.writeText(`${this.title}\n${this.message}\n\n${this.details}`);
+    this.detailsCopied.set(true);
+  }
 
   buttonClass(button: AlertChoice): string {
     if (button == 'löschen') return 'red';

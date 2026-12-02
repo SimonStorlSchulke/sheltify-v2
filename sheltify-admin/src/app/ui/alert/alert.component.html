@@ -14,7 +14,14 @@
       }
     </span>
   </b>
-  <span>{{ message }}</span>
+  <span class="message">{{ message }}</span>
+
+  @if (details) {
+    <pre class="details">{{ details }}</pre>
+    <div class="sui flex-x jc-end">
+      <button class="secondary" (click)="copyDetails()">{{ detailsCopied() ? 'kopiert ✓' : 'Details kopieren' }}</button>
+    </div>
+  }
 
   <div class="sui flex-y gap-1">
     @if(options) {

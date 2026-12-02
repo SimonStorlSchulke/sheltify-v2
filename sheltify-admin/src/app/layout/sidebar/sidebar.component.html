@@ -38,7 +38,7 @@
       </span>
     </button>
 
-    <button class="{{ tenantConfigurationService.needsRebuild() ? 'primary' : 'secondary' }} sui mb-2 only-narrow" (click)="triggerBuild()">
+    <button [disabled]="building()" class="{{ tenantConfigurationService.needsRebuild() ? 'primary' : 'secondary' }} sui mb-2 only-narrow" (click)="triggerBuild()">
       <app-bt-icon class="only-narrow" name="Hammer"/>
     </button>
     }

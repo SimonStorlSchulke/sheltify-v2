@@ -1,15 +1,19 @@
 package handlers
 
 import (
+	"bytes"
 	"database/sql"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sheltify-backend/logger"
 	"sheltify-backend/repository"
 	"sheltify-backend/services"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 )
@@ -29,7 +33,48 @@ const (
 	defaultSitesRoot = "/var/www/sheltify"
 	// number of releases kept per tenant (the live one included), older ones are deleted
 	keptReleases = 2
+	// how many lines of the build output are sent back to the admin when a build fails
+	buildErrorOutputLines = 150
 )
+
+// BuildError is the response body of a failed build.
+type BuildError struct {
+	Message string
+	Step    string
+	Error   string
+	Output  string
+}
+
+func buildErrorResponse(w http.ResponseWriter, r *http.Request, status int, step, message string, err error, output string) {
+	errText := ""
+	if err != nil {
+		errText = err.Error()
+	}
+	logger.Error(r, fmt.Sprintf("build failed (%s): %s %s", step, message, errText))
+	jsonResponse(w, status, BuildError{
+		Message: message,
+		Step:    step,
+		Error:   errText,
+		Output:  lastLines(output, buildErrorOutputLines),
+	})
+}
+
+func lastLines(text string, n int) string {
+	lines := strings.Split(strings.TrimRight(text, "\n"), "\n")
+	if len(lines) > n {
+		lines = append([]string{fmt.Sprintf("... (%d Zeilen ausgelassen)", len(lines)-n)}, lines[len(lines)-n:]...)
+	}
+	return strings.Join(lines, "\n")
+}
+
+// runLogged runs cmd and returns its combined stdout and stderr, which are also written to the server log.
+func runLogged(cmd *exec.Cmd) (string, error) {
+	var output bytes.Buffer
+	cmd.Stdout = io.MultiWriter(os.Stdout, &output)
+	cmd.Stderr = io.MultiWriter(os.Stderr, &output)
+	err := cmd.Run()
+	return output.String(), err
+}
 
 var (
 	buildLocksMu sync.Mutex
@@ -62,7 +107,7 @@ func TriggerAstroSiteBuild(w http.ResponseWriter, r *http.Request) {
 	// Two builds of the same tenant at once would race on the symlink swap.
 	lock := tenantBuildLock(user.TenantID)
 	if !lock.TryLock() {
-		internalServerErrorResponse(w, r, "Die Seite wird gerade schon gebaut. Bitte warten, bis der laufende Build fertig ist.")
+		buildErrorResponse(w, r, http.StatusConflict, "lock", "Die Seite wird gerade schon gebaut. Bitte warten, bis der laufende Build fertig ist.", nil, "")
 		return
 	}
 	defer lock.Unlock()
@@ -72,37 +117,32 @@ func TriggerAstroSiteBuild(w http.ResponseWriter, r *http.Request) {
 	releaseDir := filepath.Join(releasesDir, time.Now().Format("20060102-150405"))
 
 	if err := os.MkdirAll(releasesDir, 0o755); err != nil {
-		internalServerErrorResponse(w, r, "Build-Verzeichnis konnte nicht angelegt werden. Bitte Administrator melden. Fehler: "+err.Error())
+		buildErrorResponse(w, r, http.StatusInternalServerError, "prepare", "Build-Verzeichnis konnte nicht angelegt werden.", err, "")
 		return
 	}
 
 	// Build into the new release directory. --outDir overrides the outDir of the site's astro config.
 	cmd := exec.Command("npm", "run", "build:"+user.TenantID, "--", "--outDir", releaseDir)
-	cmd.Stdout = w
-	cmd.Stderr = os.Stderr
-	cmd.Stdin = os.Stdin
 	cmd.Dir = "../clients"
 
-	if err := cmd.Run(); err != nil {
+	if output, err := runLogged(cmd); err != nil {
 		os.RemoveAll(releaseDir)
-		internalServerErrorResponse(w, r, "Seite konnte nicht gebaut werden, die bisherige Version bleibt online. Bitte Administrator melden. Fehler: "+err.Error())
+		buildErrorResponse(w, r, http.StatusInternalServerError, "astro", "Seite konnte nicht gebaut werden, die bisherige Version bleibt online.", err, output)
 		return
 	}
 
 	// Build the search index for the freshly built site, before it goes live.
 	pagefindCmd := exec.Command("npx", "pagefind", "--site", releaseDir)
-	pagefindCmd.Stdout = w
-	pagefindCmd.Stderr = os.Stderr
 	pagefindCmd.Dir = "../clients" // pagefind is a dependency of the clients package
 
-	if err := pagefindCmd.Run(); err != nil {
+	if output, err := runLogged(pagefindCmd); err != nil {
 		os.RemoveAll(releaseDir)
-		internalServerErrorResponse(w, r, "Suchindex konnte nicht erstellt werden, die bisherige Version bleibt online. Bitte Administrator melden. Fehler: "+err.Error())
+		buildErrorResponse(w, r, http.StatusInternalServerError, "pagefind", "Suchindex konnte nicht erstellt werden, die bisherige Version bleibt online.", err, output)
 		return
 	}
 
 	if err := activateRelease(liveLink, releaseDir); err != nil {
-		internalServerErrorResponse(w, r, "Seite wurde gebaut, konnte aber nicht veröffentlicht werden. Bitte Administrator melden. Fehler: "+err.Error())
+		buildErrorResponse(w, r, http.StatusInternalServerError, "activate", "Seite wurde gebaut, konnte aber nicht veröffentlicht werden.", err, "")
 		return
 	}
 
@@ -123,7 +163,7 @@ func TriggerAstroSiteBuild(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err != nil {
-		internalServerErrorResponse(w, r, "Seite wurde gebaut, Tenantconfiguration könnte aber nicht gespeichert werden")
+		buildErrorResponse(w, r, http.StatusInternalServerError, "config", "Seite wurde gebaut und ist online, der Build-Zeitpunkt konnte aber nicht gespeichert werden.", err, "")
 		return
 	}
 
