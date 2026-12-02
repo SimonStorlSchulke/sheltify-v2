@@ -19,6 +19,8 @@ type Animal struct {
 	Patrons          string
 	Status           string
 	Health           string
+	Compatibility    string
+	SuitableFor      string
 	Priority         int
 	ArticleID        *string
 	Article          *Article `gorm:"foreignKey:ArticleID;references:ID;constraint:OnDelete:SET NULL;"`

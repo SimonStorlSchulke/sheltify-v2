@@ -83,6 +83,8 @@ export type CmsAnimal = Publishable & {
   Patrons: string;
   Status: string;
   Health: string;
+  Compatibility: string;
+  SuitableFor: string;
   Priority: number;
   ArticleID?: string;
   Article?: CmsArticle;

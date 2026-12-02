@@ -10,6 +10,8 @@ export function createNewAnimal(name: string, animalKind?: string): CmsAnimal {
     Gender: '',
     Where: '',
     Health: '',
+    Compatibility: '',
+    SuitableFor: '',
     Patrons: '',
     Priority: 0,
     AnimalKind: animalKind,

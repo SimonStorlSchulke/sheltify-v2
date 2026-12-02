@@ -29,6 +29,8 @@ function animal(overrides: Partial<CmsAnimal> = {}): CmsAnimal {
     Patrons: '',
     Status: '',
     Health: '',
+    Compatibility: '',
+    SuitableFor: '',
     Priority: 0,
     ArticleID: 'article',
     PortraitID: 'portrait',

@@ -50,6 +50,11 @@
               <app-number-input idName="weight" label="Gewicht in kg" [zeroMeansUnknown]="true" [stepSize]="0.25" [max]="200" [(twoWayModel)]="animal.WeightKg"/>
             </div>
 
+            <div [class]="rowClass">
+              <app-text-input class="sui grow-1" idName="animal-compatibility" label="Verträglichkeit" [(twoWayModel)]="animal.Compatibility" explanation="Wie gut versteht sich das Tier mit anderen Tieren?"/>
+              <app-text-input class="sui grow-1" idName="animal-suitable-for" label="Geeignet für" [(twoWayModel)]="animal.SuitableFor" explanation="Für welchen Typ Mensch ist das Tier am besten geeignet?"/>
+            </div>
+
             <div class="sui flex-x gap-3">
               @if (config?.AnimalFeatureNoAdoption) {
                 <app-checkbox-input idName="noAdoption" label="Keine Adoption (nur Paten)" [showYesNo]="false" [(twoWayModel)]="animal.NoAdoption"/>

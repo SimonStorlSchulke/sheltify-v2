@@ -50,6 +50,8 @@
           {#if animal.ShoulderHeightCm}<div><strong>Schulterhöhe:</strong> ca. {animal.ShoulderHeightCm}cm</div>{/if}
           {#if animal.WeightKg}<div><strong>Gewicht:</strong> ca. {animal.WeightKg}kg</div>{/if}
           {#if animal.Health}<div><strong>Gesundheit:</strong> {animal.Health}</div>{/if}
+          {#if animal.Compatibility}<div><strong>Verträglichkeit:</strong> {animal.Compatibility}</div>{/if}
+          {#if animal.SuitableFor}<div><strong>Geeignet für:</strong> {animal.SuitableFor}</div>{/if}
         </div>
         <div class="cv-description">{animal.Description}</div>
         {#if animal.Portrait}
