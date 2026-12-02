@@ -33,6 +33,18 @@ export async function loadSectionTempData(section: Section, cmsRequestService: C
         .map(columnSection => loadSectionTempData(columnSection, cmsRequestService)));
       return loaded.includes(true);
     }
+    case 'special': {
+      if (section.Content.Type === 'Dynamische Hundeliste') {
+        const animals = await firstValueFrom(cmsRequestService.getAnimals());
+        section.TempData = {
+          allAnimals: animals.results,
+          allAnimalsByArticle: animalsByArticleId(animals.results ?? [])
+        }
+
+        return true;
+      }
+      return false;
+    }
     default:
       return false;
   }
