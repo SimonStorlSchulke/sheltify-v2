@@ -63,6 +63,9 @@
                 <app-checkbox-input idName="noAdoption" label="Paten gesucht" [showYesNo]="false" [(twoWayModel)]="animal.PatronsNeeded"/>
               }
             </div>
+            @if (config?.AnimalFeaturePatrons) {
+              <app-text-input class="sui grow-1" idName="animal-patrons" label="Paten" [(twoWayModel)]="animal.Patrons"/>
+            }
 
             @if (animal.AnimalKind == 'Katze') {
               <app-checkbox-input idName="noAdoption" label="Freigänger" [(nullBoolModel)]="animal.FreeRoamer"/>

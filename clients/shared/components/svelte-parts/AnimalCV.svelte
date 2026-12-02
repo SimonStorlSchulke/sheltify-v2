@@ -52,6 +52,7 @@
           {#if animal.Health}<div><strong>Gesundheit:</strong> {animal.Health}</div>{/if}
           {#if animal.Compatibility}<div><strong>Verträglichkeit:</strong> {animal.Compatibility}</div>{/if}
           {#if animal.SuitableFor}<div><strong>Geeignet für:</strong> {animal.SuitableFor}</div>{/if}
+          {#if animal.Patrons}<div><strong>Paten:</strong> {animal.Patrons}</div>{/if}
         </div>
         <div class="cv-description">{animal.Description}</div>
         {#if animal.Portrait}
