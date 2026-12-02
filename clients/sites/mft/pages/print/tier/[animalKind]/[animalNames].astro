@@ -8,11 +8,12 @@ export async function getStaticPaths() {
   return cms.getStaticPathsAnimals();
 }
 
-const {animalKind, animalNames} = Astro.params;
+const { animals } = Astro.props;
+const title = animals.map(animal => animal.Name).join(', ');
 ---
-<Layout seo={{title: animalNames}}>
+<Layout seo={{ title }}>
   <div class="sui wrapper">
-    <AnimalArticle animalKind={animalKind} animalNames={animalNames}/>
+    <AnimalArticle animals={animals}/>
   </div>
 </Layout>
 

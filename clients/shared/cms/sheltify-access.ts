@@ -65,7 +65,10 @@ export class SheltifyAccess {
         params: {
           animalKind: animals[0].AnimalKind ?? defaultAnimalKind,
           animalNames: animalNames,
-        }
+        },
+        props: {
+          animals: sortByPriorityAndUpdatedAt([...animals]),
+        },
       }
     })
 
@@ -130,23 +133,6 @@ export class SheltifyAccess {
     const animals = filterPublishedAndHasArticle(await this.post<CmsAnimal[]>('animals/filtered', filter));
 
     return sortOrderedAnimalList(filter, animals);
-  }
-
-  // TODO - use separate endpoint
-  async getAnimalsByNames(animalNames: string): Promise<CmsAnimal[]> {
-    return this.getFilteredAnimals({
-      AnimalKind: undefined,
-      MaxNumber: undefined,
-      AgeRange: [undefined, undefined],
-      SizeRange: [undefined, undefined],
-      StatusInclude: [],
-      StatusExclude: [],
-      AnimalIdsFront: [],
-      AnimalIdsBack: [],
-      Gender: "both",
-      InGermany: undefined,
-      Names: animalNames,
-    })
   }
 
   async getAnimalUpdates(days: number): Promise<CmsAnimal[]> {

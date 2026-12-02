@@ -8,9 +8,9 @@
     "mft": "cross-env MY_ENV=dev astro dev --root ./sites/mft --port 4203",
     "hhg": "cross-env MY_ENV=dev astro dev --root ./sites/hhg --port 4204",
     "test": "cross-env MY_ENV=dev astro dev --root ./sites/test --port 4205",
-    "build:snhg": "ENVIRONMENT=production astro build --root ./sites/snhg --config ./astro.config.mjs",
-    "build:mft": "ENVIRONMENT=production astro build --root ./sites/mft --config ./astro.config.mjs",
-    "build:hhg": "ENVIRONMENT=production astro build --root ./sites/hhg --config ./astro.config.mjs",
+    "build:snhg": "cross-env ENVIRONMENT=production astro build --root ./sites/snhg --config ./astro.config.mjs",
+    "build:mft": "cross-env ENVIRONMENT=production astro build --root ./sites/mft --config ./astro.config.mjs",
+    "build:hhg": "cross-env ENVIRONMENT=production astro build --root ./sites/hhg --config ./astro.config.mjs",
     "provided-article-theme:test": "sass sites/test/theme/article.scss sites/test/public/provided-article-theme.css",
     "postbuild": "pagefind --site dist/snhg"
   },

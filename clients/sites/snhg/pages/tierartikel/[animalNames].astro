@@ -7,10 +7,10 @@ export async function getStaticPaths() {
   return cms.getStaticPathsAnimals();
 }
 
-const {animalNames} = Astro.params;
-const title = animalNames.split('-').join(', ');
+const { animals } = Astro.props;
+const title = animals.map(animal => animal.Name).join(', ');
 ---
 
 <SnhgLayout seo={{ title }}>
-  <AnimalArticle animalNames={animalNames}/>
+  <AnimalArticle animals={animals}/>
 </SnhgLayout>

@@ -1,15 +1,13 @@
 ---
 import { cms } from "@shared/cms/sheltify-access.ts";
-import { hasAnimalArticlePage } from 'sheltify-lib/animal-util.ts';
+import type { CmsAnimal } from 'sheltify-lib/cms-types';
 import Article from "./Article.astro";
 import AnimalCV from './svelte-parts/AnimalCV.svelte'
 
 interface Props {
-  animalNames: string;
+  animals: CmsAnimal[];
 }
-const { animalNames } = Astro.props;
-
-const animals = await cms.getAnimalsByNames(animalNames);
+const { animals } = Astro.props;
 ---
 
 {
