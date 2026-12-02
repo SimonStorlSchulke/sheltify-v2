@@ -1,3 +1,4 @@
+import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ActivatedRouteSnapshot, ResolveFn, Router } from '@angular/router';
@@ -8,7 +9,7 @@ import { LeftSidebarLayoutComponent } from '@app/layout/left-sidebar-layout/left
 import { AlertService } from '@app/services/alert.service';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { ModalService } from '@app/services/modal.service';
-import { PagesService } from '@app/services/pages.service';
+import { PageGroup, PagesService } from '@app/services/pages.service';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 import { catchError, firstValueFrom, of } from 'rxjs';
 import { CmsPage } from 'sheltify-lib/cms-types';
@@ -36,6 +37,8 @@ export const pageResolver: ResolveFn<CmsPage | undefined> = (
     PageEditorComponent,
     BtIconComponent,
     LeftSidebarLayoutComponent,
+    CdkDropList,
+    CdkDrag,
   ],
   templateUrl: './page-list.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -107,6 +110,33 @@ export class PageListComponent {
     await this.toPage(savedPage.Path);
     this.pagesService.reloadPages();
     return true;
+  }
+
+  /** Moves a top level entry together with its sub pages. */
+  dropGroup(event: CdkDragDrop<PageGroup[]>) {
+    if (event.previousIndex === event.currentIndex) return;
+    const groups = [...this.pageTree()];
+    moveItemInArray(groups, event.previousIndex, event.currentIndex);
+    this.saveOrder(groups);
+  }
+
+  dropChild(group: PageGroup, event: CdkDragDrop<PageGroup>) {
+    if (event.previousIndex === event.currentIndex) return;
+    const children = [...group.children];
+    moveItemInArray(children, event.previousIndex, event.currentIndex);
+    this.saveOrder(this.pageTree().map(g => g === group ? { ...g, children } : g));
+  }
+
+  private async saveOrder(groups: PageGroup[]) {
+    try {
+      const changed = await this.pagesService.savePageOrder(groups);
+      // keep the editor from writing back the old priority on its next save
+      const selected = this.selectedPage();
+      const selectedChange = changed.find(page => page.ID === selected?.ID);
+      if (selected && selectedChange) selected.Priority = selectedChange.Priority;
+    } catch {
+      this.alertService.openAlert('Reihenfolge konnte nicht gespeichert werden', 'Bitte die Seite neu laden und erneut versuchen.');
+    }
   }
 
   async toPage(path: string) {

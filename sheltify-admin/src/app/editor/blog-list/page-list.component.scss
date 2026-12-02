@@ -9,6 +9,30 @@
   }
 }
 
+.page-group, .sub-list {
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+}
+
+.cdk-drag-preview {
+  box-sizing: border-box;
+  background: $primary-bg;
+  border-radius: 4px;
+  box-shadow:
+    0 10px 20px rgba(0,0,0,.15),
+    0 4px 6px rgba(0,0,0,.1);
+  list-style: none;
+}
+
+.cdk-drag-placeholder {
+  opacity: .3;
+}
+
+.cdk-drag-animating, .cdk-drop-list-dragging > *:not(.cdk-drag-placeholder) {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
 // sub page, e.g. "Hündinnen" below "Hunde"
 .list-entry.sub-entry {
   padding-left: 24px;

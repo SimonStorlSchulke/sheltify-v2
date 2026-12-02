@@ -44,6 +44,29 @@ export class PagesService {
     this.pages.set(pages ?? []);
   }
 
+  /**
+   * Saves the order of the given page tree by rewriting the priorities of all pages.
+   * Returns the pages whose priority changed.
+   */
+  async savePageOrder(groups: PageGroup[]): Promise<CmsPage[]> {
+    const ordered = groups.flatMap(group => [
+      ...(group.page ? [group.page] : []),
+      ...group.children.map(child => child.page),
+    ]);
+    const changed = ordered
+      .map((page, index) => ({ page, priority: (ordered.length - index) * 10 }))
+      .filter(({ page, priority }) => page.Priority !== priority)
+      .map(({ page, priority }) => ({ ...page, Priority: priority }));
+
+    this.pages.set(ordered.map(page => changed.find(c => c.ID === page.ID) ?? page));
+    try {
+      await Promise.all(changed.map(page => firstValueFrom(this.cmsRequestService.savePage(page))));
+    } finally {
+      await this.reloadPages();
+    }
+    return changed;
+  }
+
   async savePage(page: CmsPage) {
     const savedPage = await firstValueFrom(this.cmsRequestService.savePage(page));
     if (savedPage) {

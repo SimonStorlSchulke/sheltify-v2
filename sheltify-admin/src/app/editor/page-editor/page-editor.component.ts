@@ -9,7 +9,6 @@ import { createEmptyArticle } from '@app/cms-types/cms-type.factory';
 import { CmsPage } from 'sheltify-lib/cms-types';
 import { ArticleEditorComponent } from '@app/editor/article-editor/article-editor.component';
 import { CheckboxInputComponent } from '@app/forms/checkbox-input/checkbox-input.component';
-import { NumberInputComponent } from '@app/forms/number-input/number-input.component';
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
 import { AlertService } from '@app/services/alert.service';
 import { AskSaveService } from '@app/services/ask-save.service';
@@ -27,7 +26,6 @@ import { AuthService } from '@app/services/auth.service';
     ArticleEditorComponent,
     CheckboxInputComponent,
     LastEditedComponent,
-    NumberInputComponent,
     BtIconComponent,
     ManageEntryButtonsComponent,
     ExplainerComponent,

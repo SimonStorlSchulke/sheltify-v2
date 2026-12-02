@@ -8,8 +8,9 @@
       }
     </div>
     <br>
-    <div class="list page-list">
+    <div class="list page-list" cdkDropList cdkDropListLockAxis="y" [cdkDropListDisabled]="isReadonly()" (cdkDropListDropped)="dropGroup($event)">
       @for (group of pageTree(); track group.category) {
+        <div class="page-group" cdkDrag [cdkDragStartDelay]="{touch: 300, mouse: 0}">
         <div class="group-row">
           @if (group.page; as page) {
             <a [class.selected]="selectedPage()?.ID == page.ID" class="list-entry" (click)="toPage(page.Path); layout.mobileOpen.set(true)">
@@ -42,14 +43,17 @@
           </div>
         </div>
 
-        @for (child of group.children; track child.page.ID) {
-          <a [class.selected]="selectedPage()?.ID == child.page.ID" class="list-entry sub-entry" [title]="child.page.Path" (click)="toPage(child.page.Path); layout.mobileOpen.set(true)">
-            {{ child.label }}
-            @if (!child.page.PublishedAt?.Valid) {
-              <app-bt-icon style="display: inline-block" class="sui ml-1" name="PencilFill" size="s" />
-            }
-          </a>
-        }
+        <div class="sub-list" cdkDropList cdkDropListLockAxis="y" [cdkDropListData]="group" [cdkDropListDisabled]="isReadonly()" (cdkDropListDropped)="dropChild(group, $event)">
+          @for (child of group.children; track child.page.ID) {
+            <a cdkDrag [cdkDragStartDelay]="{touch: 300, mouse: 0}" [class.selected]="selectedPage()?.ID == child.page.ID" class="list-entry sub-entry" [title]="child.page.Path" (click)="toPage(child.page.Path); layout.mobileOpen.set(true)">
+              {{ child.label }}
+              @if (!child.page.PublishedAt?.Valid) {
+                <app-bt-icon style="display: inline-block" class="sui ml-1" name="PencilFill" size="s" />
+              }
+            </a>
+          }
+        </div>
+        </div>
       }
     </div>
 
