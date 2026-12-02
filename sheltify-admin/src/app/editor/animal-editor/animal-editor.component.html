@@ -60,12 +60,12 @@
                 <app-checkbox-input idName="noAdoption" label="Keine Adoption (nur Paten)" [showYesNo]="false" [(twoWayModel)]="animal.NoAdoption"/>
               }
               @if (config?.AnimalFeaturePatrons) {
-                <app-checkbox-input idName="noAdoption" label="Paten gesucht" [showYesNo]="false" [(twoWayModel)]="animal.PatronsNeeded"/>
+                @if (!animal.Patrons) {
+                  <app-checkbox-input idName="noAdoption" label="Paten gesucht" [showYesNo]="false" [(twoWayModel)]="animal.PatronsNeeded"/>
+                }
+                <app-text-input class="sui grow-1" idName="animal-patrons" label="Paten" [(twoWayModel)]="animal.Patrons"/>
               }
             </div>
-            @if (config?.AnimalFeaturePatrons) {
-              <app-text-input class="sui grow-1" idName="animal-patrons" label="Paten" [(twoWayModel)]="animal.Patrons"/>
-            }
 
             @if (animal.AnimalKind == 'Katze') {
               <app-checkbox-input idName="noAdoption" label="Freigänger" [(nullBoolModel)]="animal.FreeRoamer"/>

@@ -2,6 +2,7 @@
   import SvgIcon from 'article-renderer/components/shared/SvgIcon.svelte';
   import { getImageSrc } from '@shared/cms/cms-image.ts';
   import type { CmsAnimal } from 'sheltify-lib/cms-types.ts';
+  import { isLookingForPatrons } from 'sheltify-lib/animal-util.ts';
 
   let {animal}: { animal: CmsAnimal } = $props();
 
@@ -61,7 +62,7 @@
       </div>
       <div class="cv-actions sui flex-x wrap gap-2">
         <a href="/kontakt"><button class="primary">Jetzt bewerben</button></a>
-        {#if animal.PatronsNeeded}
+        {#if isLookingForPatrons(animal)}
           <a href="/kontakt"><button class="primary">Pate werden</button></a>
         {/if}
       </div>

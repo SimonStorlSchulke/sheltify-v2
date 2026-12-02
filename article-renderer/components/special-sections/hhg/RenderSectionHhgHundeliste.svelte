@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { searchAnimal } from '../special-section-utils';
+  import { isLookingForPatrons } from 'sheltify-lib/animal-util';
   import AnimalCard from '../../shared/AnimalCard.svelte';
   import type { SectionSpecial } from 'sheltify-lib/article-types';
   import type { CmsAnimal } from 'sheltify-lib/cms-types';
@@ -69,7 +70,7 @@
         else if (filters.age === 'Senioren' && ageInYears >= 7) matchesAge = true;
       }
 
-      if(filters.patenGesucht && animal.PatronsNeeded) {
+      if(filters.patenGesucht && isLookingForPatrons(animal)) {
         matchesPatenGesucht = true;
       }
 

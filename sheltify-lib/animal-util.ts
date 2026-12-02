@@ -14,6 +14,11 @@ export function hasAnimalArticlePage(animalsInArticle: CmsAnimal[]): boolean {
   return animalsInArticle.some(animal => animal.HomeFoundStatus !== 'yes');
 }
 
+/** Animals that already have patrons entered are no longer looking for more. */
+export function isLookingForPatrons(animal: CmsAnimal): boolean {
+  return animal.PatronsNeeded && !animal.Patrons;
+}
+
 export function removeDuplicateAnimalsByArticleId(animals: CmsAnimal[]): CmsAnimal[] {
   const seen = new Set<string | number>();
 

@@ -1,13 +1,14 @@
 <script lang="ts">
   import Image from "./Image.svelte";
   import type { CmsAnimal } from "sheltify-lib/cms-types";
+  import { isLookingForPatrons } from "sheltify-lib/animal-util";
 
   let { animal, bubbles = [] }: { animal: CmsAnimal, bubbles?: {text: string, color: string}[] } = $props();
 
   function getBubbles() {
     const labels: {text: string, color: string}[] = [];
 
-    if(animal.PatronsNeeded) labels.push({text: 'Paten gesucht!', color: 'var(--c-cto)'});
+    if(isLookingForPatrons(animal)) labels.push({text: 'Paten gesucht!', color: 'var(--c-cto)'});
     if(animal.Where) labels.push({text: animal.Where, color: 'var(--c-primary)'});
     if(animal.Status == 'Vermittlungshilfe') labels.push({text: 'Vermittlungshilfe', color: 'var(--c-primary)'});
 
