@@ -25,6 +25,7 @@ export class ImagePickerSingleComponent extends InputBaseComponent {
   private modalService = inject(ModalService);
 
   async pickImage() {
+    if (this.locked()) return;
     this.markDirty();
     const portraits = await this.modalService.openFinishable(MediaLibraryComponent, {
       isPicker: true,

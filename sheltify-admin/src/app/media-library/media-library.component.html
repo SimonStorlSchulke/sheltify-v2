@@ -22,7 +22,9 @@
 
     <div class="filter-heading tags-heading">
       <b>Tags</b>
-      <a class="link manage-tags" (click)="openTagsManager()">Tags verwalten</a>
+      @if (!isReadonly()) {
+        <a class="link manage-tags" (click)="openTagsManager()">Tags verwalten</a>
+      }
     </div>
     @if (tags.length > 0) {
       @for (tag of tags; track tag.ID) {
@@ -66,9 +68,11 @@
           <button class="secondary filter-toggle" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
             Filter{{ activeFilterCount() > 0 ? ' (' + activeFilterCount() + ')' : '' }}
           </button>
-          <button class="primary" data-testid="btn-upload-images" (click)="uploadImages()">Hochladen</button>
-          <button class="red" data-testid="btn-delete-images" [disabled]="selectedImageIds().size === 0" title="Zum Löschen zuerst Bilder auswählen" (click)="deleteSelectedImages()">Löschen</button>
-          <button class="primary secondary" data-testid="btn-update-unused-images" (click)="updateUnusedMediaFiles()">unverwendete Bilder suchen</button>
+          @if (!isReadonly()) {
+            <button class="primary" data-testid="btn-upload-images" (click)="uploadImages()">Hochladen</button>
+            <button class="red" data-testid="btn-delete-images" [disabled]="selectedImageIds().size === 0" title="Zum Löschen zuerst Bilder auswählen" (click)="deleteSelectedImages()">Löschen</button>
+            <button class="primary secondary" data-testid="btn-update-unused-images" (click)="updateUnusedMediaFiles()">unverwendete Bilder suchen</button>
+          }
         </div>
       </div>
 
@@ -120,7 +124,7 @@
           {{pendingUploadsNumber()}}
         }
         @let unusedImagesVal = unusedImages();
-        @if (unusedImagesVal && unusedImagesVal.length > 0) {
+        @if (unusedImagesVal && unusedImagesVal.length > 0 && !isReadonly()) {
           <a class="unused-images-alert" (click)="openUnusedMediaDeleter()">Es wurden <b>{{ unusedImagesVal.length }}</b> ungenutze Bild(er) gefunden.
             Bitte klicke hier um zu bestimmen, welche davon gelöscht werden können um Speicherplatz zu sparen.</a>
         }
@@ -141,6 +145,7 @@
         <app-image-editor class="card" [image]="image!" (editedImage)="addEditedImage($event)"/>
       } @else if (selection.selected!.length > 0) {
         <h2>{{ selectedImageIds().size }} Elemente</h2>
+        @if (!isReadonly()) {
         <div class="bulk-tags sui flex-y gap-1 card">
           <span class="sui flex-x gap-2">
             <b>Tags zuweisen</b>
@@ -167,6 +172,7 @@
                     (click)="applyTagsToSelection('remove')">Von allen entfernen</button>
           </div>
         </div>
+        }
       }
     </div>
   }

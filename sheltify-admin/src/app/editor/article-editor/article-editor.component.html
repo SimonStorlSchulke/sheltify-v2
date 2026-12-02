@@ -1,8 +1,9 @@
 @let moved = articleEditorService.movedItem()?.sectionRef;
 
-<div class="sui flex-y grow-1 article-container card" [class.dragMode]="moved" [class.fillMode]="selectedFillColor() !== undefined">
+@let readonly = isReadonly();
+<div class="sui flex-y grow-1 article-container card" [class.dragMode]="moved" [class.fillMode]="selectedFillColor() !== undefined" [class.readonly]="readonly">
 <span class="sui flex-x jc-end grow-1 gap-2">
-  @if (!saveArticle()) {
+  @if (!saveArticle() && !readonly) {
     <button data-testid="btn-save-article" class="grow-1 primary" (click)="save({pushUpdate: false, updateNote: ''})">Speichern</button>
   }
 </span>
@@ -35,11 +36,12 @@
         class="section-preview themable article"
         [class.is-moved]="moved === section"
         [attr.data-testid]="'section-preview-' + $index"
-        title="Klicken zum Bearbeiten"
+        [attr.title]="readonly ? null : 'Klicken zum Bearbeiten'"
         (click)="clickSection(section)"
       >
         <div class="preview-badge" (click)="$event.stopPropagation()">
           <span class="preview-label">{{ sectionLabel(section) }}</span>
+          @if (!readonly) {
           <button
             class="preview-button move icon-button unstyled"
             title="Verschieben: drücken und auf einer Lücke loslassen oder danach auf eine Lücke klicken"
@@ -55,6 +57,7 @@
           <button class="preview-button danger icon-button unstyled" title="Löschen" aria-label="Sektion löschen" (click)="deleteSection(section)">
             <app-bt-icon name="Trash" size="s"/>
           </button>
+          }
         </div>
         <!-- Recreated after editing, because web component renderers don't notice mutations. -->
         @for (version of [previewVersion(section)]; track version) {
@@ -77,6 +80,7 @@
   <span class="overscroll"></span>
 </div>
 
+@if (!readonly) {
 <div class="sui flex-y gap-1 color-filler p-2 rounded-1">
   @let selectedColor = selectedFillColor();
 
@@ -106,6 +110,7 @@
     </div>
   }
 </div>
+}
 
 <ng-template #pasteButton let-rowIndex>
   @if (articleEditorService.copiedSection(); as copied) {

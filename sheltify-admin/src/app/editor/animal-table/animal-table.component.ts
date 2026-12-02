@@ -20,6 +20,7 @@ import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 import { AnimalFilter, AnimalFilterComponent, defaultAnimalFilter, matchesAnimalFilter } from '../animal-filter/animal-filter.component';
 import { firstValueFrom } from 'rxjs';
 import { CmsAnimal, SqlNullTimeNow } from 'sheltify-lib/cms-types';
+import { AuthService } from '@app/services/auth.service';
 
 type ColumnKey =
   | 'portrait' | 'animalKind' | 'race' | 'subTitle' | 'gender' | 'birthday' | 'weight' | 'shoulderHeight'
@@ -67,6 +68,7 @@ const nullBoolValue = (value: { Valid: boolean, Bool: boolean }) =>
   styleUrl: './animal-table.component.scss',
 })
 export class AnimalTableComponent implements OnInit {
+  readonly isReadonly = inject(AuthService).isReadonly;
   private animalService = inject(AnimalService);
   protected tenantConfigurationService = inject(TenantConfigurationService);
   protected askSaveService = inject(AskSaveService);

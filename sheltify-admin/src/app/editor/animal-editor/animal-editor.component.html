@@ -1,12 +1,14 @@
 @let rowClass = "sui flex-x gap-2 grow-1 wrap";
 @let config = tenantConfigurationService.config();
 @if (animal(); as animal) {
-  <app-manage-entry-buttons
-    [entry]="animal"
-    [publishBlockedReason]="publishBlockedReason(animal)"
-    (togglePublished)="togglePublished()"
-    (delete)="delete()"
-  />
+  @if (!isReadonly()) {
+    <app-manage-entry-buttons
+      [entry]="animal"
+      [publishBlockedReason]="publishBlockedReason(animal)"
+      (togglePublished)="togglePublished()"
+      (delete)="delete()"
+    />
+  }
   <div class="editor-layout sui p-2">
     <div class="sui flex-y gap-2 grow-1 card">
       <details [open]="!!animal.InternalNote">
@@ -70,6 +72,7 @@
             @for(animalStatus of animalStati; track $index) {
               @let isStatisActive = animal.Status.split(',').includes(animalStatus);
               <button
+                [disabled]="isReadonly()"
                 (click)="setStatus(animalStatus, !isStatisActive)"
                 [class]="isStatisActive ? 'primary' : 'white'">
                 {{ animalStatus }}
@@ -118,20 +121,20 @@
     <br>
 
     @if (animal.ArticleID) {
-      @if (otherAnimalsInArticle().length > 0) {
+      @if (otherAnimalsInArticle().length > 0 && !isReadonly()) {
         <div class="sui flex-x ai-center gap-2 wrap mt-2">
           <span>Artikel geteilt mit {{ otherAnimalNamesInArticle() }}</span>
           <button data-testid="btn-unlink-article" (click)="unlinkArticle()" class="secondary small">Vom Artikel trennen</button>
         </div>
       }
-      @if (allAnimalsInArticleHomeFound(animal)) {
+      @if (allAnimalsInArticleHomeFound(animal) && !isReadonly()) {
         <div class="sui flex-x ai-center gap-2 wrap mt-2">
           <span>{{ otherAnimalsInArticle().length > 0 ? 'Alle Tiere des Artikels sind' : animal.Name + ' ist' }} vermittelt. Der Artikel wird nicht mehr auf der Webseite angezeigt und kann entfernt werden, um Speicherplatz auf dem Server zu sparen.</span>
           <button data-testid="btn-remove-article" (click)="removeArticle(animal)" class="secondary small">Artikel entfernen</button>
         </div>
       }
       <app-article-editor [showUpdateNote]="true" [articleId]="animal.ArticleID ?? ''" [saveArticle]="saveArticle$" class="sui flex-y grow-1 mt-2"/>
-    } @else {
+    } @else if (!isReadonly()) {
       <div class="sui flex-x gap-2">
         <button data-testid="btn-create-article-for-animal" (click)="createArticle()" class="secondary">Artikel erstellen</button>
         <button data-testid="btn-assign-article-to-animal" (click)="assignExistingArticle()" class="secondary">Existierendem Tierartikel zuweisen*</button>

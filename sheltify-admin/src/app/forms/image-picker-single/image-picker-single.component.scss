@@ -14,11 +14,15 @@
     outline: 2px dashed $neutral400;
   }
 
-  &:hover {
+  &:hover:not(.locked) {
     outline: 2px dashed $primary-h1;
     ng-icon {
       color: $primary-h1;
     }
+  }
+
+  &.locked {
+    cursor: default;
   }
 
   display: flex;

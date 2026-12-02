@@ -1,3 +1,4 @@
+@if (!isReadonly()) {
 <div class="sui flex-x gap-2 jc-end ai-center">
   <button type="button" class="primary" style="width: 140px;" data-testid="save-entry" [disabled]="!dirty() || saving()" (click)="triggerSave()">Speichern</button>
   @let publishable = !!entry()?.PublishedAt;
@@ -16,3 +17,4 @@
   }
   <button type="button" class="red" (click)="delete.emit()">Löschen</button>
 </div>
+}

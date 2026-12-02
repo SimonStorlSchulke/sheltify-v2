@@ -3,7 +3,9 @@
     <div class="sui flex-x gap-2">
       <h1>Seiten</h1>
       <div class="sui grow-1"></div>
-      <button data-testid="btn-new-page" class="primary" (click)="newPage().then(created => created && layout.mobileOpen.set(true))">Neue Seite</button>
+      @if (!isReadonly()) {
+        <button data-testid="btn-new-page" class="primary" (click)="newPage().then(created => created && layout.mobileOpen.set(true))">Neue Seite</button>
+      }
     </div>
     <br>
     <div class="list page-list">
@@ -21,7 +23,7 @@
           }
 
           <div class="group-actions">
-            @if (!group.page) {
+            @if (!group.page && !isReadonly()) {
               <button
                 class="small secondary create-group-page"
                 [title]="'Seite „' + group.label + '“ erstellen'"
@@ -29,7 +31,7 @@
               >erstellen</button>
             }
             <!-- the start page can't have sub pages -->
-            @if (group.category !== '') {
+            @if (group.category !== '' && !isReadonly()) {
               <button
                 class="small unstyled add-sub-page"
                 [title]="'Neue Unterseite von „' + group.label + '“'"

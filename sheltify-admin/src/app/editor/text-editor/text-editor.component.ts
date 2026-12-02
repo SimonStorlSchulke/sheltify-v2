@@ -1,4 +1,19 @@
-import { Component, effect, model, OnInit, output, inject, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ApplicationRef,
+  ChangeDetectionStrategy,
+  Component,
+  ComponentRef,
+  createComponent,
+  DestroyRef,
+  effect,
+  ElementRef,
+  EnvironmentInjector,
+  inject,
+  model,
+  NgZone,
+  OnInit,
+  output,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EditorView } from 'prosemirror-view';
 import { toggleMark } from 'prosemirror-commands';
@@ -7,10 +22,13 @@ import { Schema, MarkSpec, Mark, DOMOutputSpec } from 'prosemirror-model';
 import { firstValueFrom } from 'rxjs';
 import { ButtonLinkDialogComponent } from '@app/editor/text-editor/button-link-dialog/button-link-dialog.component';
 import { AskSaveService } from '@app/services/ask-save.service';
+import { AuthService } from '@app/services/auth.service';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { ModalService } from '@app/services/modal.service';
 import { marks as defaultMarks, nodes as defaultNodes, Editor, NgxEditorModule, Toolbar } from 'ngx-editor';
 import { AnimalPickerDialogComponent } from '@app/ui/animal-picker-dialog/animal-picker-dialog.component';
+import { PageLinkPickerButtonComponent } from '@app/ui/page-link-picker-button/page-link-picker-button.component';
+import { PageLink } from '@app/ui/page-link-picker-dialog/page-link-picker-dialog.component';
 import { TENANT_PLACEHOLDER_FIELDS, TenantPlaceholderKey, tenantPlaceholder } from 'sheltify-lib/tenant-placeholders';
 
 const myLink: MarkSpec = {
@@ -45,6 +63,9 @@ const myLink: MarkSpec = {
   },
 };
 
+/** ngx-editor's default link pattern, extended by internal links like "/Hunde" */
+const linkValidationPattern = String.raw`^(?:(https?://)?([\da-z.-]+)\.([a-z.]{2,6})[/\w .-]*/??([^#\n\r]*)?#?([^\n\r]*)|mailto:.*@.*|/\S*)$`;
+
 const schema = new Schema({
   nodes: {
     ...defaultNodes,
@@ -69,6 +90,14 @@ export class TextEditorComponent implements OnInit {
   private modalService = inject(ModalService);
   private cmsRequestService = inject(CmsRequestService);
   private askSaveService = inject(AskSaveService);
+  private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private destroyRef = inject(DestroyRef);
+  private ngZone = inject(NgZone);
+  private appRef = inject(ApplicationRef);
+  private environmentInjector = inject(EnvironmentInjector);
+  readonly isReadonly = inject(AuthService).isReadonly;
+
+  private readonly linkPopupPickers = new Map<HTMLInputElement, ComponentRef<PageLinkPickerButtonComponent>>();
 
   editor: Editor;
 
@@ -98,16 +127,90 @@ export class TextEditorComponent implements OnInit {
       }
     });
 
+    const readonlyUser = this.isReadonly();
+    const notEditable = new Plugin({
+      props: {
+        editable: () => !readonlyUser,
+      }
+    });
+
     this.editor = new Editor({
       content: '',
       schema,
       plugins: [
         plainTextOnlyPaste,
+        notEditable,
       ],
       history: true,
       keyboardShortcuts: true,
       inputRules: true,
+      linkValidationPattern,
     });
+
+    this.observeLinkPopup();
+  }
+
+  /**
+   * Puts a page picker button into the URL input of ngx-editor's link popup. ngx-editor offers no
+   * way to extend the popup and creates it anew on every open, so it is watched for in the DOM.
+   */
+  private observeLinkPopup() {
+    const host = this.elementRef.nativeElement;
+    const observer = this.ngZone.runOutsideAngular(() => {
+      const observer = new MutationObserver(() => {
+        const urlInputs = [...host.querySelectorAll<HTMLInputElement>('.NgxEditor__Popup input[type=url]')];
+        const hasRemoved = [...this.linkPopupPickers.keys()].some(input => !input.isConnected);
+        const added = urlInputs.filter(input => !this.linkPopupPickers.has(input));
+        if (hasRemoved || added.length) {
+          this.ngZone.run(() => this.syncLinkPopupPickers(added));
+        }
+      });
+      observer.observe(host, { childList: true, subtree: true });
+      return observer;
+    });
+
+    this.destroyRef.onDestroy(() => {
+      observer.disconnect();
+      this.linkPopupPickers.forEach(ref => ref.destroy());
+    });
+  }
+
+  private syncLinkPopupPickers(addedUrlInputs: HTMLInputElement[]) {
+    for (const [input, ref] of this.linkPopupPickers) {
+      if (!input.isConnected) {
+        ref.destroy();
+        this.linkPopupPickers.delete(input);
+      }
+    }
+
+    for (const input of addedUrlInputs) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'input-with-suffix';
+      input.replaceWith(wrapper);
+      wrapper.appendChild(input);
+
+      const ref = createComponent(PageLinkPickerButtonComponent, { environmentInjector: this.environmentInjector });
+      ref.location.nativeElement.setAttribute('inputSuffix', '');
+      wrapper.appendChild(ref.location.nativeElement);
+      this.appRef.attachView(ref.hostView);
+      ref.instance.picked.subscribe(pageLink => this.fillLinkPopup(input, pageLink));
+      this.linkPopupPickers.set(input, ref);
+    }
+  }
+
+  /** Fills the link popup's form; ngx-editor's form controls pick up values through input events. */
+  private fillLinkPopup(urlInput: HTMLInputElement, pageLink: PageLink) {
+    const setValue = (input: HTMLInputElement, value: string) => {
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    };
+
+    setValue(urlInput, pageLink.href);
+    const textInput = urlInput.form?.querySelector<HTMLInputElement>('input[type=text]');
+    if (textInput && !textInput.disabled && !textInput.value) {
+      setValue(textInput, pageLink.title);
+    }
+    urlInput.focus();
   }
 
   ngOnInit() {

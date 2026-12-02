@@ -14,6 +14,7 @@ import { ModalService } from '@app/services/modal.service';
 import { TenantConfigurationService } from '@app/services/tenant-configuration.service';
 import { firstValueFrom } from 'rxjs';
 import { CmsBlogEntry } from 'sheltify-lib/cms-types';
+import { AuthService } from '@app/services/auth.service';
 
 
 export const blogResolver: ResolveFn<CmsBlogEntry> = (route: ActivatedRouteSnapshot) => {
@@ -35,6 +36,7 @@ export const blogResolver: ResolveFn<CmsBlogEntry> = (route: ActivatedRouteSnaps
   styleUrl: './blog-list.component.scss',
 })
 export class BlogListComponent {
+  readonly isReadonly = inject(AuthService).isReadonly;
   blogService = inject(BlogService);
   private cmsRequestService = inject(CmsRequestService);
   private modalService = inject(ModalService);

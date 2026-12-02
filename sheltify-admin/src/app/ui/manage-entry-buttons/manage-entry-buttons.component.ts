@@ -1,6 +1,7 @@
 import { Component, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { SqlNullTime } from 'sheltify-lib/cms-types';
 import { AskSaveService } from '@app/services/ask-save.service';
+import { AuthService } from '@app/services/auth.service';
 
 @Component({
   selector: 'app-manage-entry-buttons',
@@ -10,6 +11,7 @@ import { AskSaveService } from '@app/services/ask-save.service';
   styleUrl: './manage-entry-buttons.component.scss',
 })
 export class ManageEntryButtonsComponent {
+  readonly isReadonly = inject(AuthService).isReadonly;
   entry = input<{PublishedAt?: SqlNullTime}>();
   /** Disables publishing and tells why. */
   publishBlockedReason = input<string>();

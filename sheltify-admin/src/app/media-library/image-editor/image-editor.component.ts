@@ -20,6 +20,7 @@ import { CmsImage, CmsImagesSize } from 'sheltify-lib/cms-types';
 import { isSvgImage } from 'sheltify-lib/image-utils';
 import { getImageFormatUrl } from '@app/services/article-renderer';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
+import { AuthService } from '@app/services/auth.service';
 
 @Component({
   selector: 'app-image-editor',
@@ -39,6 +40,7 @@ import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
   styleUrl: './image-editor.component.scss'
 })
 export class ImageEditorComponent extends FinishableDialog<CmsImage> implements OnInit {
+  readonly isReadonly = inject(AuthService).isReadonly;
   tagsService = inject(TagsService);
   animalService = inject(AnimalService);
   private cmsRequestSv = inject(CmsRequestService);

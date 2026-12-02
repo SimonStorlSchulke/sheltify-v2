@@ -56,3 +56,14 @@ label {
   font-size: 0.9rem;
   font-weight: bold;
 }
+
+// wraps an input with an element marked [inputSuffix] (e.g. a small icon button) inside its right end
+.input-with-suffix {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+
+  &:has(> [inputSuffix]) > input {
+    padding-right: 36px;
+  }
+}

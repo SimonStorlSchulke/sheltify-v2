@@ -2,6 +2,7 @@ import { DestroyRef, Service, signal, inject } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { AlertService } from '@app/services/alert.service';
+import { AuthService } from '@app/services/auth.service';
 
 /** Saves the pending changes. Resolves to false if nothing was saved (cancelled or failed). */
 export type SaveHandler = (dirtyIds: string[]) => Promise<boolean>;
@@ -9,6 +10,7 @@ export type SaveHandler = (dirtyIds: string[]) => Promise<boolean>;
 @Service()
 export class AskSaveService {
   private alertService = inject(AlertService);
+  private isReadonly = inject(AuthService).isReadonly;
 
   readonly dirty = signal(false);
   readonly saving = signal(false);
@@ -37,6 +39,7 @@ export class AskSaveService {
   }
 
   markDirty(editedId?: string) {
+    if (this.isReadonly()) return;
     if (!this.dirty()) {
       this.dirty.set(true);
     }
@@ -70,7 +73,7 @@ export class AskSaveService {
 
   /** Runs all registered save handlers. Stays dirty unless all of them succeed. */
   async save(): Promise<boolean> {
-    if (this.saving()) return false;
+    if (this.saving() || this.isReadonly()) return false;
     if (this.invalidFields.size > 0) {
       const labels = [...new Set(this.invalidFields.values())].join(', ');
       await this.alertService.openAlert('Speichern nicht möglich', `Bitte zuerst die ungültigen Eingaben korrigieren: ${labels}`);

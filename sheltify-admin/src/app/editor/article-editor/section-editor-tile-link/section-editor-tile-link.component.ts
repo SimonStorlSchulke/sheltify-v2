@@ -1,6 +1,8 @@
-import { Component, input, ChangeDetectionStrategy } from "@angular/core";
+import { Component, input, ChangeDetectionStrategy, inject } from "@angular/core";
 import { ImagePickerSingleComponent } from '@app/forms/image-picker-single/image-picker-single.component';
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
+import { AskSaveService } from '@app/services/ask-save.service';
+import { PageLinkPickerButtonComponent } from '@app/ui/page-link-picker-button/page-link-picker-button.component';
 import { SectionTileLink } from "sheltify-lib/article-types";
 
 @Component({
@@ -9,9 +11,17 @@ import { SectionTileLink } from "sheltify-lib/article-types";
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ImagePickerSingleComponent,
-    TextInputComponent
+    TextInputComponent,
+    PageLinkPickerButtonComponent,
   ]
 })
 export class SectionEditorTileLink {
+  private askSaveService = inject(AskSaveService);
+
   section = input.required<SectionTileLink>();
+
+  setLink(link: string) {
+    this.section().Content.Link = link;
+    this.askSaveService.markDirty();
+  }
 }

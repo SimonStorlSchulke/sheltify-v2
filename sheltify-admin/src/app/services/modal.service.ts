@@ -64,7 +64,8 @@ export class ModalService {
 
     const instance = dialogRef.componentInstance!;
     instance.isModal = true;
-    const result = await firstValueFrom(instance.finish);
+    // closing the dialog via backdrop or Escape completes `finish` without a value
+    const result = await firstValueFrom(instance.finish, { defaultValue: undefined });
     dialogRef.close();
     return result as any;
   }

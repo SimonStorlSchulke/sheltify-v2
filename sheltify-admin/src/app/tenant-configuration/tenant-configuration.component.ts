@@ -23,6 +23,7 @@ import { TenantConfigurationService } from '@app/services/tenant-configuration.s
   styleUrl: './tenant-configuration.component.scss',
 })
 export class TenantConfigurationComponent implements OnInit {
+  readonly isReadonly = inject(AuthService).isReadonly;
   private cmsRequestService = inject(CmsRequestService);
   private tenantConfigurationService = inject(TenantConfigurationService);
   protected askSaveService = inject(AskSaveService);

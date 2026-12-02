@@ -9,17 +9,19 @@
   <div class="button-group">
     <button
       type="button"
+      [disabled]="locked()"
       [class]="(checkedState() === true) ? 'primary' : 'white'"
       (click)="toggle(true)">
       Ja
     </button>
     <button
       type="button"
+      [disabled]="locked()"
       [class]="checkedState() === false ? 'primary' : 'white'"
       (click)="toggle(false)">
       Nein
     </button>
   </div>
 } @else {
-  <input type="checkbox" [(ngModel)]="twoWayModel" (change)="markDirty()">
+  <input type="checkbox" [(ngModel)]="twoWayModel" [disabled]="locked()" (change)="markDirty()">
 }

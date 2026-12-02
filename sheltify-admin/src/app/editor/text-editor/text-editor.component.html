@@ -1,5 +1,7 @@
 <div class="NgxEditor__Wrapper">
-  <ngx-editor-menu [editor]="editor" [toolbar]="toolbar" [customMenuRef]="customMenu">aaa</ngx-editor-menu>
+  @if (!isReadonly()) {
+    <ngx-editor-menu [editor]="editor" [toolbar]="toolbar" [customMenuRef]="customMenu"></ngx-editor-menu>
+  }
 
   <ngx-editor
     [editor]="editor"

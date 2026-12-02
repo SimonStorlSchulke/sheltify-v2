@@ -12,6 +12,7 @@
        twoWayModelMulti()?.includes(option) ? 'primary' : 'white'
        : twoWayModel() == option ? 'primary' : 'white'
       "
+      [disabled]="locked()"
       (click)="onInput(option)">
       <span>{{ optionTranslations()[$index] || option }}</span>
       @if(optionImages(); as optionImages) {

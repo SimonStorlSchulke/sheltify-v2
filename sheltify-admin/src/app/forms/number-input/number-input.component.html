@@ -10,6 +10,7 @@
   [id]="idName()"
   [name]="idName()"
   type="text"
+  [disabled]="locked()"
   [attr.inputmode]="integer() && min() >= 0 ? 'numeric' : 'decimal'"
   [class.invalid]="!!error()"
   [attr.aria-invalid]="!!error()"

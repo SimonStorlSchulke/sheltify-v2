@@ -51,6 +51,7 @@ class MediaSelectionPipe implements PipeTransform {
   styleUrl: './media-library.component.scss'
 })
 export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implements OnInit {
+  readonly isReadonly = inject(AuthService).isReadonly;
   private loaderService = inject(LoaderService);
   private cmsRequestSv = inject(CmsRequestService);
   private authSv = inject(AuthService);
@@ -274,6 +275,7 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
   }
 
   async onFilesDropped(files: FileList) {
+    if (this.isReadonly()) return;
     this.pendingUploadsNumber.set(files.length);
     this.loaderService.setLoading('Bilder hochladen...');
 
@@ -321,7 +323,7 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
   }
 
   onFilesHovered($event: boolean) {
-    this.filesHovered.set($event);
+    this.filesHovered.set($event && !this.isReadonly());
   }
 
   async deleteSelectedImages() {

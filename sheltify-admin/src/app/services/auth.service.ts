@@ -8,7 +8,7 @@ export type CmsUser = {
   CreatedAt: string,
   Name: string,
   Email: string,
-  Role: 'SUPERADMIN' | 'ADMIN' | 'EDITOR' | 'UPLOADER',
+  Role: 'SUPERADMIN' | 'ADMIN' | 'EDITOR' | 'UPLOADER' | 'READONLY',
   UpdatedAt: string,
   DeletedAt: any,
   ID: string,
@@ -80,6 +80,9 @@ export class AuthService {
   }
 
   isSuperAdmin = computed(() => this.userSignal()?.Role == 'SUPERADMIN');
+
+  /** May look at everything but change nothing. The backend rejects its writes as well. */
+  isReadonly = computed(() => this.userSignal()?.Role == 'READONLY');
 
   isAdmin = computed(() => {
     const role = this.userSignal()?.Role;

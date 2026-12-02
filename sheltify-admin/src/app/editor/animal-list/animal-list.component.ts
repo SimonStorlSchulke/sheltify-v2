@@ -15,6 +15,7 @@ import { firstValueFrom } from 'rxjs';
 import { CmsAnimal } from 'sheltify-lib/cms-types';
 import { AnimalEditorComponent } from '../../editor/animal-editor/animal-editor.component';
 import { CmsRequestService } from '../../services/cms-request.service';
+import { AuthService } from '@app/services/auth.service';
 
 export const animalResolver: ResolveFn<CmsAnimal> = (route: ActivatedRouteSnapshot) => {
   const id = route.paramMap.get('id')!;
@@ -37,6 +38,7 @@ export const animalResolver: ResolveFn<CmsAnimal> = (route: ActivatedRouteSnapsh
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AnimalListComponent {
+  readonly isReadonly = inject(AuthService).isReadonly;
   animalService = inject(AnimalService);
   private cmsRequestService = inject(CmsRequestService);
   private modalService = inject(ModalService);

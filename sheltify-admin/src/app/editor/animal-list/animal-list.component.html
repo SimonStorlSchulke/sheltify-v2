@@ -4,7 +4,9 @@
     <div class="sui flex-x">
       <h1>Tiere</h1>
       <div class="sui grow-1"></div>
-      <button data-testid="btn-new-animal" class="primary" (click)="newAnimal(); layout.mobileOpen.set(true)">Neues Tier</button>
+      @if (!isReadonly()) {
+        <button data-testid="btn-new-animal" class="primary" (click)="newAnimal(); layout.mobileOpen.set(true)">Neues Tier</button>
+      }
     </div>
 
     @if(this.animalKinds().length > 2) { <!-- 2 because 'alle' is an option -->

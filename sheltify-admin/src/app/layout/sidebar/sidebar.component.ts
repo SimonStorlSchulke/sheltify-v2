@@ -25,6 +25,7 @@ import { RouterLink, RouterLinkActive, Router } from '@angular/router';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SidebarComponent {
+  readonly isReadonly = inject(AuthService).isReadonly;
   private cmsRequestService = inject(CmsRequestService);
   private alertService = inject(AlertService);
 

@@ -3,7 +3,9 @@
     <div class="sui flex-x gap-2">
       <h1>Rückmeldungen</h1>
       <div class="sui grow-1"></div>
-      <button data-testid="btn-new-animal" class="primary" (click)="newEntry(); layout.mobileOpen.set(true)">Neuer Eintrag</button>
+      @if (!isReadonly()) {
+        <button data-testid="btn-new-animal" class="primary" (click)="newEntry(); layout.mobileOpen.set(true)">Neuer Eintrag</button>
+      }
     </div>
     <br>
     <div class="sui flex-y">

@@ -10,7 +10,7 @@ import { ModalService } from '@app/services/modal.service';
 import { lastValueFrom } from 'rxjs';
 import { CmsTenantConfiguration } from 'sheltify-lib/cms-types';
 
-export const USER_ROLES = ['SUPERADMIN', 'ADMIN', 'EDITOR', 'UPLOADER'];
+export const USER_ROLES = ['SUPERADMIN', 'ADMIN', 'EDITOR', 'UPLOADER', 'READONLY'];
 
 @Component({
   selector: 'app-administration',

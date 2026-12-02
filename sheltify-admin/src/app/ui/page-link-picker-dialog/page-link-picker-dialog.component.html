@@ -1,0 +1,53 @@
+<h2 class="sui mt-0">Seite verlinken</h2>
+
+<input
+  class="page-link-picker-search"
+  type="search"
+  placeholder="Suche"
+  aria-label="Seiten nach Name oder Pfad suchen"
+  data-testid="input-page-link-picker-search"
+  [value]="search()"
+  (input)="search.set($any($event.target).value)"
+>
+
+@if (loading() && filteredTree().length === 0) {
+  <p>Seiten werden geladen …</p>
+} @else {
+  <div class="page-link-list">
+    @for (group of filteredTree(); track group.category) {
+      @if (group.page; as page) {
+        <ng-container *ngTemplateOutlet="entry; context: { page, label: group.label, sub: false }"/>
+      } @else {
+        <div class="page-link-entry missing-parent">{{ group.label }}</div>
+      }
+      @for (child of group.children; track child.page.ID) {
+        <ng-container *ngTemplateOutlet="entry; context: { page: child.page, label: child.label, sub: true }"/>
+      }
+    } @empty {
+      @if (search().trim()) {
+        <p>Keine Seiten gefunden für „{{ search().trim() }}“</p>
+      } @else {
+        <p>Es gibt noch keine Seiten.</p>
+      }
+    }
+  </div>
+}
+
+<div class="sui flex-x jc-end mt-2">
+  <button type="button" class="secondary" data-testid="btn-cancel" (click)="cancel()">Abbrechen</button>
+</div>
+
+<ng-template #entry let-page="page" let-label="label" let-sub="sub">
+  <button
+    type="button"
+    class="page-link-entry"
+    [class.sub-entry]="sub"
+    [attr.data-testid]="'btn-select-page-' + page.Path"
+    (click)="select(page, label)"
+  >
+    <span class="label">{{ label }}</span>
+    @if (!page.PublishedAt?.Valid) {
+      <span class="unpublished">nicht veröffentlicht</span>
+    }
+  </button>
+</ng-template>

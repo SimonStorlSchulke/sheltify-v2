@@ -21,6 +21,7 @@
   <div class="sui flex-y gap-2 buttons">
     <app-user-menu/>
 
+    @if (!isReadonly()) {
     <button [disabled]="building()" class="{{ tenantConfigurationService.needsRebuild() ? 'primary' : 'secondary' }} sui mb-2 only-wide" (click)="triggerBuild()">
       <span>
         @if (building()) {
@@ -40,6 +41,7 @@
     <button class="{{ tenantConfigurationService.needsRebuild() ? 'primary' : 'secondary' }} sui mb-2 only-narrow" (click)="triggerBuild()">
       <app-bt-icon class="only-narrow" name="Hammer"/>
     </button>
+    }
 
   </div>
 </div>

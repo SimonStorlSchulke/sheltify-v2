@@ -17,6 +17,7 @@ import { ManageEntryButtonsComponent } from '@app/ui/manage-entry-buttons/manage
 import { firstValueFrom, Subject } from 'rxjs';
 import { CmsArticle } from 'sheltify-lib/article-types';
 import { CmsBlogEntry } from 'sheltify-lib/cms-types';
+import { AuthService } from '@app/services/auth.service';
 
 @Component({
   selector: 'app-blog-editor',
@@ -36,6 +37,7 @@ import { CmsBlogEntry } from 'sheltify-lib/cms-types';
   styleUrl: './blog-editor.component.scss',
 })
 export class BlogEditorComponent implements OnInit {
+  readonly isReadonly = inject(AuthService).isReadonly;
   private cmsRequestService = inject(CmsRequestService);
   private blogService = inject(BlogService);
   private alertService = inject(AlertService);

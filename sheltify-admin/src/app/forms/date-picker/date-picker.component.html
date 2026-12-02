@@ -4,4 +4,4 @@
     <button class="small secondary questionmark" type="button" (click)="showExplanation()"><span>?</span></button>
   }
 </div>
-<input [id]="idName()" [name]="idName()" type="date" [value]="dateOnly()" (input)="onInput($event)">
+<input [id]="idName()" [name]="idName()" type="date" [disabled]="locked()" [value]="dateOnly()" (input)="onInput($event)">

@@ -1,10 +1,13 @@
 @let unsaved = !isModal && askSaveService.dirty();
-<div class="save-bar sui flex-x ai-center gap-2">
-  <button class="primary sui grow-1" data-testid="btn-save-image" [disabled]="askSaveService.saving()" (click)="save()">Speichern</button>
-  @if (unsaved) {
-    <span class="unsaved-hint" role="status">Nicht gespeichert</span>
-  }
-</div>
+@let readonly = isReadonly();
+@if (!readonly) {
+  <div class="save-bar sui flex-x ai-center gap-2">
+    <button class="primary sui grow-1" data-testid="btn-save-image" [disabled]="askSaveService.saving()" (click)="save()">Speichern</button>
+    @if (unsaved) {
+      <span class="unsaved-hint" role="status">Nicht gespeichert</span>
+    }
+  </div>
+}
 
 @if (image()?.NonImage) {
   {{ image().Title }}
@@ -26,6 +29,7 @@
     </div>
   </div>
 
+  @if (!readonly) {
   <app-explained-button
     (click)="editFocusPoint()"
     text="Fokuspunkt setzen"
@@ -44,6 +48,7 @@
       </button>
     </div>
   }
+  }
 }
 
 <div class="sui flex-y gap-1 grow-1">
@@ -53,6 +58,7 @@
     <span>Größe: {{ isSvgImage(image()) ? 'Vektorgrafik (SVG)' : getSizeString(image().LargestAvailableSize) }}</span>
   </div>
 
+  @if (!readonly) {
   <div class="button-group">
     <app-explained-button
       (action)="replaceImage()"
@@ -63,6 +69,7 @@
       [secondary]="true"
     />
   </div>
+  }
 
   <app-text-input
     idName="title"
@@ -83,7 +90,9 @@
 
   <div class="sui flex-x gap-2">
     <span class="tags-label">Tags</span>
-    <a id="open-tag-manager" class="link" (click)="editTags()">Tags verwalten</a>
+    @if (!readonly) {
+      <a id="open-tag-manager" class="link" (click)="editTags()">Tags verwalten</a>
+    }
   </div>
 
   <span class="sui flex-x gap-1">
@@ -93,6 +102,7 @@
           [(ngModel)]="selectedTags"
           (change)="markDirty()"
           [multiple]="true"
+          [readonly]="readonly"
           placeholder="...Tags zuweisen"
         >
           @for (tag of tagsService.availableTags(); track tag.ID) {
@@ -107,7 +117,7 @@
   <span class="tags-label">Tiere</span>
   <span class="sui flex-x gap-1">
       <div class="tag-selector sui flex-x">
-        <ng-select [notFoundText]="'keine'" [(ngModel)]="selectedAnimals" (change)="markDirty()" [multiple]="true" placeholder="...Tiere zuweisen">
+        <ng-select [notFoundText]="'keine'" [(ngModel)]="selectedAnimals" (change)="markDirty()" [multiple]="true" [readonly]="readonly" placeholder="...Tiere zuweisen">
           @for (animal of animalService.animals(); track animal) {
             <ng-option [value]="animal.Name">
               {{ animal.Name }}

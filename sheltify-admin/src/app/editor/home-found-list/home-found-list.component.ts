@@ -11,6 +11,7 @@ import { LeftSidebarLayoutComponent } from '@app/layout/left-sidebar-layout/left
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { HomeFoundService } from '@app/services/home-found.service';
 import { ModalService } from '@app/services/modal.service';
+import { AuthService } from '@app/services/auth.service';
 
 export const homeFoundResolver: ResolveFn<CmsHomeFoundEntry> = (route: ActivatedRouteSnapshot) => {
   const id = route.paramMap.get('id')!;
@@ -29,6 +30,7 @@ export const homeFoundResolver: ResolveFn<CmsHomeFoundEntry> = (route: Activated
   styleUrl: './home-found-list.component.scss',
 })
 export class HomeFoundListComponent {
+  readonly isReadonly = inject(AuthService).isReadonly;
   homeFoundService = inject(HomeFoundService);
   private cmsRequestService = inject(CmsRequestService);
   private router = inject(Router);

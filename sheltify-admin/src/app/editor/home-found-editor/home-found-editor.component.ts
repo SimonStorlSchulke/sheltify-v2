@@ -8,6 +8,7 @@ import { ImagePickerMultiComponent } from '@app/forms/image-picker-multi/image-p
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
 import { AlertService } from '@app/services/alert.service';
 import { CmsRequestService } from '@app/services/cms-request.service';
+import { AuthService } from '@app/services/auth.service';
 
 @Component({
   selector: 'app-home-found-editor',
@@ -22,6 +23,7 @@ import { CmsRequestService } from '@app/services/cms-request.service';
   styleUrl: './home-found-editor.component.scss',
 })
 export class HomeFoundEditorComponent {
+  readonly isReadonly = inject(AuthService).isReadonly;
   private alertService = inject(AlertService);
   private cmsRequestService = inject(CmsRequestService);
   protected askSaveService = inject(AskSaveService);

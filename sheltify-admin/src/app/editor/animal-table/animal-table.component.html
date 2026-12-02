@@ -1,11 +1,15 @@
 <div class="sui p-2 flex-y gap-2">
   <div class="sui flex-x jc-space-between">
     <h1>Tiertabelle</h1>
-    <button class="primary" (click)="askSaveService.save()" [disabled]="!askSaveService.dirty() || askSaveService.saving()">Speichern</button>
+    @if (!isReadonly()) {
+      <button class="primary" (click)="askSaveService.save()" [disabled]="!askSaveService.dirty() || askSaveService.saving()">Speichern</button>
+    }
   </div>
 
   <div class="table-toolbar">
-    <button (click)="newAnimal()" class="primary sui flex-x gap-2"><app-bt-icon name="Plus"/>Neues Tier</button>
+    @if (!isReadonly()) {
+      <button (click)="newAnimal()" class="primary sui flex-x gap-2"><app-bt-icon name="Plus"/>Neues Tier</button>
+    }
 
     <button class="secondary" (click)="openColumnPicker()">Spalten ({{ visibleColumns().length }}/{{ availableColumns().length }})</button>
 
@@ -114,13 +118,13 @@
                     }
                   }
                   @case ('description') {
-                    <button class="long-text unstyled" (click)="editLongText(animal, 'Description', 'Beschreibung eingeben')" title="Bearbeiten">{{ animal.Description || '–' }}</button>
+                    <button class="long-text unstyled" [disabled]="isReadonly()" (click)="editLongText(animal, 'Description', 'Beschreibung eingeben')" [attr.title]="isReadonly() ? null : 'Bearbeiten'">{{ animal.Description || '–' }}</button>
                   }
                   @case ('health') {
-                    <button class="long-text unstyled" (click)="editLongText(animal, 'Health', 'Gesundheit eingeben')" title="Bearbeiten">{{ animal.Health || '–' }}</button>
+                    <button class="long-text unstyled" [disabled]="isReadonly()" (click)="editLongText(animal, 'Health', 'Gesundheit eingeben')" [attr.title]="isReadonly() ? null : 'Bearbeiten'">{{ animal.Health || '–' }}</button>
                   }
                   @case ('internalNote') {
-                    <button class="long-text unstyled" (click)="editLongText(animal, 'InternalNote', 'Kommentar (intern) eingeben')" title="Bearbeiten">{{ animal.InternalNote || '–' }}</button>
+                    <button class="long-text unstyled" [disabled]="isReadonly()" (click)="editLongText(animal, 'InternalNote', 'Kommentar (intern) eingeben')" [attr.title]="isReadonly() ? null : 'Bearbeiten'">{{ animal.InternalNote || '–' }}</button>
                   }
                   @case ('homeFoundStatus') {
                     <app-radio-buttons-input
@@ -144,6 +148,7 @@
                         @let isStatusActive = animal.Status.split(',').includes(animalStatus);
                         <button
                           class="small"
+                          [disabled]="isReadonly()"
                           (click)="setStatus(animal, animalStatus, !isStatusActive)"
                           [class]="isStatusActive ? 'small primary' : 'small white'">
                           {{ animalStatus }}
@@ -172,8 +177,10 @@
 
             <td>
               <div class="sui flex-y gap-1">
-                <a [routerLink]="'/tiere/' + animal.ID" class="link"><button class="secondary small">Artikel bearbeiten</button></a>
-                <button class="secondary small" (click)="deleteAnimal(animal)">Löschen</button>
+                <a [routerLink]="'/tiere/' + animal.ID" class="link"><button class="secondary small">{{ isReadonly() ? 'Artikel ansehen' : 'Artikel bearbeiten' }}</button></a>
+                @if (!isReadonly()) {
+                  <button class="secondary small" (click)="deleteAnimal(animal)">Löschen</button>
+                }
               </div>
             </td>
           </tr>

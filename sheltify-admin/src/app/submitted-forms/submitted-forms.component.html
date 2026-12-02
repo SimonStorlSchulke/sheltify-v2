@@ -35,7 +35,9 @@
             {{ selectedForm.CreatedAt | date : "dd.MM.yyyy - HH:mm" }}
           </p>
         </div>
-        <button class="red" (click)="deleteForm()">Löschen</button>
+        @if (!isReadonly()) {
+          <button class="red" (click)="deleteForm()">Löschen</button>
+        }
       </div>
       <br />
       <p>

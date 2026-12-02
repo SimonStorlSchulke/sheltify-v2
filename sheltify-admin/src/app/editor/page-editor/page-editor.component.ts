@@ -18,6 +18,7 @@ import { TenantConfigurationService } from '@app/services/tenant-configuration.s
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 import { LastEditedComponent } from '@app/ui/last-edited/last-edited.component';
 import { ManageEntryButtonsComponent } from '@app/ui/manage-entry-buttons/manage-entry-buttons.component';
+import { AuthService } from '@app/services/auth.service';
 
 @Component({
   selector: 'app-page-editor',
@@ -37,6 +38,7 @@ import { ManageEntryButtonsComponent } from '@app/ui/manage-entry-buttons/manage
   styleUrl: './page-editor.component.scss',
 })
 export class PageEditorComponent {
+  readonly isReadonly = inject(AuthService).isReadonly;
   tenantConfigurationService = inject(TenantConfigurationService);
   private cmsRequestService = inject(CmsRequestService);
   private pagesService = inject(PagesService);

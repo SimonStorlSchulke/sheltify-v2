@@ -1,0 +1,34 @@
+@use 'colors' as *;
+
+// sits at the right end inside the input; the input needs a matching padding-right
+:host {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  display: flex;
+}
+
+button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: $neutral700;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover {
+    background: $primary-h10;
+    color: $primary-d2;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $primary;
+    outline-offset: 1px;
+  }
+}

@@ -22,6 +22,7 @@ export const formResolver: ResolveFn<CmsFormSubmission> = (route: ActivatedRoute
   styleUrl: './submitted-forms.component.scss',
 })
 export class SubmittedFormsComponent {
+  readonly isReadonly = inject(AuthService).isReadonly;
   private authService = inject(AuthService);
   private cmsRequestService = inject(CmsRequestService);
   private activatedRoute = inject(ActivatedRoute);
@@ -64,7 +65,7 @@ export class SubmittedFormsComponent {
   }
 
   private async setFormRead(id: string) {
-    if(this.selectedForm()?.LastModifiedBy) {
+    if(this.isReadonly() || this.selectedForm()?.LastModifiedBy) {
       //already set to read
       return;
     }

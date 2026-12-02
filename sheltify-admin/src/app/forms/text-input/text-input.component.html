@@ -6,7 +6,10 @@
 </div>
 
 @if(long()) {
-  <textarea style="resize: vertical;" [style.height]="height() ?? '175px'" [id]="idName()" [name]="idName()" type="text" [value]="twoWayModel()" (input)="onInput($event)" [placeholder]="placeholder() ?? ''" [attr.maxlength]="maxLength() ?? null"></textarea>
+  <textarea [readonly]="locked()" style="resize: vertical;" [style.height]="height() ?? '175px'" [id]="idName()" [name]="idName()" type="text" [value]="twoWayModel()" (input)="onInput($event)" [placeholder]="placeholder() ?? ''" [attr.maxlength]="maxLength() ?? null"></textarea>
 } @else {
-  <input [id]="idName()" [name]="idName()" [type]="isEmail() ? 'email' : 'text'" [value]="twoWayModel()" (input)="onInput($event)" [placeholder]="placeholder() ?? ''" [attr.maxlength]="maxLength() ?? null">
+  <div class="input-with-suffix">
+    <input [id]="idName()" [name]="idName()" [type]="isEmail() ? 'email' : 'text'" [readonly]="locked()" [value]="twoWayModel()" (input)="onInput($event)" [placeholder]="placeholder() ?? ''" [attr.maxlength]="maxLength() ?? null">
+    <ng-content select="[inputSuffix]"/>
+  </div>
 }

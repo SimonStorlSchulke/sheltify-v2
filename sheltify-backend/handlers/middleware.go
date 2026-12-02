@@ -46,6 +46,26 @@ func AuthMiddleware(next http.Handler) http.Handler {
 	})
 }
 
+// RejectReadonlyWrites answers every request of a READONLY user that would change data with 403.
+func RejectReadonlyWrites(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		user := services.UserFromRequest(r)
+		if user != nil && user.Role == shtypes.RoleReadonly && isWriteRequest(r) {
+			forbiddenResponse(w, r, "READONLY users can't change data")
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func isWriteRequest(r *http.Request) bool {
+	switch r.Method {
+	case http.MethodGet, http.MethodHead, http.MethodOptions:
+		return r.URL.Path == "/admin/api/trigger-build"
+	}
+	return true
+}
+
 func SetNeedsRebuild(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.RequestURI == "/admin/api/trigger-build" {

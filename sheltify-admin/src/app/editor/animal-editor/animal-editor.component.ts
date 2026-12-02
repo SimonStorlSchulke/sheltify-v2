@@ -24,6 +24,7 @@ import { LastEditedComponent } from '@app/ui/last-edited/last-edited.component';
 import { ManageEntryButtonsComponent } from '@app/ui/manage-entry-buttons/manage-entry-buttons.component';
 import { TextInputComponent } from '../../forms/text-input/text-input.component';
 import { CmsRequestService } from '../../services/cms-request.service';
+import { AuthService } from '@app/services/auth.service';
 
 @Component({
   selector: 'app-animal-editor',
@@ -45,6 +46,7 @@ import { CmsRequestService } from '../../services/cms-request.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AnimalEditorComponent implements OnInit {
+  readonly isReadonly = inject(AuthService).isReadonly;
   tenantConfigurationService = inject(TenantConfigurationService);
   private cmsRequestService = inject(CmsRequestService);
   private modalService = inject(ModalService);

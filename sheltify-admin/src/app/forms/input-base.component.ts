@@ -1,6 +1,7 @@
-import { Component, inject, input, ModelSignal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, input, ModelSignal, ChangeDetectionStrategy } from '@angular/core';
 import { AlertService } from '@app/services/alert.service';
 import { AskSaveService } from '@app/services/ask-save.service';
+import { AuthService } from '@app/services/auth.service';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -18,6 +19,10 @@ export abstract class InputBaseComponent {
 
   private alertService = inject(AlertService);
   askSaveService = inject(AskSaveService);
+
+  /** Content inputs are locked for readonly users. Inputs that don't edit content (search fields) stay usable. */
+  private isReadonly = inject(AuthService).isReadonly;
+  locked = computed(() => this.tracksChanges() && this.isReadonly());
 
   markDirty() {
     if (!this.tracksChanges()) return;

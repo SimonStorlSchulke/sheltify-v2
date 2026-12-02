@@ -19,6 +19,7 @@ import { SectionEditorPanelComponent } from '@app/editor/article-editor/section-
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
 import { SectionRendererComponent } from '@app/section-renderer/section-renderer.component';
 import { AlertService } from '@app/services/alert.service';
+import { AuthService } from '@app/services/auth.service';
 import { sectionLabels } from '@app/services/article-renderer';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { ModalService } from '@app/services/modal.service';
@@ -53,6 +54,7 @@ export class ArticleEditorComponent implements OnInit {
   private cdRef = inject(ChangeDetectorRef);
   private askSaveService = inject(AskSaveService);
   private alertService = inject(AlertService);
+  readonly isReadonly = inject(AuthService).isReadonly;
 
 
   showUpdateNote = input<boolean>(false);
@@ -118,6 +120,7 @@ export class ArticleEditorComponent implements OnInit {
   }
 
   async addSectionAtRow(row: number) {
+    if (this.isReadonly()) return;
     if (!this.articleEditorService.article()) return;
     if (this.articleEditorService.movedItem()) return;
     const article = this.articleEditorService.article()!;
@@ -191,6 +194,7 @@ export class ArticleEditorComponent implements OnInit {
   }
 
   clickSection(section: Section) {
+    if (this.isReadonly()) return;
     if (this.articleEditorService.movedItem()) return;
     const selectedColor = this.selectedFillColor();
     if (selectedColor !== undefined) {

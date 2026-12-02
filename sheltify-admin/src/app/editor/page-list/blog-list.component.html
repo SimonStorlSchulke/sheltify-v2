@@ -3,7 +3,9 @@
     <div class="sui flex-x gap-2">
       <h1>Blogeinträge</h1>
       <div class="sui grow-1"></div>
-      <button data-testid="btn-new-blog" class="primary" (click)="newBlog(); layout.mobileOpen.set(true)">Neuer Post</button>
+      @if (!isReadonly()) {
+        <button data-testid="btn-new-blog" class="primary" (click)="newBlog(); layout.mobileOpen.set(true)">Neuer Post</button>
+      }
     </div>
     <br>
 

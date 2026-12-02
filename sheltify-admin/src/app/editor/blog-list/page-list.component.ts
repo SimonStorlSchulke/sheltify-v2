@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ActivatedRouteSnapshot, ResolveFn, Router } from '@angular/router';
 import { createNewPage } from '@app/cms-types/cms-type.factory';
@@ -12,15 +12,7 @@ import { PagesService } from '@app/services/pages.service';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 import { catchError, firstValueFrom, of } from 'rxjs';
 import { CmsPage } from 'sheltify-lib/cms-types';
-
-interface PageGroup {
-  /** first part of the path, '' for the start page */
-  category: string;
-  label: string;
-  /** missing if there is no page for the group itself (e.g. only "Hunde/Hündinnen", but no "Hunde") */
-  page?: CmsPage;
-  children: { label: string, page: CmsPage }[];
-}
+import { AuthService } from '@app/services/auth.service';
 
 export const pageResolver: ResolveFn<CmsPage | undefined> = (
   route: ActivatedRouteSnapshot
@@ -50,6 +42,7 @@ export const pageResolver: ResolveFn<CmsPage | undefined> = (
   styleUrl: './page-list.component.scss',
 })
 export class PageListComponent {
+  readonly isReadonly = inject(AuthService).isReadonly;
   pagesService = inject(PagesService);
   private cmsRequestService = inject(CmsRequestService);
   private modalService = inject(ModalService);
@@ -65,27 +58,8 @@ export class PageListComponent {
 
   selectedPage = signal<CmsPage | null>(null);
 
-  /**
-   * Pages grouped like the site header (sheltify-lib createPageStructure): "Hunde/Hündinnen" is
-   * listed below "Hunde". Groups keep the order of their first page. A group whose own page
-   * doesn't exist has no `page` and is shown greyed out.
-   */
-  pageTree = computed(() => {
-    const groups = new Map<string, PageGroup>();
-    for (const page of this.pagesService.pages()) {
-      const [category, ...rest] = page.Path.split('/');
-      if (!groups.has(category)) {
-        groups.set(category, { category, label: category || 'Startseite', children: [] });
-      }
-      const group = groups.get(category)!;
-      if (rest.length === 0) {
-        group.page = page;
-      } else {
-        group.children.push({ label: rest.join('/'), page });
-      }
-    }
-    return [...groups.values()];
-  });
+  /** A group whose own page doesn't exist has no `page` and is shown greyed out. */
+  pageTree = this.pagesService.pageTree;
 
   /**
    * Asks for the path of a new page and creates it.

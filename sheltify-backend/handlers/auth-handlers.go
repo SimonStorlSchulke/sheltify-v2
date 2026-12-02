@@ -3,6 +3,7 @@ package handlers
 import (
 	"net/http"
 	"sheltify-backend/services"
+	"sheltify-backend/shtypes"
 	"slices"
 )
 
@@ -20,8 +21,8 @@ func Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !slices.Contains([]string{"SUPERADMIN", "ADMIN", "EDITOR", "UPLOADER"}, role) {
-		badRequestResponse(w, r, "Invalid role "+role+". Only ADMIN, EDITOR and UPLOADER are allowed.")
+	if !slices.Contains([]string{"SUPERADMIN", "ADMIN", "EDITOR", "UPLOADER", shtypes.RoleReadonly}, role) {
+		badRequestResponse(w, r, "Invalid role "+role+". Only SUPERADMIN, ADMIN, EDITOR, UPLOADER and READONLY are allowed.")
 		return
 	}
 

@@ -80,6 +80,33 @@
   }
 }
 
+.readonly {
+  .move-to-row {
+    pointer-events: none;
+
+    &:only-of-type {
+      outline: none;
+    }
+
+    &:only-of-type:after {
+      content: none;
+    }
+  }
+
+  .section-preview {
+    cursor: default;
+
+    app-section-renderer {
+      pointer-events: unset;
+    }
+
+
+    &:hover {
+      outline: none;
+    }
+  }
+}
+
 @media (hover: none) {
   .section-preview {
     outline: 1px solid $neutral150;
