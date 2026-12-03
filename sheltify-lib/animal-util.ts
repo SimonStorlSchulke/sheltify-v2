@@ -59,3 +59,7 @@ export function isAnimalHomeFoundBetween(animal: CmsAnimal, from: string | undef
   if (!animal.HomeFoundAt?.Valid || !animal.HomeFoundAt.Time) return !from && !to;
   return isDateBetween(animal.HomeFoundAt.Time, from, to);
 }
+
+export function hasStatus(animal: CmsAnimal, status: string) {
+  return animal.Status.split(',').includes(status)
+}
