@@ -6,7 +6,8 @@
 />
 
 <script lang="ts">
-  import { searchAnimal } from '../special-section-utils';
+  import { hasStatus } from 'sheltify-lib/dist/animal-util';
+  import { getPropValue, searchAnimal, sortAnimalsByStatus } from '../special-section-utils';
   import AnimalCard from '../../shared/AnimalCard.svelte';
   import type { SectionSpecial } from 'sheltify-lib/article-types';
   import type { CmsAnimal } from 'sheltify-lib/cms-types';
@@ -15,6 +16,8 @@
   let {section}: { section: SectionSpecial } = $props();
 
   const {allAnimals, allAnimalsByArticle} = section.TempData as { allAnimals: CmsAnimal[], allAnimalsByArticle: Record<string, CmsAnimal[]> };
+
+  const sortStati = ['In Spaichingen', 'Vermittlungshilfe', 'In Rumänien'];
 
   type FilterKey = 'size' | 'gender' | 'age';
 
@@ -37,13 +40,13 @@
   let explainer = $derived.by(() => {
     const sizeTexts = new Map<string, string>([
       ["klein", "mit bis zu 30cm Schulterhöhe"],
-      ["mittel", "mit 30-55cm Schulterhöhe"],
+      ["mittel", "mit 30 - 55cm Schulterhöhe"],
       ["groß", "ab 55cm Schulterhöhe"],
     ]);
 
     const ageTexts = new Map<string, string>([
       ["Welpen", "im Alter bis zu 12 Monaten"],
-      ["Erwachsen", "im Alter von 1-6 Jahren"],
+      ["Erwachsen", "im Alter von 1 - 6 Jahren"],
       ["Senioren", "ab 7 Jahren"],
     ]);
 
@@ -90,6 +93,8 @@
     });
   });
 
+  const sortedAnimals = $derived(sortAnimalsByStatus(filteredAnimals, sortStati));
+
 </script>
 
 <div class="sui flex-y gap-3">
@@ -122,11 +127,36 @@
 
   <p class="sui text-center"><b>{explainer}</b></p>
 
-  <div class="sui flex-x gap-4 wrap">
-    {#each filteredAnimals as animal}
-      <a href={getAnimalLink(animal, allAnimalsByArticle)}>
-        <AnimalCard animal={animal}/>
-      </a>
+  <div class="sui flex-y gap-4 wrap">
+
+    {#each sortStati as status}
+      <div class="animal-list-section">
+        <div class="section-explainer">
+          <h3>{status}</h3>
+          <p>{getPropValue<string>(section, `Beschreibung '${status}'`)}</p>
+        </div>
+
+        <div class="sui flex-x jc-center gap-4 wrap">
+        {#each sortedAnimals.get(status) as animal}
+          <a class="animal-link" href={getAnimalLink(animal, allAnimalsByArticle)}>
+            <AnimalCard animal={animal}/>
+          </a>
+        {/each}
+        </div>
+      </div>
     {/each}
   </div>
 </div>
+
+<style>
+    .section-explainer {
+        display: none;
+        font-size: 1rem;
+        margin-top: 24px;
+        margin-bottom: 32px;
+    }
+
+    .animal-list-section:has(.animal-link) .section-explainer {
+        display: block;
+    }
+</style>

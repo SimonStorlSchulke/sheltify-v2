@@ -91,7 +91,7 @@ Overall structure (Go backend, Angular admin, Astro multi-tenant clients, shared
 
 ### Clients
 - `clients/sites/testsite` is an outdated, unreferenced copy of `hhg` (`sites/test` is the one used by `npm run test`).
-- Build scripts use POSIX `ENVIRONMENT=production` (dev scripts use `cross-env` with `MY_ENV`) – inconsistent, breaks on Windows.
+- Build scripts use POSIX `ENVIRONMENT=production` (dev scripts use `cross-env` with `ENVIRONMENT`) – inconsistent, breaks on Windows.
 - `postbuild` runs pagefind only for `dist/snhg`.
 - Only `snhg` has a production `outDir`; `hhg`/`mft` don't.
 - Query params not URL-encoded in `sheltify-access.ts` (`path`, `title`, `category`, `names`, ...).

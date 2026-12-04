@@ -5,6 +5,7 @@ import { getSocialLinks } from "article-renderer/social-links.ts"
 
 const config = await cms.tenantConfig;
 const hasSocialLinks = getSocialLinks(config).length > 0;
+const hasDonation = !!config.IBAN?.trim() || !!config.LinkPaypal;
 ---
 
 <div data-pagefind-ignore class="snhg-footer article">
@@ -17,40 +18,41 @@ const hasSocialLinks = getSocialLinks(config).length > 0;
       <div>
         <h2>Kontakt</h2>
         {config.Name}
-        <br>
-        <br>
-        <b>Vorsitz</b>
-        <br>
-        {(config.Chairmanship??"").split('\n').map(line => (
-          <>{line}<br/></>
-        ))}
-        <br><br>
-        <b>Vereinssitz</b>
-        <br>
-        {(config.Address??"").split('\n').map(line => (
-          <>{line}<br/></>
-        ))}
-        <br>
-        <b>Kontakt</b>
-        <br>
-        {config.Email}
-      </div>
-      <div>
-        <h2>Spendenkonto</h2>
-        {(config.IBAN??"").split('\n').map(line => (
-          <>{line}<br/></>
-        ))}
-
-        {config.LinkPaypal &&
-          <div>
-            <br>
-            <span>...Oder bequem per PayPal</span>
-            <br>
-            <a href={config.LinkPaypal} target="_blank"><button class="paypal">PayPal</button></a>
+        {config.Chairmanship?.trim() &&
+          <div class="field">
+            <b>Vorsitz</b>
+            <div class="multiline">{config.Chairmanship.trim()}</div>
           </div>
         }
-
+        {config.Address?.trim() &&
+          <div class="field">
+            <b>Vereinssitz</b>
+            <div class="multiline">{config.Address.trim()}</div>
+          </div>
+        }
+        {config.Email?.trim() &&
+          <div class="field">
+            <b>Kontakt</b>
+            <div>{config.Email}</div>
+          </div>
+        }
       </div>
+      {hasDonation &&
+        <div>
+          <h2>Spendenkonto</h2>
+          {config.IBAN?.trim() &&
+            <div class="multiline">{config.IBAN.trim()}</div>
+          }
+          {config.LinkPaypal &&
+            <div>
+              <br>
+              <span>...Oder bequem per PayPal</span>
+              <br>
+              <a href={config.LinkPaypal} target="_blank"><button class="paypal">PayPal</button></a>
+            </div>
+          }
+        </div>
+      }
       {hasSocialLinks &&
         <div>
           <h2>Soziale Netzwerke</h2>
@@ -71,6 +73,14 @@ const hasSocialLinks = getSocialLinks(config).length > 0;
       font-family: Poppins, system-ui;
       font-size: 24px;
       font-weight: normal;
+    }
+
+    .field {
+      margin-top: 1em;
+    }
+
+    .multiline {
+      white-space: pre-line;
     }
 
     .logo {

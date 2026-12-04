@@ -89,7 +89,7 @@
   <div class="sui flex-x wrap gap-4">
     <input
       type="text"
-      placeholder="Search animals..."
+      placeholder="suchen"
       oninput={() => resetFilters()}
       bind:value={search}
     />

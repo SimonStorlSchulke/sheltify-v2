@@ -166,7 +166,7 @@ export class SheltifyAccess {
   }
 
   private cache = new Map<string, unknown>();
-  private isDev = import.meta.env.MY_ENV === 'dev';
+  private isDev = import.meta.env.ENVIRONMENT === 'dev';
   async get<T>(path: string) {
     if (this.cache.has(path)) return this.cache.get(path) as T;
     const res = await fetch(this.apiBaseUrl + path, {

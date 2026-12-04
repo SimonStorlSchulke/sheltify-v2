@@ -23,5 +23,5 @@ export class RecentlyEditedComponent {
 
   private cmsRequestService = inject(CmsRequestService);
 
-  lastModifiedAnimals = firstValueFrom(this.cmsRequestService.getLastModifiedAnimals(10));
+  lastModifiedAnimals = firstValueFrom(this.cmsRequestService.getLastModifiedAnimals(5));
 }

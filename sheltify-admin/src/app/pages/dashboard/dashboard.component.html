@@ -3,7 +3,7 @@
     <div>
       <h1>{{ tenantConfigurationService.config()?.Name }}</h1>
       @if (authService.user$ | async; as user) {
-        <h2>{{ greeting }}, {{ user.Name }}!</h2>
+        <h2>Hallo, {{ user.Name }}!</h2>
       }
     </div>
     @if (siteUrl(); as url) {

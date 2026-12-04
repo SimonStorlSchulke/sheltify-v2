@@ -13,6 +13,17 @@
       "port": 4202
     },
     {
+      "name": "hhg",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "clients",
+        "run",
+        "hhg"
+      ],
+      "port": 4204
+    },
+    {
       "name": "sheltify-admin",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

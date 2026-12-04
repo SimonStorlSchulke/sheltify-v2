@@ -25,7 +25,6 @@ export class DashboardComponent {
   tenantConfigurationService = inject(TenantConfigurationService);
   authService = inject(AuthService);
 
-  readonly greeting = greetingFor(new Date());
   readonly siteUrl = computed(() => this.tenantConfigurationService.config()?.SiteUrl || undefined);
 
   constructor() {
@@ -34,9 +33,3 @@ export class DashboardComponent {
   }
 }
 
-function greetingFor(date: Date): string {
-  const hour = date.getHours();
-  if (hour < 11) return 'Guten Morgen';
-  if (hour < 18) return 'Hallo';
-  return 'Guten Abend';
-}
