@@ -55,13 +55,33 @@ export class AnimalService {
     return !!animal.PublishedAt?.Valid && !!animal.ArticleID;
   }
 
-  setStatus(animal: CmsAnimal, status: string, active: boolean, animalStati: string[]) {
+  /** Activating a status deactivates the other stati of its group (see TenantConfigurationService.animalStatusGroups). */
+  setStatus(animal: CmsAnimal, status: string, active: boolean, animalStatusGroups: string[][]) {
+    const animalStati = animalStatusGroups.flat();
     let currentStati = animal.Status?.split(',') ?? []
     currentStati = currentStati.filter(status => animalStati.includes(status));
     const stati = new Set(currentStati);
-    active ? stati.add(status) : stati.delete(status);
+    if (active) {
+      animalStatusGroups.find(group => group.includes(status))?.forEach(other => stati.delete(other));
+      stati.add(status);
+    } else {
+      stati.delete(status);
+    }
     animal.Status = [...stati].join(',');
-    console.log(animal.Status)
+  }
+
+  /** Sets the active status of an exclusive group. undefined deactivates the whole group. */
+  setExclusiveStatus(animal: CmsAnimal, group: string[], status: string | undefined, animalStatusGroups: string[][]) {
+    if (status) {
+      this.setStatus(animal, status, true, animalStatusGroups);
+    } else {
+      group.forEach(other => this.setStatus(animal, other, false, animalStatusGroups));
+    }
+  }
+
+  activeStatusIn(animal: CmsAnimal, group: string[]): string | undefined {
+    const stati = animal.Status?.split(',') ?? [];
+    return group.find(status => stati.includes(status));
   }
 
   async save(animal: CmsAnimal, updateModificationDate = true) {

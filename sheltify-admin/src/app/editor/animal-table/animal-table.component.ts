@@ -82,7 +82,7 @@ export class AnimalTableComponent implements OnInit {
   animalKinds = signal<string[]>(['alle']);
   selectedAnimalKind = model<string>('alle');
 
-  animalStati = signal<string[]>([]);
+  animalStatusGroups = signal<string[][]>([]);
 
   /** All columns except the name, which is always shown and not editable. */
   private readonly allColumns: AnimalColumn[] = [
@@ -121,7 +121,7 @@ export class AnimalTableComponent implements OnInit {
         case 'noAdoption': return !!config?.AnimalFeatureNoAdoption;
         case 'patronsNeeded':
         case 'patrons': return !!config?.AnimalFeaturePatrons;
-        case 'status': return this.animalStati().length > 0;
+        case 'status': return this.animalStatusGroups().length > 0;
         default: return true;
       }
     });
@@ -154,7 +154,7 @@ export class AnimalTableComponent implements OnInit {
   }
 
   async ngOnInit() {
-    this.animalStati.set(await this.tenantConfigurationService.animalStati())
+    this.animalStatusGroups.set(await this.tenantConfigurationService.animalStatusGroups())
     this.animalKinds.set(await this.tenantConfigurationService.animalKinds());
   }
 
@@ -244,7 +244,16 @@ export class AnimalTableComponent implements OnInit {
 
   setStatus(animal: CmsAnimal, status: string, active: boolean) {
     this.setDirty(animal);
-    this.animalService.setStatus(animal, status, active, this.animalStati())
+    this.animalService.setStatus(animal, status, active, this.animalStatusGroups())
+  }
+
+  setExclusiveStatus(animal: CmsAnimal, group: string[], status: string | undefined) {
+    this.setDirty(animal);
+    this.animalService.setExclusiveStatus(animal, group, status, this.animalStatusGroups());
+  }
+
+  activeStatusIn(animal: CmsAnimal, group: string[]): string | undefined {
+    return this.animalService.activeStatusIn(animal, group);
   }
 
   onHomeFoundStatusChange(animal: CmsAnimal, status: string | undefined) {

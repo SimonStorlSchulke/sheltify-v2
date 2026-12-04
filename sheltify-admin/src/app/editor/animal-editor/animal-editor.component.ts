@@ -63,7 +63,7 @@ export class AnimalEditorComponent implements OnInit {
 
   saveArticle$ = new Subject<{ updateNote: string, pushUpdate: boolean }>();
   private articleEditor = viewChild(ArticleEditorComponent);
-  animalStati: string[] = [];
+  animalStatusGroups: string[][] = [];
   animalKinds: string[] = [];
 
 
@@ -82,7 +82,7 @@ export class AnimalEditorComponent implements OnInit {
 
   async ngOnInit() {
     this.animalKinds = (await this.tenantConfigurationService.animalKinds());
-    this.animalStati = (await this.tenantConfigurationService.animalStati());
+    this.animalStatusGroups = (await this.tenantConfigurationService.animalStatusGroups());
   }
 
   /** The animal and its article are captured up front - a navigation may swap them while the dialog is open. */
@@ -206,7 +206,16 @@ export class AnimalEditorComponent implements OnInit {
   setStatus(status: string, active: boolean) {
     this.askSaveService.markDirty();
     const animal = this.animal()!;
-    this.animalService.setStatus(animal, status, active, this.animalStati)
+    this.animalService.setStatus(animal, status, active, this.animalStatusGroups)
+  }
+
+  setExclusiveStatus(group: string[], status: string | undefined) {
+    this.askSaveService.markDirty();
+    this.animalService.setExclusiveStatus(this.animal()!, group, status, this.animalStatusGroups);
+  }
+
+  activeStatusIn(group: string[]): string | undefined {
+    return this.animalService.activeStatusIn(this.animal()!, group);
   }
 
   /** The website shows no page for an article whose animals have all found a home. */

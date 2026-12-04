@@ -14,6 +14,8 @@ export class RadioButtonsInputComponent extends InputBaseComponent{
   multiSelect = input(false);
   optionImages = input<string[]>();
   optionTranslations = input<string[]>([]);
+  /** Clicking the selected option again clears the selection. */
+  deselectable = input(false);
 
   twoWayModel = model<string | undefined>(undefined);
   twoWayModelMulti = model<string[] | undefined>(undefined);
@@ -28,6 +30,8 @@ export class RadioButtonsInputComponent extends InputBaseComponent{
       } else {
         this.twoWayModelMulti.set([...current, option]);
       }
+    } else if (this.deselectable() && this.twoWayModel() === option) {
+      this.twoWayModel.set(undefined);
     } else {
       this.twoWayModel.set(option);
     }

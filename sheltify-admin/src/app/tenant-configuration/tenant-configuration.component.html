@@ -67,7 +67,7 @@
           <app-checkbox-input idName="" label="Keine Adoption" [(twoWayModel)]="options.AnimalFeatureNoAdoption"/>
         </div>
         <app-text-input [(twoWayModel)]="options.AnimalKinds" idName="animal-kinds" label="Tierarten" explanation="Kommaseparierte Liste an Tierarten (z.B. Hund,Katze,Kaninchen). Ist hier nur eine Art angegeben, wird diese jedem Tier automatisch vergeben und ist nicht auswählbar."/>
-        <app-text-input [(twoWayModel)]="options.AnimalStati" idName="animal-kinds" label="Tier Stati" explanation="Kommaseparierte Liste an Tierarten (z.B. Hund,Katze,Kaninchen)"/>
+        <app-text-input [(twoWayModel)]="options.AnimalStati" idName="animal-stati" label="Tier Stati" explanation="Kommaseparierte Liste an Stati (z.B. Notfall,Senior). Stati, die sich gegenseitig ausschließen, werden mit | verbunden (z.B. Notfall,In Spaichingen|In Rumänien|In Deutschland). Ein Tier kann dann nur einen davon haben."/>
 
       </form>
     }

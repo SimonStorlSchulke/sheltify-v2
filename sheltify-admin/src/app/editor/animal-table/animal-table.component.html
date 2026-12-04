@@ -143,16 +143,25 @@
                     <app-text-input [editedId]="animal.ID" [idName]="animal.ID + '-homefoundtext'" label="" [placeholder]="animal.Name" [(twoWayModel)]="animal.HomeFoundText"/>
                   }
                   @case ('status') {
-                    <div class="sui flex-x gap-1">
-                      @for (animalStatus of animalStati(); track $index) {
-                        @let isStatusActive = animal.Status.split(',').includes(animalStatus);
-                        <button
-                          class="small"
-                          [disabled]="isReadonly()"
-                          (click)="setStatus(animal, animalStatus, !isStatusActive)"
-                          [class]="isStatusActive ? 'small primary' : 'small white'">
-                          {{ animalStatus }}
-                        </button>
+                    <div class="sui flex-x gap-1 ai-center status-buttons">
+                      @for (group of animalStatusGroups(); track $index) {
+                        @if (group.length > 1) {
+                          <app-radio-buttons-input
+                            [editedId]="animal.ID" [idName]="animal.ID + '-status-group-' + $index" label=""
+                            [options]="group"
+                            [deselectable]="true"
+                            [twoWayModel]="activeStatusIn(animal, group)"
+                            (twoWayModelChange)="setExclusiveStatus(animal, group, $event)"
+                          />
+                        } @else {
+                          @let isStatusActive = animal.Status.split(',').includes(group[0]);
+                          <button
+                            [disabled]="isReadonly()"
+                            (click)="setStatus(animal, group[0], !isStatusActive)"
+                            [class]="isStatusActive ? 'small primary' : 'small white'">
+                            {{ group[0] }}
+                          </button>
+                        }
                       }
                     </div>
                   }

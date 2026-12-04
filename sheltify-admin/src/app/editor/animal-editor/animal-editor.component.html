@@ -74,17 +74,27 @@
           </div>
         </div>
 
-        @if (animalStati && animalStati.length > 0) {
+        @if (animalStatusGroups.length > 0) {
           <label>Status</label>
-          <div class="sui flex-x gap-1">
-            @for(animalStatus of animalStati; track $index) {
-              @let isStatisActive = animal.Status.split(',').includes(animalStatus);
-              <button
-                [disabled]="isReadonly()"
-                (click)="setStatus(animalStatus, !isStatisActive)"
-                [class]="isStatisActive ? 'primary' : 'white'">
-                {{ animalStatus }}
-              </button>
+          <div class="sui flex-x wrap gap-2 ai-center">
+            @for(group of animalStatusGroups; track $index) {
+              @if (group.length > 1) {
+                <app-radio-buttons-input
+                  [idName]="'status-group-' + $index" label=""
+                  [options]="group"
+                  [deselectable]="true"
+                  [twoWayModel]="activeStatusIn(group)"
+                  (twoWayModelChange)="setExclusiveStatus(group, $event)"
+                />
+              } @else {
+                @let isStatusActive = animal.Status.split(',').includes(group[0]);
+                <button
+                  [disabled]="isReadonly()"
+                  (click)="setStatus(group[0], !isStatusActive)"
+                  [class]="isStatusActive ? 'primary' : 'white'">
+                  {{ group[0] }}
+                </button>
+              }
             }
           </div>
 

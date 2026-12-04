@@ -57,7 +57,15 @@ export class TenantConfigurationService {
   }
 
   async animalStati(): Promise<string[]> {
-    return this.stringValueToArray('AnimalStati');
+    return (await this.animalStatusGroups()).flat();
+  }
+
+  /** AnimalStati is a comma separated list. Stati joined by "|" form a group of which an animal can have only one,
+   * e.g. "Notfall,In Spaichingen|In Rumänien" -> [["Notfall"], ["In Spaichingen", "In Rumänien"]]. */
+  async animalStatusGroups(): Promise<string[][]> {
+    return (await this.stringValueToArray('AnimalStati'))
+      .map(entry => entry.split('|').map(status => status.trim()).filter(status => status))
+      .filter(group => group.length > 0);
   }
 
   async providedArticleThemeUrl(): Promise<string> {

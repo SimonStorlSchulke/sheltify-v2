@@ -40,27 +40,37 @@ describe('AnimalService', () => {
   describe('setStatus', () => {
     it('adds and removes a status', () => {
       const a = animal({ Status: 'tierheim' });
-      service.setStatus(a, 'notfall', true, ['tierheim', 'notfall']);
+      service.setStatus(a, 'notfall', true, [['tierheim'], ['notfall']]);
       expect(a.Status).toBe('tierheim,notfall');
-      service.setStatus(a, 'tierheim', false, ['tierheim', 'notfall']);
+      service.setStatus(a, 'tierheim', false, [['tierheim'], ['notfall']]);
       expect(a.Status).toBe('notfall');
     });
 
     it('does not add a status twice', () => {
       const a = animal({ Status: 'notfall' });
-      service.setStatus(a, 'notfall', true, ['notfall']);
+      service.setStatus(a, 'notfall', true, [['notfall']]);
       expect(a.Status).toBe('notfall');
     });
 
     it('drops stati that are no longer configured', () => {
       const a = animal({ Status: 'old,notfall' });
-      service.setStatus(a, 'pflegestelle', true, ['notfall', 'pflegestelle']);
+      service.setStatus(a, 'pflegestelle', true, [['notfall'], ['pflegestelle']]);
       expect(a.Status).toBe('notfall,pflegestelle');
+    });
+
+    it('deactivates the other stati of an exclusive group', () => {
+      const groups = [['notfall'], ['spaichingen', 'rumaenien']];
+      const a = animal({ Status: 'notfall,spaichingen' });
+      service.setStatus(a, 'rumaenien', true, groups);
+      expect(a.Status).toBe('notfall,rumaenien');
+      expect(service.activeStatusIn(a, groups[1])).toBe('rumaenien');
+      service.setExclusiveStatus(a, groups[1], undefined, groups);
+      expect(a.Status).toBe('notfall');
     });
 
     it('handles an empty status', () => {
       const a = animal({ Status: '' });
-      service.setStatus(a, 'notfall', true, ['notfall']);
+      service.setStatus(a, 'notfall', true, [['notfall']]);
       expect(a.Status).toBe('notfall');
     });
   });

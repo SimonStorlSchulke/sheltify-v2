@@ -39,6 +39,12 @@ describe('TenantConfigurationService', () => {
     expect(await service.animalStati()).toEqual([]);
   });
 
+  it('groups mutually exclusive animal stati', async () => {
+    const service = create({ AnimalStati: 'Notfall,In Spaichingen| In Rumänien,' });
+    expect(await service.animalStatusGroups()).toEqual([['Notfall'], ['In Spaichingen', 'In Rumänien']]);
+    expect(await service.animalStati()).toEqual(['Notfall', 'In Spaichingen', 'In Rumänien']);
+  });
+
   it('uses the only animal kind as default', async () => {
     expect(await create({ AnimalKinds: 'Hund' }).useDefaultAnimalKind()).toBe('Hund');
   });

@@ -29,7 +29,7 @@ describe('AnimalTableComponent', () => {
           provide: TenantConfigurationService, useValue: {
             config: signal(undefined),
             animalKinds: vi.fn().mockResolvedValue([]),
-            animalStati: vi.fn().mockResolvedValue([]),
+            animalStatusGroups: vi.fn().mockResolvedValue([]),
           },
         },
         { provide: AskSaveService, useValue: { registerSaveHandler: vi.fn(), markDirty: vi.fn() } },
