@@ -8,6 +8,7 @@ export default defineConfig({
     srcDir: './', // Allow flexible src paths
     integrations: [svelte(), articleTheme()],
     vite: {
+        envPrefix: ['PUBLIC_', 'ENVIRONMENT'],
         resolve: {
             alias: {
                 '@shared': new URL('./shared', import.meta.url).pathname,

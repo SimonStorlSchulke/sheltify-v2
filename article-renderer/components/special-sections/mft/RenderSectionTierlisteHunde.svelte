@@ -6,7 +6,6 @@
 />
 
 <script lang="ts">
-  import { hasStatus } from 'sheltify-lib/dist/animal-util';
   import { getPropValue, searchAnimal, sortAnimalsByStatus } from '../special-section-utils';
   import AnimalCard from '../../shared/AnimalCard.svelte';
   import type { SectionSpecial } from 'sheltify-lib/article-types';
@@ -27,7 +26,7 @@
     size: '',
     gender: '',
     age: '',
-  })
+  });
 
   function toggleFilter(key: FilterKey, value: string) {
     filters[key] = filters[key] === value ? '' : value;

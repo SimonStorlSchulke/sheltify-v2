@@ -14,7 +14,6 @@ export function searchAnimal(search: string, animalKind: string, allAnimals: Cms
       : dogs
 }
 
-
 export function sortAnimalsByStatus(animals: CmsAnimal[], stati: string[]) {
   const map = new Map<string, CmsAnimal[]>(
     stati.map(status => [status, []])

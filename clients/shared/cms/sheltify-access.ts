@@ -35,7 +35,7 @@ export class SheltifyAccess {
   }
   
   get formSubmitUrl() {
-    return `http://localhost:3000/forms/${this.tenant}/submit`;
+    return `${this.apiBaseUrl}forms/${this.tenant}/submit`;
   }
 
   async getPages(): Promise<CmsPage[]> {
