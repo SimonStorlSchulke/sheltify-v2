@@ -151,7 +151,7 @@
             <b>Tags zuweisen</b>
             <a class="link" (click)="openTagsManager()">Tags verwalten</a>
           </span>
-          <ng-select
+          <ng-select [popover]="true"
             data-testid="select-bulk-tags"
             [notFoundText]="'keine'"
             [ngModel]="bulkTagIds()"

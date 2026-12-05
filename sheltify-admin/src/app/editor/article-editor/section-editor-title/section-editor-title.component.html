@@ -10,7 +10,7 @@
       <div class="sui flex-x ai-center gap-1">
         <label>Größe</label>
       </div>
-      <ng-select class="type-selector" [clearable]="false" [(ngModel)]="section().Content.Type">
+      <ng-select [popover]="true" class="type-selector" [clearable]="false" [(ngModel)]="section().Content.Type">
         <ng-option value="h1">
           <h1>Überschrift 1</h1>
         </ng-option>

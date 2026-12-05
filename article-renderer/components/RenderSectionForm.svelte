@@ -121,7 +121,7 @@
         <span class="required-info">Alle mit <span class="required">*</span> markierten Felder müssen ausgefüllt werden</span>
       {/if}
     {:else}
-      <p>{section.Content.AfterSubmitText || 'Vielen Dank für Ihre Einsendung'}</p>
+      <p class="after-submit">{section.Content.AfterSubmitText || 'Vielen Dank für Ihre Einsendung'}</p>
     {/if}
 
 </form>

@@ -97,7 +97,7 @@
 
   <span class="sui flex-x gap-1">
       <div class="tag-selector sui flex-x">
-        <ng-select
+        <ng-select [popover]="true"
           [notFoundText]="'keine'"
           [(ngModel)]="selectedTags"
           (change)="markDirty()"
@@ -117,7 +117,7 @@
   <span class="tags-label">Tiere</span>
   <span class="sui flex-x gap-1">
       <div class="tag-selector sui flex-x">
-        <ng-select [notFoundText]="'keine'" [(ngModel)]="selectedAnimals" (change)="markDirty()" [multiple]="true" [readonly]="readonly" placeholder="...Tiere zuweisen">
+        <ng-select [popover]="true" [notFoundText]="'keine'" [(ngModel)]="selectedAnimals" (change)="markDirty()" [multiple]="true" [readonly]="readonly" placeholder="...Tiere zuweisen">
           @for (animal of animalService.animals(); track animal) {
             <ng-option [value]="animal.Name">
               {{ animal.Name }}

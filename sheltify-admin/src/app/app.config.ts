@@ -6,7 +6,6 @@ import { routes } from './app.routes';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { NgxEditorModule } from 'ngx-editor';
-import { NgSelectConfig } from '@ng-select/ng-select';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -21,8 +20,6 @@ export const appConfig: ApplicationConfig = {
       },
     }),
     provideAnimations(),
-    // dropdowns would otherwise be clipped by scrolling containers such as the section dialog
-    {provide: NgSelectConfig, useFactory: () => Object.assign(new NgSelectConfig(), {appendTo: 'body'})},
     importProvidersFrom(NgxEditorModule.forRoot({
       locals: {
         bold: 'Fett',

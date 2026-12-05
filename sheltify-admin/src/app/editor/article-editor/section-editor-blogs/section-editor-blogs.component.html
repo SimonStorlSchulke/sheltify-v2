@@ -2,7 +2,7 @@
 
   <div class="sui flex-y gap-1">
     <label class="tags-label">Kategorien (ist keine ausgewählt werden alle verfügbaren auf der Seite angezeigt)</label>
-    <ng-select [notFoundText]="'keine'" [(ngModel)]="section().Content.Categories" [multiple]="true" placeholder="...ist keine Kategorie ausgewählt, werden alle angezeigt">
+    <ng-select [popover]="true" [notFoundText]="'keine'" [(ngModel)]="section().Content.Categories" [multiple]="true" placeholder="...ist keine Kategorie ausgewählt, werden alle angezeigt">
       @for (category of allCategories(); track category) {
         <ng-option [value]="category">{{ category }}</ng-option>
       }

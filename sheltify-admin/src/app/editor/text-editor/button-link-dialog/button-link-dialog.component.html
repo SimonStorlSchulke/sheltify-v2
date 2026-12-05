@@ -2,7 +2,7 @@
   <app-text-input [idName]="'url'" label="Link eingeben" [(twoWayModel)]="url" type="text"/>
 
   <label>Typ</label>
-  <ng-select [(ngModel)]="buttonType">
+  <ng-select [popover]="true" [(ngModel)]="buttonType">
     <ng-option [value]="'primary'">
       <button class="article-button primary small">Primär</button>
     </ng-option>
