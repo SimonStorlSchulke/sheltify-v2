@@ -1,0 +1,34 @@
+<h2>Server-Logs</h2>
+<div class="sui flex-x gap-2 wrap py-2 ai-end">
+  <app-select-input [(twoWayModel)]="level" [options]="levels" [clearable]="false" [tracksChanges]="false" (onInputChange)="load()" idName="server-logs-level" label="Level" />
+  <app-select-input [(twoWayModel)]="limit" [options]="limits" [clearable]="false" [tracksChanges]="false" (onInputChange)="load()" idName="server-logs-limit" label="Anzahl" />
+  <button class="secondary" (click)="load()">Aktualisieren</button>
+</div>
+
+<table>
+  <thead>
+    <th>Zeit</th>
+    <th>Level</th>
+    <th>Tenant</th>
+    <th>Methode</th>
+    <th>Pfad</th>
+    <th>Nachricht</th>
+    <th>Nutzer</th>
+  </thead>
+
+  <tbody>
+  @for (log of logs(); track log.ID) {
+    <tr [class]="'level-' + log.Level.toLowerCase()">
+      <td class="nowrap">{{ log.CreatedAt | date: 'dd.MM.yyyy HH:mm:ss' }}</td>
+      <td>{{ log.Level }}</td>
+      <td>{{ log.Tenant }}</td>
+      <td>{{ log.Operation }}</td>
+      <td>{{ log.Path }}</td>
+      <td class="message">{{ log.Message }}</td>
+      <td>{{ log.HashedUser }}</td>
+    </tr>
+  } @empty {
+    <tr><td colspan="7">Keine Einträge</td></tr>
+  }
+  </tbody>
+</table>

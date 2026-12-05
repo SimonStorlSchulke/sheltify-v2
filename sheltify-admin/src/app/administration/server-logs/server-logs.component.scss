@@ -1,0 +1,26 @@
+table {
+  border-collapse: collapse;
+  font-size: 0.9em;
+  td, th {
+    border: 1px solid black;
+    padding: 5px;
+    vertical-align: top;
+  }
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.message {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.level-error td {
+  background-color: #fde2e2;
+}
+
+.level-warn td {
+  background-color: #fff4d6;
+}

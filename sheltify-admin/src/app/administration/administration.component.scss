@@ -1,3 +1,9 @@
+.administration {
+  height: 100dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
 table {
   border-collapse: collapse;
   td, th {

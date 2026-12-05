@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ServerLogsComponent } from '@app/administration/server-logs/server-logs.component';
 import { SelectInputComponent } from '@app/forms/select-input/select-input.component';
 import { TextInputModalComponent } from '@app/forms/text-input-modal/text-input-modal.component';
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
@@ -17,6 +18,7 @@ export const USER_ROLES = ['SUPERADMIN', 'ADMIN', 'EDITOR', 'UPLOADER', 'READONL
   imports: [
     TextInputComponent,
     SelectInputComponent,
+    ServerLogsComponent,
   ],
   templateUrl: './administration.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

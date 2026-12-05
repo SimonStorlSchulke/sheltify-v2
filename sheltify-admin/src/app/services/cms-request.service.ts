@@ -26,6 +26,17 @@ function errorMessage(e: any): string {
   return e?.status ? `Anfrage fehlgeschlagen (${e.status} ${e.statusText ?? ''})`.trim() : 'Anfrage fehlgeschlagen';
 }
 
+export type CmsLogEntry = {
+  ID: number;
+  CreatedAt: string;
+  Level: string;
+  Operation: string;
+  Path: string;
+  Message: string;
+  Tenant: string;
+  HashedUser: string;
+}
+
 export type CollectionResult<T> = {
   results: T[] | null,
 }
@@ -306,6 +317,11 @@ export class CmsRequestService {
     const body = new URLSearchParams({ ID: id, Name: name, SiteUrl: siteUrl }).toString();
     return this.httpClient.post<CmsTenantConfiguration>(url, body, this.options('application/x-www-form-urlencoded'))
       .pipe(this.handleRequest(url, 'Erstellen erfolgreich'));
+  }
+
+  getLogs(level: string, limit: number): Observable<CmsLogEntry[]> {
+    const params = new URLSearchParams({ level, limit: String(limit) }).toString();
+    return this.get<CmsLogEntry[]>(`${CmsRequestService.adminApiUrl}logs?${params}`);
   }
 
   getUsers(): Observable<CmsUser[]> {

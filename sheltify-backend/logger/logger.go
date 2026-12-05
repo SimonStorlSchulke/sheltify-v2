@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"sheltify-backend/repository"
 	"sheltify-backend/shtypes"
+
+	"github.com/go-chi/chi/v5"
 )
 
 func RequestError(r *http.Request, whichOne any, err error) shtypes.LogEntry {
@@ -62,18 +64,23 @@ func Error(r *http.Request, message string) shtypes.LogEntry {
 }
 
 func Audited(r *http.Request, entry shtypes.LogEntry) shtypes.LogEntry {
-	user := UserFromRequest(r)
-	if user == nil {
-		return entry
-	}
-	entry.HashedUser = shortHash(user.ID)
-	entry.Tenant = user.TenantID
 	entry.Path = r.URL.Path
 	if entry.Operation == "" {
 		entry.Operation = r.Method
 	}
+	user := UserFromRequest(r)
+	if user != nil {
+		entry.HashedUser = shortHash(user.ID)
+		entry.Tenant = user.TenantID
+	} else {
+		entry.Tenant = chi.URLParam(r, "tenant")
+	}
 	fmt.Println(entry.ToString())
-	repository.CreateLog(&entry)
+	// Warnings of anonymous requests are only printed: anyone can trigger them
+	// with malformed public requests, so storing them would flood the log table.
+	if user != nil || entry.Level != "WARN" {
+		repository.CreateLog(&entry)
+	}
 	return entry
 }
 
