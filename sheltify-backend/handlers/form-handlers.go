@@ -5,6 +5,7 @@ import (
 	"sort"
 	"strings"
 
+	"sheltify-backend/logger"
 	"sheltify-backend/repository"
 	"sheltify-backend/services"
 	"sheltify-backend/shtypes"
@@ -33,7 +34,8 @@ func FormSubmit(w http.ResponseWriter, r *http.Request) {
 	recipients := strings.Split(formSubmission.SentTo, ",")
 	err = services.SendMail(r, recipients, formSubmission.SenderMail, formSubmission.Type, formSubmission.Text)
 	if err != nil {
-		internalServerErrorResponse(w, r, "Failed to forward mail")
+		logger.Error(r, "Failed to forward mail to "+formSubmission.SentTo+": "+err.Error())
+		http.Error(w, "Failed to forward mail", http.StatusInternalServerError)
 		return
 	}
 	emptyOkResponse(w)
