@@ -265,8 +265,8 @@ export class CmsRequestService {
     return this.postOrPatch<CmsArticle>(`article`, article);
   }
 
-  async updateMedia(image: CmsImage): Promise<CmsImage> {
-    return lastValueFrom(this.patch<CmsImage>(`media`, image));
+  async updateMedia(image: CmsImage, silent = false): Promise<CmsImage> {
+    return lastValueFrom(this.patch<CmsImage>(`media`, image, true, silent));
   }
 
   async bulkUpdateMediaTags(mediaIds: string[], addTagIds: string[], removeTagIds: string[]): Promise<CmsImage[]> {
@@ -454,10 +454,11 @@ export class CmsRequestService {
       .pipe(this.handleRequest(url, 'Erstellen erfolgreich'), tap(() => this.postPatchOrDeleteCalled$.next(path)));
   }
 
-  patch<T>(path: string, body: any, updateModificationDate = true) {
+  /** A silent patch shows neither loader nor success toast, only errors. */
+  patch<T>(path: string, body: any, updateModificationDate = true, silent = false) {
     const url = `${CmsRequestService.adminApiUrl}${path}?updateModificationDate=${updateModificationDate}`;
     return this.httpClient.patch<T>(url, body, this.options())
-      .pipe(this.handleRequest(url, 'Speichern erfolgreich'), tap(() => this.postPatchOrDeleteCalled$.next(path)));
+      .pipe(this.handleRequest(url, silent ? '' : 'Speichern erfolgreich', !silent), tap(() => this.postPatchOrDeleteCalled$.next(path)));
   }
 
   /** uses PATCH if data has ID, else PATCH */
@@ -476,6 +477,7 @@ export class CmsRequestService {
   private handleRequest<T>(
     url: string,
     message: string = "",
+    showLoader = true,
   ): OperatorFunction<T, T> {
     const loadTimerMs = 300;
     const loaderText = (new URL(url, window.location.origin).pathname);
@@ -485,6 +487,7 @@ export class CmsRequestService {
       const timerSub = timer(loadTimerMs)
         .subscribe({
           next: () => {
+            if (!showLoader) return;
             loaderShown = true;
             this.loaderService.setLoading(loaderText);
           },

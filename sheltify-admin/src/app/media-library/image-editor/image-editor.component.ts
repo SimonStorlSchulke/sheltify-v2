@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, model, OnInit, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, model, OnDestroy, OnInit, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TagsManagerComponent } from '@app/editor/tags-manager/tags-manager.component';
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
@@ -39,7 +39,7 @@ import { AuthService } from '@app/services/auth.service';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './image-editor.component.scss'
 })
-export class ImageEditorComponent extends FinishableDialog<CmsImage> implements OnInit {
+export class ImageEditorComponent extends FinishableDialog<CmsImage> implements OnInit, OnDestroy {
   readonly isReadonly = inject(AuthService).isReadonly;
   tagsService = inject(TagsService);
   animalService = inject(AnimalService);
@@ -62,6 +62,13 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
 
   editFocusMode = false;
 
+  private static readonly AUTOSAVE_DELAY_MS = 1000;
+  /** Set while changes wait for the debounced auto-save. */
+  private autoSaveTimer?: ReturnType<typeof setTimeout>;
+  private savingMedia = false;
+  private destroyed = false;
+  readonly saveState = signal<'idle' | 'pending' | 'saving' | 'saved' | 'error'>('idle');
+
   constructor() {
     super();
     effect(() => {
@@ -75,10 +82,21 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
 
   async ngOnInit() {
     if (!this.isModal) {
-      this.askSaveService.registerSaveHandler(() => this.updateMedia(), this.destroyRef);
+      this.askSaveService.registerSaveHandler(() => this.updateMedia(), this.destroyRef, true);
     }
     await this.setModalImage();
     this.selectedTags.set(this.image().MediaTags.map(tag => tag.ID));
+  }
+
+  override ngOnDestroy() {
+    this.destroyed = true;
+    if (this.autoSaveTimer !== undefined) {
+      const id = this.image().ID;
+      this.updateMedia().then(saved => {
+        if (saved && !this.isModal) this.askSaveService.cleanId(id);
+      });
+    }
+    super.ngOnDestroy();
   }
 
   private async setModalImage() {
@@ -86,34 +104,62 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
       this.image.set(this.openedAsModalImage);
       await this.tagsService.updateAvailableTags();
       await this.updateMedia();
+      this.saveState.set('idle');
     }
   }
 
-  async save() {
-    if (this.isModal) {
-      if (await this.updateMedia()) this.finishWith(this.image());
-    } else {
-      await this.askSaveService.save();
+  async close() {
+    if (this.autoSaveTimer !== undefined && !await this.updateMedia()) return;
+    this.finishWith(this.image());
+  }
+
+  /** Saves the pending changes, through the AskSaveService when this editor is registered with it. */
+  private saveNow(): Promise<boolean> {
+    return this.isModal ? this.updateMedia() : this.askSaveService.save();
+  }
+
+  private scheduleAutoSave() {
+    clearTimeout(this.autoSaveTimer);
+    this.autoSaveTimer = setTimeout(() => this.autoSave(), ImageEditorComponent.AUTOSAVE_DELAY_MS);
+  }
+
+  private async autoSave() {
+    if (this.savingMedia || this.askSaveService.saving()) {
+      this.scheduleAutoSave();
+      return;
     }
+    await this.saveNow();
   }
 
   async updateMedia(): Promise<boolean> {
+    clearTimeout(this.autoSaveTimer);
+    this.autoSaveTimer = undefined;
+    this.savingMedia = true;
+    this.saveState.set('saving');
     const img = this.image();
     img.MediaTags = this.tagsService.availableTags().filter(tag => this.selectedTags().includes(tag.ID));
     img.TaggedAnimals = this.animalService.animals().filter(animal => this.selectedAnimals().includes(animal.Name));
     try {
-      const editedImage = await this.cmsRequestSv.updateMedia(img);
-      if (editedImage) {
-        this.editedImage.emit(editedImage)
+      const editedImage = await this.cmsRequestSv.updateMedia(img, true);
+      // Changes made while saving are still on the old object and would be lost if it got replaced now.
+      if (this.autoSaveTimer === undefined) {
+        this.saveState.set('saved');
+        if (editedImage && !this.destroyed) this.editedImage.emit(editedImage);
       }
       return true;
     } catch {
+      this.saveState.set('error');
       return false;
+    } finally {
+      this.savingMedia = false;
     }
   }
 
   markDirty() {
-    if (!this.isModal) this.askSaveService.markDirty();
+    if (this.isReadonly()) return;
+    if (!this.isModal) this.askSaveService.markDirty(this.image().ID);
+    this.saveState.set('pending');
+    this.scheduleAutoSave();
   }
 
   editFocusPoint() {
@@ -147,7 +193,7 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
   }
 
   async editTags() {
-    await this.updateMedia(); //Workaround for selectedTags resetting to the medias tags when the availableTags are updated
+    await this.saveNow(); //Workaround for selectedTags resetting to the medias tags when the availableTags are updated
     this.modalService.open(TagsManagerComponent)
   }
 
@@ -189,7 +235,7 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
       img.LargestAvailableSize = replaced.LargestAvailableSize;
       this.editFocusMode = false;
 
-      const saved = this.isModal ? await this.updateMedia() : await this.askSaveService.save();
+      const saved = await this.saveNow();
       if (!saved) {
         this.alertService.openAlert('Fehler', 'Das Bild wurde gedreht, der Fokuspunkt konnte aber nicht gespeichert werden.');
       }

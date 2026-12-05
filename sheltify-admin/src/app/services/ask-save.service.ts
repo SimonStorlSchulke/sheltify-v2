@@ -15,7 +15,8 @@ export class AskSaveService {
   readonly dirty = signal(false);
   readonly saving = signal(false);
   private readonly dirtyIds = new Set<string>();
-  private readonly saveHandlers = new Set<SaveHandler>();
+  /** Maps each save handler to whether its editor saves automatically. */
+  private readonly saveHandlers = new Map<SaveHandler, boolean>();
   private readonly invalidFields = new Map<symbol, string>();
 
   constructor() {
@@ -28,9 +29,12 @@ export class AskSaveService {
     });
   }
 
-  /** Registers the save logic of an editor for as long as the editor lives. */
-  registerSaveHandler(handler: SaveHandler, destroyRef: DestroyRef) {
-    this.saveHandlers.add(handler);
+  /**
+   * Registers the save logic of an editor for as long as the editor lives.
+   * Pending changes of auto-saving editors are saved without asking when leaving them.
+   */
+  registerSaveHandler(handler: SaveHandler, destroyRef: DestroyRef, autoSave = false) {
+    this.saveHandlers.set(handler, autoSave);
     destroyRef.onDestroy(() => this.saveHandlers.delete(handler));
   }
 
@@ -82,7 +86,7 @@ export class AskSaveService {
     const ids = Array.from(this.dirtyIds);
     this.saving.set(true);
     try {
-      for (const handler of this.saveHandlers) {
+      for (const handler of this.saveHandlers.keys()) {
         if (!await handler(ids)) return false;
       }
     } catch (error) {
@@ -97,6 +101,8 @@ export class AskSaveService {
 
   async askSave(): Promise<boolean> {
     if (!this.dirty()) return true;
+    const onlyAutoSave = this.saveHandlers.size > 0 && [...this.saveHandlers.values()].every(autoSave => autoSave);
+    if (onlyAutoSave && await this.save()) return true;
     const answer = await this.alertService.openAlert('Änderungen speichern?', '', ['ja', 'nein', 'abbrechen']);
 
     if (answer == 'ja') {

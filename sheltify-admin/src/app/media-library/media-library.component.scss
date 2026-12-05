@@ -160,7 +160,8 @@
 }
 
 .filter-toggle,
-.sheet-close {
+.sheet-close,
+.sheet-pick {
   display: none;
 }
 
@@ -241,7 +242,7 @@
       display: none;
     }
 
-    > :not(.sheet-close) {
+    > :not(.sheet-close, .sheet-pick) {
       flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
@@ -257,5 +258,10 @@
     display: block;
     flex-shrink: 0;
     align-self: flex-start;
+  }
+
+  .sheet-pick {
+    display: block;
+    flex-shrink: 0;
   }
 }

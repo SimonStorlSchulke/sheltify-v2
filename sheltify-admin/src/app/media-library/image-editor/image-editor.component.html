@@ -1,11 +1,18 @@
-@let unsaved = !isModal && askSaveService.dirty();
 @let readonly = isReadonly();
-@if (!readonly) {
+@let state = saveState();
+@if (!readonly && (isModal || state !== 'idle')) {
   <div class="save-bar sui flex-x ai-center gap-2">
-    <button class="primary sui grow-1" data-testid="btn-save-image" [disabled]="askSaveService.saving()" (click)="save()">Speichern</button>
-    @if (unsaved) {
-      <span class="unsaved-hint" role="status">Nicht gespeichert</span>
+    @if (isModal) {
+      <button class="primary sui grow-1" data-testid="btn-close-image-editor" (click)="close()">Fertig</button>
     }
+    <span class="save-state" [class.error]="state === 'error'" role="status">
+      @switch (state) {
+        @case ('pending') { Änderungen werden gespeichert... }
+        @case ('saving') { Änderungen werden gespeichert... }
+        @case ('saved') { Gespeichert }
+        @case ('error') { Speichern fehlgeschlagen }
+      }
+    </span>
   </div>
 }
 
@@ -74,8 +81,9 @@
   <app-text-input
     idName="title"
     label="Titel"
+    [editedId]="isModal ? undefined : image().ID"
     [twoWayModel]="image().Title"
-    (twoWayModelChange)="image().Title = $event ?? ''"
+    (twoWayModelChange)="image().Title = $event ?? ''; markDirty()"
   />
 
   <app-text-input
@@ -84,8 +92,9 @@
     [long]="true"
     height="80px"
     explanation="Wird z.B. in Gallerien unter dem Bild angezeigt"
+    [editedId]="isModal ? undefined : image().ID"
     [twoWayModel]="image().Description"
-    (twoWayModelChange)="image().Description = $event ?? ''"
+    (twoWayModelChange)="image().Description = $event ?? ''; markDirty()"
   />
 
   <div class="sui flex-x gap-2">
