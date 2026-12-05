@@ -1,6 +1,7 @@
 ---
 import { cms } from '@shared/cms/sheltify-access.ts';
 import Page from '@shared/components/Page.astro';
+import AnimateArticle from '@shared/interactive/AnimateArticle.astro';
 import SnhgLayout from '../layouts/SnhgLayout.astro';
 
 export async function getStaticPaths() {
@@ -13,3 +14,5 @@ const seo = await cms.getSeoByPath(path ?? '');
 <SnhgLayout seo={seo}>
   <Page path={path ?? ''} />
 </SnhgLayout>
+
+<AnimateArticle/>
