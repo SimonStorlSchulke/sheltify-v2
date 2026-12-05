@@ -403,6 +403,37 @@ func CreateTag(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func UpdateTagColor(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	user := services.UserFromRequest(r)
+	if user == nil || user.TenantID == "" {
+		forbiddenResponse(w, r, "users tenant could not be determined")
+		return
+	}
+	if id == "" {
+		badRequestResponse(w, r, "tag id must be provided")
+		return
+	}
+
+	req, err := parseRequestBody[struct{ Color string }](w, r)
+	if err != nil {
+		return
+	}
+	if req.Color == "" {
+		badRequestResponse(w, r, "Color must be provided")
+		return
+	}
+
+	tag, err := repository.UpdateTagColor(id, user.TenantID, req.Color)
+	if err != nil {
+		logger.RequestError(r, id, err)
+		internalServerErrorResponse(w, r, "Could not update tag")
+		return
+	}
+	logger.Saved(r, tag.Name)
+	okResponse(w, tag)
+}
+
 func DeleteTag(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 	user := services.UserFromRequest(r)

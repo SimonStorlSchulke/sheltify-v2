@@ -88,6 +88,7 @@ func adminRoutes(r *chi.Mux) {
 	r.Delete("/media", handlers.DeleteMedia)
 
 	r.Post("/tags", handlers.CreateTag)
+	r.Patch("/tags/{id}", handlers.UpdateTagColor)
 	r.Delete("/tags/{id}", handlers.DeleteTag) //Todo make into DeletebyIds like DeleteAnimalsByIds
 
 	r.Get("/logout", handlers.Logout)

@@ -3,13 +3,12 @@ import { Component, OnInit, inject, ChangeDetectionStrategy, signal, computed } 
 import { lastValueFrom } from 'rxjs';
 import { AlertService } from '@app/services/alert.service';
 import { CmsRequestService } from '@app/services/cms-request.service';
+import { ModalService } from '@app/services/modal.service';
 import { TagsService } from '@app/services/tags.service';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
+import { ColorPickerDialogComponent, tagColors } from '@app/ui/color-picker-dialog/color-picker-dialog.component';
 import { TagComponent } from '@app/ui/tag/tag.component';
 import { CmsTag } from 'sheltify-lib/cms-types';
-
-/** Preset colors for new tags (a custom color can still be picked). */
-const tagColors = ['#f4a259', '#e76f51', '#e9c46a', '#8ab17d', '#2a9d8f', '#6cb4ee', '#9b8ce0', '#e98ab5', '#b0a8a0'];
 
 @Component({
   selector: 'app-tags-manager',
@@ -24,10 +23,9 @@ const tagColors = ['#f4a259', '#e76f51', '#e9c46a', '#8ab17d', '#2a9d8f', '#6cb4
 export class TagsManagerComponent implements OnInit {
   private cmsRequestSv = inject(CmsRequestService);
   private alertService = inject(AlertService);
+  private modalService = inject(ModalService);
   private dialogRef = inject(DialogRef);
   tagsService = inject(TagsService);
-
-  readonly tagColors = tagColors;
 
   newName = signal('');
   newColor = signal(tagColors[0]);
@@ -52,6 +50,16 @@ export class TagsManagerComponent implements OnInit {
     await this.tagsService.updateAvailableTags();
   }
 
+  private pickColor(initialColor: string, title: string) {
+    return this.modalService.openFinishable(ColorPickerDialogComponent, { initialColor, title });
+  }
+
+  async pickNewColor() {
+    const name = this.newName().trim();
+    const color = await this.pickColor(this.newColor(), name ? `Farbe für „${name}“` : 'Farbe für neuen Tag');
+    if (color) this.newColor.set(color);
+  }
+
   async createTag() {
     if (!this.canCreate()) return;
     this.isSaving.set(true);
@@ -66,6 +74,13 @@ export class TagsManagerComponent implements OnInit {
     } finally {
       this.isSaving.set(false);
     }
+  }
+
+  async editColor(tag: CmsTag) {
+    const color = await this.pickColor(tag.Color, `Farbe von „${tag.Name}“`);
+    if (!color || color === tag.Color) return;
+    const updatedTag = await lastValueFrom(this.cmsRequestSv.updateTagColor(tag.ID, color));
+    this.tagsService.availableTags.update(tags => tags.map(t => t.ID === tag.ID ? { ...t, Color: updatedTag.Color } : t));
   }
 
   async deleteTag(tag: CmsTag) {

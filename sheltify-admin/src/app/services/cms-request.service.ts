@@ -211,6 +211,10 @@ export class CmsRequestService {
     return this.get<CmsTag[]>(`${this.publicTenantsUrl}/tags`)
   }
 
+  updateTagColor(id: string, color: string): Observable<CmsTag> {
+    return this.patch<CmsTag>(`tags/` + id, { Color: color })
+  }
+
   deleteTag(id: string): Observable<void> {
     return this.delete(`tags/` + id)
   }

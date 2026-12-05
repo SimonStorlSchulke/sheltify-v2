@@ -110,6 +110,17 @@ func CreateTag(tag *shtypes.Tag) error {
 	return nil
 }
 
+func UpdateTagColor(id string, tenant string, color string) (*shtypes.Tag, error) {
+	var tag shtypes.Tag
+	if err := db.Where("id = ? AND tenant_id = ?", id, tenant).First(&tag).Error; err != nil {
+		return nil, err
+	}
+	if err := db.Model(&tag).Update("color", color).Error; err != nil {
+		return nil, err
+	}
+	return &tag, nil
+}
+
 func DeleteTag(id string, tenant string) error {
 	if err := db.Unscoped().Where("id = ? AND tenant_id = ?", id, tenant).Delete(&shtypes.Tag{}).Error; err != nil {
 		return err

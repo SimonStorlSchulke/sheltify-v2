@@ -1,5 +1,32 @@
-<div class="sui flex-y gap-2">
-  <h3>Farbe auswählen</h3>
-  <input #colorPicker type="color" [value]="initialColor">
-  <button class="secondary" (click)="submit(colorPicker.value)">bestätigen</button>
+<div class="color-picker-dialog">
+  <h3>{{ title }}</h3>
+
+  <div class="cp-colors" role="radiogroup" aria-label="Farbe">
+    @for (preset of presets; track preset) {
+      <button
+        class="unstyled cp-swatch"
+        role="radio"
+        [attr.aria-checked]="color() === preset"
+        [attr.aria-label]="'Farbe ' + preset"
+        [class.active]="color() === preset"
+        [style.background]="preset"
+        (click)="select(preset)"
+        (dblclick)="submit()"
+      ></button>
+    }
+    <label class="cp-swatch cp-custom" [class.active]="isCustom()" title="Eigene Farbe">
+      <input #customColor type="color" [value]="color()" (input)="select(customColor.value)" aria-label="Eigene Farbe">
+      <app-bt-icon name="PaintBucket" size="s"/>
+    </label>
+  </div>
+
+  <div class="cp-preview">
+    <span class="cp-preview-color" [style.background]="color()"></span>
+    <code>{{ color() }}</code>
+  </div>
+
+  <div class="sui flex-x jc-end gap-2">
+    <button class="secondary" (click)="cancel()">Abbrechen</button>
+    <button class="primary" (click)="submit()">Übernehmen</button>
+  </div>
 </div>
