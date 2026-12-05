@@ -131,8 +131,8 @@
       [clipboard]="true"
       (done)="editDialog.close()"
       (move)="startMoveFromDialog()"
-      (copy)="copySection(edited.section)"
-      (cut)="cutSection(edited.section)"
+      (copySection)="copySection(edited.section)"
+      (cutSection)="cutSection(edited.section)"
       (deletedSection)="deleteSection(edited.section)"
     >
       <app-section-editor-all-sections [section]="edited.section" (triggerRerender)="rerenderPreview(edited.section)"/>

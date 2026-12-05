@@ -5,10 +5,10 @@
     <app-bt-icon name="GripVertical" size="s"/><span class="button-text">Verschieben</span>
   </button>
   @if (clipboard()) {
-    <button class="icon-text" aria-label="Sektion kopieren" title="Sektion kopieren, um sie an anderer Stelle einzufügen" (click)="copy.emit()">
+    <button class="icon-text" aria-label="Sektion kopieren" title="Sektion kopieren, um sie an anderer Stelle einzufügen" (click)="copySection.emit()">
       <app-bt-icon name="Copy" size="s"/><span class="button-text">Kopieren</span>
     </button>
-    <button class="icon-text" aria-label="Sektion ausschneiden" title="Sektion ausschneiden, um sie an anderer Stelle einzufügen" (click)="cut.emit()">
+    <button class="icon-text" aria-label="Sektion ausschneiden" title="Sektion ausschneiden, um sie an anderer Stelle einzufügen" (click)="cutSection.emit()">
       <app-bt-icon name="Scissors" size="s"/><span class="button-text">Ausschneiden</span>
     </button>
   }

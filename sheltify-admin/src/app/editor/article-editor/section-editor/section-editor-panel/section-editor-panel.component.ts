@@ -17,6 +17,6 @@ export class SectionEditorPanelComponent {
   deletedSection = output();
   done = output();
   move = output();
-  copy = output();
-  cut = output();
+  copySection = output();
+  cutSection = output();
 }
