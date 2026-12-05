@@ -29,7 +29,6 @@
     <div class="sui card">
       <div class="sui flex-x jc-space-between ai-start">
         <div>
-          <h2>{{ selectedForm.Type }}</h2>
           <p style="opacity: 0.75">
             vom
             {{ selectedForm.CreatedAt | date : "dd.MM.yyyy - HH:mm" }}
@@ -39,11 +38,6 @@
           <button class="red" (click)="deleteForm()">Löschen</button>
         }
       </div>
-      <br />
-      <p>
-        <b>Absender</b><br />
-        {{ selectedForm.SenderMail }}
-      </p>
       <br />
       <p class="form-text" [innerHTML]="selectedForm.Text"></p>
     </div>
