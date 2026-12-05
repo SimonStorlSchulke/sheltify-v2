@@ -1,5 +1,6 @@
 ---
 import { cms } from "@shared/cms/sheltify-access.ts";
+import { getImageSrc } from '@shared/cms/cms-image.ts';
 import type { CmsAnimal } from 'sheltify-lib/cms-types';
 import Article from "./Article.astro";
 import AnimalCV from './svelte-parts/AnimalCV.svelte'
@@ -8,13 +9,124 @@ interface Props {
   animals: CmsAnimal[];
 }
 const { animals } = Astro.props;
+
+const visibleAnimals = animals.filter(animal => animal.HomeFoundStatus != 'yes');
+const isGroup = visibleAnimals.length > 1;
+const groupTitle = isGroup
+  ? `${visibleAnimals.slice(0, -1).map(a => a.Name).join(', ')} & ${visibleAnimals.at(-1)!.Name}`
+  : '';
+const columns = visibleAnimals.length === 3 ? 3 : 2;
 ---
 
-{
-  animals.filter(animal => animal.HomeFoundStatus != 'yes').map((animal) => (
-
+<div class="sui wrapper themable article pt-4">
+  {isGroup ? (
+    <>
+      <div class="themable cv-overview">
+        <h1>{groupTitle}</h1>
+        <nav class="cv-overview-list" aria-label="Tiere in diesem Artikel">
+          {visibleAnimals.map(animal => (
+            <a class="cv-overview-item" href={`#tier-${animal.ID}`}>
+              {animal.Portrait
+                ? <img src={getImageSrc(animal.Portrait, 'thumbnail')} alt="" loading="lazy">
+                : <span class="cv-overview-placeholder"></span>}
+              <span>{animal.Name}</span>
+            </a>
+          ))}
+        </nav>
+      </div>
+      <div class="cv-list" style={`--cv-columns: ${columns}`}>
+        {visibleAnimals.map(animal => (
+          <AnimalCV animal={animal} compact={true}/>
+        ))}
+      </div>
+    </>
+  ) : visibleAnimals.map(animal => (
     <AnimalCV animal={animal}/>
-  ))
-}
+  ))}
+</div>
 
 <Article article={await cms.getArticle(animals[0].ArticleID ?? '')} />
+
+<style>
+  .cv-overview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+
+  .cv-overview h1 {
+    margin: 0;
+  }
+
+  .cv-overview-list {
+    display: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.5rem;
+  }
+
+  .cv-overview-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    color: inherit;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .cv-overview-item img,
+  .cv-overview-placeholder {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--c-accent, #ddd);
+    box-shadow: var(--card-shadow);
+    transition: box-shadow 0.3s, transform 0.3s;
+  }
+
+  .cv-overview-item:hover img,
+  .cv-overview-item:hover .cv-overview-placeholder {
+    box-shadow: var(--hover-effect, var(--card-shadow));
+    transform: scale(1.04);
+  }
+
+  .cv-list {
+    display: grid;
+    grid-template-columns: repeat(var(--cv-columns), minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  @media (max-width: 1100px) {
+    .cv-list {
+      grid-template-columns: repeat(min(var(--cv-columns), 2), minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 700px) {
+    .cv-list {
+      grid-template-columns: 1fr;
+    }
+
+    .cv-overview-list {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .cv-overview-item img,
+    .cv-overview-placeholder {
+      width: 56px;
+      height: 56px;
+    }
+  }
+
+  @media print {
+    .cv-overview-list {
+      display: none;
+    }
+  }
+</style>

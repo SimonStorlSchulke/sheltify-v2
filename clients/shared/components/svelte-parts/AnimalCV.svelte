@@ -4,7 +4,7 @@
   import type { CmsAnimal } from 'sheltify-lib/cms-types.ts';
   import { isLookingForPatrons } from 'sheltify-lib/animal-util.ts';
 
-  let {animal}: { animal: CmsAnimal } = $props();
+  let {animal, compact = false}: { animal: CmsAnimal, compact?: boolean } = $props();
 
   function getAgeString(animal: CmsAnimal): string {
     if (!animal.Birthday?.Valid) return 'Unbekannt';
@@ -17,7 +17,7 @@
     }
 
     const yearsRounded = Math.round((months / 12) * 2) / 2;
-    const yearsString = yearsRounded.toString().replace('.5', ' 1/2');
+    const yearsString = yearsRounded.toString().replace('.5', ' ½');
     return yearsString == '1'
       ? `ca. ${yearsString} Jahr`
       : `ca. ${yearsString} Jahre`;
@@ -30,73 +30,195 @@
     months += d2.getMonth();
     return months <= 0 ? 0 : months;
   }
+
+  const genderLabels: Record<string, string> = {male: 'männlich', female: 'weiblich'};
+
+  let chips = $derived([
+    animal.Birthday?.Valid ? getAgeString(animal) : '',
+    animal.Race,
+    animal.ShoulderHeightCm ? `ca. ${animal.ShoulderHeightCm} cm` : '',
+    animal.WeightKg ? `ca. ${animal.WeightKg} kg` : '',
+    animal.Castrated?.Valid ? (animal.Castrated.Bool ? 'kastriert' : 'nicht kastriert') : '',
+  ].filter(Boolean));
+
+  let details = $derived([
+    {label: 'Gesundheit', value: animal.Health},
+    {label: 'Verträglichkeit', value: animal.Compatibility},
+    {label: 'Geeignet für', value: animal.SuitableFor},
+  ].filter(d => d.value));
 </script>
 
-<div class="sui wrapper themable article pt-4">
-  <div class="themable cv">
-    <div class="cv-body">
-      <h1 class="sui flex-x ai-center">
-        <span>
-          { animal.Name }
-        </span>
+<article class="themable cv" class:compact id="tier-{animal.ID}">
+  <div class="cv-body">
+    {#if animal.Portrait}
+      <img class="cv-img" loading="lazy" alt={animal.Name} src={getImageSrc(animal.Portrait, 'medium')}>
+    {/if}
+    <div class="cv-content">
+      <svelte:element this={compact ? 'h2' : 'h1'} class="cv-name">
+        <span>{animal.Name}</span>
         {#if animal.Gender}
-          <SvgIcon type={animal.Gender}  inline={true}/>
+          <span class="cv-gender" role="img" aria-label={genderLabels[animal.Gender]} title={genderLabels[animal.Gender]}>
+            <SvgIcon type={animal.Gender} inline={true}/>
+          </span>
         {/if}
-      </h1>
-      <div class="cv-grid">
-        <div class="cv-attributes">
-          {#if animal.Birthday?.Valid}<div><strong>Alter:</strong> {getAgeString(animal)}</div>{/if}
-          {#if animal.Race}<div><strong>Rasse:</strong> {animal.Race}</div>{/if}
-          {#if animal.Castrated?.Valid}<div><strong>Kastriert:</strong> {animal.Castrated.Bool ? 'ja' : 'nein'}</div>{/if}
-          {#if animal.ShoulderHeightCm}<div><strong>Schulterhöhe:</strong> ca. {animal.ShoulderHeightCm}cm</div>{/if}
-          {#if animal.WeightKg}<div><strong>Gewicht:</strong> ca. {animal.WeightKg}kg</div>{/if}
-          {#if animal.Health}<div><strong>Gesundheit:</strong> {animal.Health}</div>{/if}
-          {#if animal.Compatibility}<div><strong>Verträglichkeit:</strong> {animal.Compatibility}</div>{/if}
-          {#if animal.SuitableFor}<div><strong>Geeignet für:</strong> {animal.SuitableFor}</div>{/if}
-        </div>
+      </svelte:element>
+
+      {#if chips.length || animal.Where}
+        <ul class="cv-chips">
+          {#if animal.Where}
+            <li class="cv-where">{animal.Where}</li>
+          {/if}
+          {#each chips as chip}
+            <li>{chip}</li>
+          {/each}
+        </ul>
+      {/if}
+
+      {#if animal.Patrons}
+        <p class="cv-patrons" title="{animal.Name} hat eine Patenschaft gefunden! Dankeschön {animal.Patrons}!">
+          <span aria-hidden="true">♥</span> Pate gefunden - Danke {animal.Patrons}!
+        </p>
+      {/if}
+
+      {#if animal.Description}
         <div class="cv-description">{animal.Description}</div>
-        {#if animal.Portrait}
-          <img class="cv-img" loading="lazy" alt={animal.Name} src={getImageSrc(animal.Portrait, 'medium')}>
-        {/if}
-      </div>
-      <div class="cv-actions sui flex-x ai-end wrap gap-2">
+      {/if}
+
+      {#if details.length}
+        <dl class="cv-details">
+          {#each details as detail}
+            <div>
+              <dt>{detail.label}</dt>
+              <dd>{detail.value}</dd>
+            </div>
+          {/each}
+        </dl>
+      {/if}
+
+      <div class="cv-actions">
         <a href="/kontakt"><button class="primary">Jetzt bewerben</button></a>
         {#if isLookingForPatrons(animal)}
           <a href="/kontakt"><button class="primary">Pate werden</button></a>
         {/if}
-        {#if animal.Patrons}
-          <p class="patrons sui grow-1">{animal.Name} hat eine Patenschaft gefunden! Dankeschön {animal.Patrons}!</p>
-        {/if}
       </div>
     </div>
   </div>
-</div>
+</article>
 
 <style>
+  .cv {
+    scroll-margin-top: 120px;
+  }
+
   .cv-body {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
+    display: grid;
+    grid-template-columns: minmax(260px, 380px) 1fr;
+    gap: 2rem;
+    align-items: start;
+    height: 100%;
     box-shadow: 0 0 12px #0000001f;
   }
 
-  .cv-grid {
-    display: grid;
-    grid-template-columns: 1fr 2fr 300px;
-    gap: 2rem;
-    align-items: start;
+  .cv-body:not(:has(.cv-img)) {
+    grid-template-columns: 1fr;
   }
 
-  .cv-attributes {
+  .compact {
+    height: 100%;
+  }
+
+  .compact .cv-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 1.25rem;
+  }
+
+  .cv-content {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 1rem;
+    align-self: stretch;
+    min-width: 0;
   }
 
-  .cv-attributes,
-  .cv-description {
+  .cv-name {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+  }
+
+  .cv-gender {
+    display: inline-flex;
+  }
+
+  .cv-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cv-chips li {
+    padding: 0.15rem 0.7rem;
+    border-radius: 999px;
+    background: var(--c-accent, #eee);
+    font-size: 0.9em;
+  }
+
+  .cv-chips .cv-where {
+    background: var(--c-primary, #f90);
+    color: #fff;
+  }
+
+  .cv-patrons {
+    align-self: flex-start;
+    margin: 0;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    background: var(--c-primary-h, #fde5c4);
+    font-size: 0.9em;
+  }
+
+  .cv-description,
+  .cv-details {
     line-height: 1.6;
+  }
+
+  .cv-description {
+    white-space: pre-line;
+    max-width: 70ch;
+  }
+
+  .cv-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 0;
+  }
+
+  .cv-details dt {
+    display: inline;
+    font-weight: 700;
+  }
+
+  .cv-details dt::after {
+    content: ': ';
+  }
+
+  .cv-details dd {
+    display: inline;
+    margin: 0;
+  }
+
+  .cv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: auto;
   }
 
   .cv-img {
@@ -106,14 +228,17 @@
     border-radius: 12px;
   }
 
+  .compact .cv-img {
+    aspect-ratio: 4 / 3;
+  }
+
   @media (max-width: 900px) {
-    .cv-grid {
+    .cv-body {
       grid-template-columns: 1fr;
     }
 
     .cv-img {
-      grid-row: 1;
-      max-width: 400px;
+      max-width: 500px;
     }
   }
 </style>

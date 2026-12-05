@@ -10,8 +10,8 @@
     border-radius: var(--card-radius);
   }
 
-  .patrons {
-    text-align: right;
-    font-size: 1.25rem;
+  &.compact .cv-name {
+    font-size: 30px;
+    color: var(--c-primary);
   }
 }

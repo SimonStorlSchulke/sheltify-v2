@@ -55,6 +55,11 @@
               <app-text-input class="sui grow-1" idName="animal-suitable-for" label="Geeignet für" [(twoWayModel)]="animal.SuitableFor" explanation="Für welchen Typ Mensch ist das Tier am besten geeignet?"/>
             </div>
 
+            <app-text-input
+              idName="animal-health" label="Gesundheit"
+              [(twoWayModel)]="animal.Health"
+              explanation="Gesundheitsinformationen zum Tier, z.B. 4D-Test"/>
+
             <div class="sui flex-x gap-3">
               @if (config?.AnimalFeatureNoAdoption) {
                 <app-checkbox-input idName="noAdoption" label="Keine Adoption (nur Paten)" [showYesNo]="false" [(twoWayModel)]="animal.NoAdoption"/>
