@@ -1,6 +1,8 @@
+@use "colors" as *;
+
 // Leaves room for the heading dropdown, which would otherwise be clipped by the section editor.
 :host ::ng-deep .NgxEditor__Content {
-  min-height: 140px;
+  min-height: 220px;
 }
 
 .tenant-placeholder-select {
@@ -8,4 +10,106 @@
   padding: 2px 4px;
   border-radius: 4px;
   cursor: pointer;
+}
+
+:host ::ng-deep ngx-link .NgxEditor__Popup {
+  width: 300px;
+  padding: 14px 16px 16px;
+  border-radius: 10px;
+  border: 1px solid $neutral200;
+  background: $neutral0;
+  box-shadow: 0 8px 24px rgba($text, 0.18);
+
+  .NgxEditor__Popup--Form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .NgxEditor__Popup--FormGroup {
+    margin: 0;
+  }
+
+  .NgxEditor__Popup--Col {
+    gap: 4px;
+  }
+
+  .NgxEditor__Popup--Label {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: $neutral700;
+  }
+
+  input[type=url],
+  input[type=text] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 10px;
+    font-size: 0.9rem;
+    color: $text;
+
+    &:disabled {
+      background: $neutral100;
+      color: $neutral600;
+    }
+  }
+
+  .input-with-suffix:has(> [inputSuffix]) > input {
+    padding-right: 36px;
+  }
+
+  .NgxEditor__HelpText--Error {
+    margin-top: 2px;
+    font-size: 0.75rem;
+    color: $alert-d1;
+  }
+
+  // ngx-editor hardcodes this message in English instead of taking it from the locals.
+  input[type=text] ~ .NgxEditor__HelpText--Error {
+    font-size: 0;
+
+    &::after {
+      content: "Bitte einen Linktext eingeben";
+      font-size: 0.75rem;
+    }
+  }
+
+  .NgxEditor__Popup--FormGroup label:not(.NgxEditor__Popup--Label) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+
+    input[type=checkbox] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      cursor: pointer;
+    }
+  }
+
+  button[type=submit] {
+    align-self: flex-end;
+    margin-top: 4px;
+    padding: 0.45em 1.4em;
+    border-radius: 8px;
+    background-color: $primary;
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      background-color: $accent;
+    }
+
+    &:disabled {
+      background-color: $neutral200;
+      color: $neutral600;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+  }
 }

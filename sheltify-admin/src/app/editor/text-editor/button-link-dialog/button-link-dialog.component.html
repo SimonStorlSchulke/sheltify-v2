@@ -4,18 +4,18 @@
   </app-text-input>
 
   <label>Typ</label>
-  <ng-select [popover]="true" [(ngModel)]="buttonType">
+  <ng-select class="themable article" [popover]="true" [(ngModel)]="buttonType">
     <ng-option [value]="'primary'">
-      <button class="article-button primary small">Primär</button>
+      <button class="article-button sui primary small">Primär</button>
     </ng-option>
     <ng-option [value]="'secondary'">
-      <button class="article-button secondary small">Sekundär</button>
+      <button class="article-button sui secondary small">Sekundär</button>
     </ng-option>
     <ng-option [value]="'cto'">
-      <button class="article-button cto small">Call to Action</button>
+      <button class="article-button sui cto small">Call to Action</button>
     </ng-option>
     <ng-option [value]="'paypal'">
-      <button class="article-button paypal small">Paypal</button>
+      <button class="article-button sui paypal small">Paypal</button>
     </ng-option>
   </ng-select>
   <div class="sui flex-x gap-2 jc-end">

@@ -64,7 +64,7 @@ const myLink: MarkSpec = {
 };
 
 /** ngx-editor's default link pattern, extended by internal links like "/Hunde" */
-const linkValidationPattern = String.raw`^(?:(https?://)?([\da-z.-]+)\.([a-z.]{2,6})[/\w .-]*/??([^#\n\r]*)?#?([^\n\r]*)|mailto:.*@.*|/\S*)$`;
+const linkValidationPattern = String.raw`^(?:(https?://)?([\da-z.-]+)\.([a-z.]{2,6})[/\w .-]*/??([^#\n\r]*)?#?([^\n\r]*)|mailto:.*@.*|/[^\n\r]*)$`;
 
 const schema = new Schema({
   nodes: {
@@ -84,7 +84,7 @@ const schema = new Schema({
   ],
   templateUrl: './text-editor.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./text-editor.component.scss']
+  styleUrls: ['./text-editor.component.scss'],
 })
 export class TextEditorComponent implements OnInit {
   private modalService = inject(ModalService);
