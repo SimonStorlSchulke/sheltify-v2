@@ -1,4 +1,4 @@
-import { DestroyRef, Service, signal, inject } from '@angular/core';
+import { afterEveryRender, DestroyRef, effect, Service, signal, inject, untracked } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { AlertService } from '@app/services/alert.service';
@@ -114,4 +114,36 @@ export class AskSaveService {
     }
     return false;
   }
+}
+
+/** Fields named Temp* hold data loaded for display only and are not saved. */
+function ignoreTempFields(key: string, value: unknown) {
+  return key.startsWith('Temp') ? undefined : value;
+}
+
+/**
+ * Marks the AskSaveService dirty as soon as the edited object differs from its state when it was loaded
+ * or last saved, however it was changed. The object is compared as JSON after every render.
+ * Must be called in an injection context.
+ */
+export function markDirtyOnChange(edited: () => object | null | undefined) {
+  const askSaveService = inject(AskSaveService);
+  let cleanState: string | undefined;
+
+  effect(() => {
+    edited();
+    if (!askSaveService.dirty()) cleanState = undefined;
+  });
+
+  afterEveryRender(() => {
+    if (askSaveService.dirty()) return;
+    const value = untracked(edited);
+    if (!value) return;
+    const state = JSON.stringify(value, ignoreTempFields);
+    if (cleanState === undefined) {
+      cleanState = state;
+    } else if (state !== cleanState) {
+      askSaveService.markDirty();
+    }
+  });
 }

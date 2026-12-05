@@ -7,7 +7,6 @@ import { SectionEditDialog } from '@app/editor/article-editor/section-edit-dialo
 import { loadSectionTempData } from '@app/editor/article-editor/section-temp-data';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { SectionEditorPanelComponent } from '@app/editor/article-editor/section-editor/section-editor-panel/section-editor-panel.component';
-import { AskSaveService } from '@app/services/ask-save.service';
 import { PickNewSectionComponent } from '@app/editor/article-editor/pick-new-section/pick-new-section.component';
 import { SectionEditorColumnSectionsComponent } from '@app/editor/article-editor/section-editor/section-editor-column-sections/section-editor-column-sections.component';
 import { CheckboxInputComponent } from '@app/forms/checkbox-input/checkbox-input.component';
@@ -35,7 +34,6 @@ const maxGrow = 12;
 export class SectionEditorColumnsComponent {
   private readonly alertService = inject(AlertService);
   private modalService = inject(ModalService);
-  private askSaveService = inject(AskSaveService);
   private cmsRequestService = inject(CmsRequestService);
   private cdRef = inject(ChangeDetectorRef);
   readonly articleEditorService = inject(ArticleEditorService);
@@ -63,7 +61,6 @@ export class SectionEditorColumnsComponent {
   changeGrow(iCol: number, delta: number) {
     const column = this.section().Content.Columns[iCol];
     column.Grow = Math.min(maxGrow, Math.max(1, Math.round(column.Grow || 1) + delta));
-    this.askSaveService.markDirty();
   }
 
   /** Grid columns matching the real column ratios, e.g. "minmax(0, 2fr) minmax(0, 5fr)". */
@@ -91,7 +88,6 @@ export class SectionEditorColumnsComponent {
       this.editDialog.close();
     }
     this.section().Content.Columns.splice(iCol, 1);
-    this.askSaveService.markDirty();
   }
 
   addColumn() {
@@ -103,7 +99,6 @@ export class SectionEditorColumnsComponent {
       Sections: [],
       Grow: 1,
     });
-    this.askSaveService.markDirty();
   }
 
   /** Same principle as for top level sections: press "verschieben", release on a gap. */
@@ -123,9 +118,7 @@ export class SectionEditorColumnsComponent {
   moveToColumnRow(iCol: number, iRow: number) {
     if (!this.articleEditorService.movedItem()) return;
     const target = this.section().Content.Columns[iCol].Sections;
-    if (this.articleEditorService.moveMovedSectionTo(target, iRow, this.section())) {
-      this.askSaveService.markDirty();
-    }
+    this.articleEditorService.moveMovedSectionTo(target, iRow, this.section());
     // timeout so the click following this mouseup doesn't open the section picker
     setTimeout(() => this.articleEditorService.exitMoveMode(), 1);
   }
@@ -142,7 +135,6 @@ export class SectionEditorColumnsComponent {
       : sectionPickReturn;
 
     this.section().Content.Columns[iCol].Sections.splice(iRow, 0, sectionRef);
-    this.askSaveService.markDirty();
     this.editDialog.open(sectionRef);
   }
 
@@ -151,7 +143,6 @@ export class SectionEditorColumnsComponent {
     const target = iColumn + direction;
     if (target < 0 || target >= columns.length) return;
     [columns[iColumn], columns[target]] = [columns[target], columns[iColumn]];
-    this.askSaveService.markDirty();
   }
 
   editSection(section: Section) {
@@ -164,6 +155,5 @@ export class SectionEditorColumnsComponent {
     if (answer !== 'ja') return;
     this.editDialog.remove();
     this.cdRef.markForCheck();
-    this.askSaveService.markDirty();
   }
 }

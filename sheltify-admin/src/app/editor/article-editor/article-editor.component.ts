@@ -2,7 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, effect, input, OnInit, Renderer2, signal, inject, ChangeDetectionStrategy, ChangeDetectorRef, HostListener, TemplateRef, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { AskSaveService } from '@app/services/ask-save.service';
+import { markDirtyOnChange } from '@app/services/ask-save.service';
 import { bootstrapEye, bootstrapGripVertical, bootstrapPlus, bootstrapX } from '@ng-icons/bootstrap-icons';
 import { provideIcons } from '@ng-icons/core';
 import { lastValueFrom, Observable } from 'rxjs';
@@ -52,7 +52,6 @@ export class ArticleEditorComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private tenantConfigurationService = inject(TenantConfigurationService);
   private cdRef = inject(ChangeDetectorRef);
-  private askSaveService = inject(AskSaveService);
   private alertService = inject(AlertService);
   readonly isReadonly = inject(AuthService).isReadonly;
 
@@ -81,6 +80,7 @@ export class ArticleEditorComponent implements OnInit {
   private readonly previewVersionsChanged = signal(0);
 
   constructor() {
+    markDirtyOnChange(() => this.articleEditorService.article());
 
     this.tenantConfigurationService.loadTenantStyle(this.renderer);
 
@@ -139,7 +139,6 @@ export class ArticleEditorComponent implements OnInit {
 
     this.exitMoveMode();
     this.cdRef.markForCheck();
-    this.askSaveService.markDirty();
     this.editDialog.open(sectionRef);
   }
 
@@ -182,15 +181,12 @@ export class ArticleEditorComponent implements OnInit {
     if (!article || !this.articleEditorService.movedItem()) return;
 
     // The moved section may come from the article rows or from inside a columns section.
-    if (this.articleEditorService.moveMovedSectionTo(article.Structure.Rows, rowTo)) {
-      this.askSaveService.markDirty();
-    }
+    this.articleEditorService.moveMovedSectionTo(article.Structure.Rows, rowTo);
     this.exitMoveMode();
   }
 
   colorFill(color: string | undefined) {
     this.selectedFillColor.set(color);
-    this.askSaveService.markDirty();
   }
 
   clickSection(section: Section) {
@@ -235,7 +231,6 @@ export class ArticleEditorComponent implements OnInit {
       if (index >= 0) rows!.splice(index, 1);
     }
     this.cdRef.markForCheck();
-    this.askSaveService.markDirty();
   }
 
   pasteSectionAtRow(event: MouseEvent, row: number) {
@@ -249,7 +244,6 @@ export class ArticleEditorComponent implements OnInit {
     let sectionRef = structuredClone(this.articleEditorService.copiedSection()!);
     article.Structure.Rows.splice(row, 0, sectionRef);
     this.loadTempData(sectionRef);
-    this.askSaveService.markDirty();
   }
 
   readonly sectionLabels = sectionLabels;

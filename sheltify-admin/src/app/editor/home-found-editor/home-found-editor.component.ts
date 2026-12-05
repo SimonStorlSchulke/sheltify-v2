@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, input, Input, output, inject, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
-import { AskSaveService } from '@app/services/ask-save.service';
+import { AskSaveService, markDirtyOnChange } from '@app/services/ask-save.service';
 import { firstValueFrom } from 'rxjs';
 import { CmsHomeFoundEntry } from 'sheltify-lib/cms-types';
 import { TextEditorComponent } from '@app/editor/text-editor/text-editor.component';
@@ -34,6 +34,7 @@ export class HomeFoundEditorComponent {
 
   constructor() {
     this.askSaveService.registerSaveHandler(() => this.save(), inject(DestroyRef));
+    markDirtyOnChange(() => this.entry());
   }
 
   async save(): Promise<boolean> {
