@@ -2,7 +2,7 @@ import type { SeoData } from '@shared/types/seo-data';
 import { animalsByArticleId, hasAnimalArticlePage } from 'sheltify-lib/animal-util.ts';
 import { type AnimalsFilter, type CmsArticle } from 'sheltify-lib/article-types.ts';
 import { type CmsAnimal, type CmsBlogEntry, type CmsHomeFoundEntry, type CmsImage, type CmsPage, type CmsTenantConfiguration } from 'sheltify-lib/cms-types';
-import { decodeBlogTitle, encodeBlogTitle } from 'sheltify-lib/blog-slug';
+import { animalArticleSegment, decodeBlogTitle, encodeBlogTitle } from 'sheltify-lib/url-slug';
 import { filterPublishedAndHasArticle, sortByPriorityAndUpdatedAt, sortOrderedAnimalList } from 'sheltify-lib/cms-utils.ts';
 
 const isProd =
@@ -60,7 +60,7 @@ export class SheltifyAccess {
     const defaultAnimalKind = (await this.tenantConfig).DefaultAnimalKind;
 
     const paths = Object.values(animalsByArticle).filter(hasAnimalArticlePage).map(animals => {
-      const animalNames = animals.map(animal => animal.Name).join('-');
+      const animalNames = animalArticleSegment(animals);
 
       return {
         params: {
@@ -90,7 +90,7 @@ export class SheltifyAccess {
   }
 
   async getPageByPath(path: string): Promise<CmsPage> {
-    return this.get<CmsPage>(`page-by-path?path=${path}`)
+    return this.get<CmsPage>(`page-by-path?path=${encodeURIComponent(path)}`)
   }
 
   async getSeoByPath(path: string): Promise<SeoData> {

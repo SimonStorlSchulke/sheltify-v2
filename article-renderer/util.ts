@@ -2,6 +2,7 @@ import { config } from './config';
 import { CmsAnimal, CmsImage, CmsImagesSize } from 'sheltify-lib/cms-types';
 import { getImagePath } from 'sheltify-lib/image-utils';
 import { hasAnimalArticlePage } from 'sheltify-lib/animal-util';
+import { animalArticlePath } from 'sheltify-lib/url-slug';
 
 export function getImageSrc(image: CmsImage, requestedSize: CmsImagesSize): string {
   return `${config.uploadsUrl}${getImagePath(image, requestedSize)}`;
@@ -12,11 +13,9 @@ export function getAnimalLink(animal: CmsAnimal, allAnimalsByArticle: Record<str
     //link not needed for preview in CMS UI
     return null;
   }
-  const animalsInArticle = [...(allAnimalsByArticle[animal.ArticleID ?? ''] ?? [])];
+  const animalsInArticle = allAnimalsByArticle[animal.ArticleID ?? ''] ?? [];
   if (!hasAnimalArticlePage(animalsInArticle)) return null;
-  animalsInArticle.sort((a, b) => a.ID.localeCompare(b.ID));
-  const names = animalsInArticle.map(animal => animal.Name).join('-');
-  return `/tierartikel/${names}`;
+  return animalArticlePath(animalsInArticle);
 }
 
 /**

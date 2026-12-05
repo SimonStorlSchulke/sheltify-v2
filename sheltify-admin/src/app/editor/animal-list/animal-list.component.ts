@@ -13,6 +13,7 @@ import { AnimalFilter, AnimalFilterComponent, defaultAnimalFilter, matchesAnimal
 import { CmsImageDirective } from '@app/ui/cms-image.directive';
 import { firstValueFrom } from 'rxjs';
 import { CmsAnimal } from 'sheltify-lib/cms-types';
+import { animalArticlePath } from 'sheltify-lib/url-slug';
 import { AnimalEditorComponent } from '../../editor/animal-editor/animal-editor.component';
 import { CmsRequestService } from '../../services/cms-request.service';
 import { AuthService } from '@app/services/auth.service';
@@ -60,11 +61,10 @@ export class AnimalListComponent {
     if (!url.endsWith('/')) url += '/';
 
     const animals = this.animalsWithSameArticle();
-    animals.sort((a, b) => a.ID.localeCompare(b.ID));
 
     if (!animals[0]?.AnimalKind) return undefined;
 
-    return url + 'tierartikel/' + animals.map(animal => animal.Name).join('-');
+    return url + animalArticlePath(animals).slice(1);
   })
 
   search = signal('');

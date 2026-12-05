@@ -9,7 +9,7 @@
   import Image from './shared/Image.svelte';
   import { onMount } from 'svelte';
   import type { SectionBlogs } from "sheltify-lib/article-types";
-  import { blogPathFromTitle as pathFromTitle } from "sheltify-lib/blog-slug";
+  import { blogPathFromTitle as pathFromTitle } from "sheltify-lib/url-slug";
 
   let {section}: { section: SectionBlogs } = $props();
 
