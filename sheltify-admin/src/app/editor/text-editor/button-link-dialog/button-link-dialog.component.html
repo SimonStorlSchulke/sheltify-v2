@@ -1,5 +1,7 @@
 <div class="sui flex-y gap-2">
-  <app-text-input [idName]="'url'" label="Link eingeben" [(twoWayModel)]="url" type="text"/>
+  <app-text-input [idName]="'url'" label="Link eingeben" [(twoWayModel)]="url" type="text">
+    <app-page-link-picker-button inputSuffix (picked)="url.set($event.href)"/>
+  </app-text-input>
 
   <label>Typ</label>
   <ng-select [popover]="true" [(ngModel)]="buttonType">

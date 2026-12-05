@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
 import { FinishableDialog } from '@app/services/modal.service';
+import { PageLinkPickerButtonComponent } from '@app/ui/page-link-picker-button/page-link-picker-button.component';
 import { NgOptionComponent, NgSelectComponent } from '@ng-select/ng-select';
 
 @Component({
@@ -10,7 +11,8 @@ import { NgOptionComponent, NgSelectComponent } from '@ng-select/ng-select';
     NgSelectComponent,
     NgOptionComponent,
     FormsModule,
-    TextInputComponent
+    TextInputComponent,
+    PageLinkPickerButtonComponent,
   ],
   templateUrl: './button-link-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
