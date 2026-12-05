@@ -27,15 +27,23 @@ func GetMediaFileMetaById(id string) (*shtypes.MediaFile, error) {
 
 func GetMediaFilesByTags(tags []string, tenant string) ([]shtypes.MediaFile, error) {
 	var mediaFiles []shtypes.MediaFile
-	var tagIds []string
-	if err := db.Model(&shtypes.Tag{}).
-		Where("name IN ?", tags).
-		Pluck("id", &tagIds).Error; err != nil {
+	var foundTags []shtypes.Tag
+	if err := db.Select("id", "name").
+		Where("name IN ? AND tenant_id = ?", tags, tenant).
+		Find(&foundTags).Error; err != nil {
 		return nil, err
 	}
 
-	if len(tagIds) != len(tags) {
-		return nil, fmt.Errorf("one or more tags not found")
+	foundNames := make(map[string]bool, len(foundTags))
+	tagIds := make([]string, len(foundTags))
+	for i, tag := range foundTags {
+		foundNames[tag.Name] = true
+		tagIds[i] = tag.ID
+	}
+	for _, name := range tags {
+		if !foundNames[name] {
+			return nil, fmt.Errorf("tag %q not found", name)
+		}
 	}
 
 	err := db.Preload("MediaTags").
