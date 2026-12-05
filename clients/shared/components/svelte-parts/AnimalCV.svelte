@@ -53,17 +53,19 @@
           {#if animal.Health}<div><strong>Gesundheit:</strong> {animal.Health}</div>{/if}
           {#if animal.Compatibility}<div><strong>Verträglichkeit:</strong> {animal.Compatibility}</div>{/if}
           {#if animal.SuitableFor}<div><strong>Geeignet für:</strong> {animal.SuitableFor}</div>{/if}
-          {#if animal.Patrons}<div><strong>Paten:</strong> {animal.Patrons}</div>{/if}
         </div>
         <div class="cv-description">{animal.Description}</div>
         {#if animal.Portrait}
           <img class="cv-img" loading="lazy" alt={animal.Name} src={getImageSrc(animal.Portrait, 'medium')}>
         {/if}
       </div>
-      <div class="cv-actions sui flex-x wrap gap-2">
+      <div class="cv-actions sui flex-x ai-end wrap gap-2">
         <a href="/kontakt"><button class="primary">Jetzt bewerben</button></a>
         {#if isLookingForPatrons(animal)}
           <a href="/kontakt"><button class="primary">Pate werden</button></a>
+        {/if}
+        {#if animal.Patrons}
+          <p class="patrons sui grow-1">{animal.Name} hat eine Patenschaft gefunden! Dankeschön {animal.Patrons}!</p>
         {/if}
       </div>
     </div>
