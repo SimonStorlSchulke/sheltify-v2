@@ -1,6 +1,6 @@
 import { config } from './config';
 import { CmsAnimal, CmsImage, CmsImagesSize } from 'sheltify-lib/cms-types';
-import { getImagePath } from 'sheltify-lib/image-utils';
+import { getImagePath, getNonImageFileName } from 'sheltify-lib/image-utils';
 import { hasAnimalArticlePage } from 'sheltify-lib/animal-util';
 import { animalArticlePath } from 'sheltify-lib/url-slug';
 
@@ -51,9 +51,23 @@ function escapeAttribute(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 }
 
+/**
+ * The uploads are served from another origin, where the download attribute of a plain link is
+ * ignored, so the file is fetched and saved from a blob URL to keep the download title.
+ */
 export async function downloadFile(file: CmsImage) {
-  // TODO replace with default download once deployed
-  const response = await fetch(config.uploadsUrl + file.ID);
+  const fileUrl = config.uploadsUrl + getNonImageFileName(file);
+  let response: Response;
+  try {
+    response = await fetch(fileUrl);
+  } catch {
+    window.open(fileUrl, '_blank');
+    return;
+  }
+  if (!response.ok) {
+    console.error(`Download failed: ${response.status} ${fileUrl}`);
+    return;
+  }
   const blob = await response.blob();
   const url = window.URL.createObjectURL(blob);
 
@@ -63,7 +77,7 @@ export async function downloadFile(file: CmsImage) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  window.URL.revokeObjectURL(url);
+  setTimeout(() => window.URL.revokeObjectURL(url), 1000);
 }
 
 export function getDownloadTitle(file: CmsImage) {
