@@ -17,7 +17,10 @@
 }
 
 @if (image()?.NonImage) {
-  {{ image().Title }}
+  <a class="non-image-file sui flex-x ai-center gap-1" [href]="nonImageUrl(image())" target="_blank" rel="noopener">
+    <app-bt-icon name="FileEarmarkFill" size="l"/>
+    <span>Datei öffnen</span>
+  </a>
 } @else {
   <div class="img-container" [class.focus-mode]="editFocusMode">
     <div class="img-crosshair-wrapper">
@@ -62,10 +65,12 @@
   <div class="meta mt-1 sui flex-y">
     <span>Hochgeladen: {{ image().CreatedAt | date }}</span>
     <span>Dateiname: {{ image().OriginalFileName }}</span>
-    <span>Größe: {{ isSvgImage(image()) ? 'Vektorgrafik (SVG)' : getSizeString(image().LargestAvailableSize) }}</span>
+    @if (!image().NonImage) {
+      <span>Größe: {{ isSvgImage(image()) ? 'Vektorgrafik (SVG)' : getSizeString(image().LargestAvailableSize) }}</span>
+    }
   </div>
 
-  @if (!readonly) {
+  @if (!readonly && !image().NonImage) {
   <div class="button-group">
     <app-explained-button
       (action)="replaceImage()"

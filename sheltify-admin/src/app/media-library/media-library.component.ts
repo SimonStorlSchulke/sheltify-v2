@@ -268,7 +268,6 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
   async uploadImages() {
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
-    fileInput.accept = 'image/*';
     fileInput.multiple = true;
     fileInput.click();
     fileInput.onchange = () => this.onFilesDropped(fileInput.files!);
@@ -277,7 +276,7 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
   async onFilesDropped(files: FileList) {
     if (this.isReadonly()) return;
     this.pendingUploadsNumber.set(files.length);
-    this.loaderService.setLoading('Bilder hochladen...');
+    this.loaderService.setLoading('Dateien hochladen...');
 
     try {
       console.log(`Uploading ${files.length} files...`);
@@ -297,15 +296,10 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
 
       const uploadPromises = Array.from(files).map(file =>
         limit(async () => {
-          console.log(`Uploading`, files);
-          const scaledImages = await this.imageConverterService.prepareUpload(file);
-          console.log("Scaled", file.name);
-          const cmsImage = await lastValueFrom(
-            this.cmsRequestSv.uploadScaledImage(scaledImages,
-              file.name,
-              tags,
-              animalIds)
-          );
+          const cmsImage = this.imageConverterService.isConvertibleImage(file)
+            ? await lastValueFrom(this.cmsRequestSv.uploadScaledImage(
+              await this.imageConverterService.prepareUpload(file), file.name, tags, animalIds))
+            : await lastValueFrom(this.cmsRequestSv.uploadFile(file, file.name, tags, animalIds));
           this.pendingUploadsNumber.update(i => i-1);
           return cmsImage;
         })
@@ -317,8 +311,9 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
 
       this.refreshImages.update(i => i + 1);
       this.selectedImageIds.set(imageIds);
+      this.activeImageId.set(uploadedImages.length === 1 ? uploadedImages[0].ID : "");
     } finally {
-      this.loaderService.unsetLoading('Bilder hochladen...');
+      this.loaderService.unsetLoading('Dateien hochladen...');
     }
   }
 

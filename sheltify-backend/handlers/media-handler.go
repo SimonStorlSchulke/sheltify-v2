@@ -106,7 +106,7 @@ func UploadFiles(w http.ResponseWriter, r *http.Request) {
 	}
 
 	entity.ID = uuid
-	entity.TenantID = r.FormValue("TenantID")
+	entity.TenantID = user.TenantID
 
 	//for _, sizeLabel := range sizeNames {
 	uploadedFile, _, err := r.FormFile("File")

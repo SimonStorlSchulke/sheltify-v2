@@ -405,19 +405,14 @@ export class CmsRequestService {
       .pipe(this.handleRequest(url));
   }
 
-  uploadFiles(files: Blob[], fileName: string, commaSeparatedTags: string, commaSeparatedAnimalIds: string) {
+  uploadFile(file: Blob, fileName: string, commaSeparatedTags: string, commaSeparatedAnimalIds: string) {
     const url = CmsRequestService.adminApiUrl + 'files';
-    const tenantId = this.authService.getTenantID();
     const data = new FormData();
 
-    for (const file of files) {
-      data.append('File', file);
-    }
-
+    data.append('File', file);
     data.append('FileName', fileName);
-    data.append('Title', fileName);
+    data.append('Title', fileName.replace(/\.[^/.]+$/, ""));
     data.append('Description', "");
-    data.append('TenantID', tenantId);
     data.append('Tags', commaSeparatedTags);
     data.append('AnimalIDs', commaSeparatedAnimalIds);
 

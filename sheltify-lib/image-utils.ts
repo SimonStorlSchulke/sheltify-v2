@@ -9,6 +9,12 @@ export function isSvgImage(image: CmsImage): boolean {
   return isSvgFileName(image.OriginalFileName);
 }
 
+/** Non-image files are stored unchanged as <ID><extension of the original file name> */
+export function getNonImageFileName(media: CmsImage): string {
+  const extension = media.OriginalFileName.match(/\.[^./\\]*$/)?.[0] ?? '';
+  return `${media.ID}${extension}`;
+}
+
 /** File name of an image in the uploads folder: the original svg, or the best available scaled webp */
 export function getImageFileName(image: CmsImage, requestedSize: CmsImagesSize): string {
   if (isSvgImage(image)) {

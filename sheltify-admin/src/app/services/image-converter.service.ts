@@ -21,6 +21,12 @@ export class ImageConverterService {
     return this.generateAllSizes(image, keepFullResolution);
   }
 
+  /** Images the browser can decode and therefore upload as scaled webps or svg; all other files are uploaded unchanged */
+  isConvertibleImage(file: File): boolean {
+    return this.isSvg(file)
+      || ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/bmp'].includes(file.type);
+  }
+
   isSvg(file: File): boolean {
     // must match the backend, which identifies svgs by their file name
     return isSvgFileName(file.name);

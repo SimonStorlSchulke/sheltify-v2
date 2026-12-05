@@ -17,7 +17,7 @@ import { TagComponent } from '@app/ui/tag/tag.component';
 import { NgOptionComponent, NgSelectComponent } from '@ng-select/ng-select';
 import { lastValueFrom } from 'rxjs';
 import { CmsImage, CmsImagesSize } from 'sheltify-lib/cms-types';
-import { isSvgImage } from 'sheltify-lib/image-utils';
+import { getNonImageFileName, isSvgImage } from 'sheltify-lib/image-utils';
 import { getImageFormatUrl } from '@app/services/article-renderer';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 import { AuthService } from '@app/services/auth.service';
@@ -181,6 +181,10 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
   }
 
   isSvgImage = isSvgImage;
+
+  nonImageUrl(media: CmsImage): string {
+    return `${CmsRequestService.publicApiUrl}uploads/${getNonImageFileName(media)}`;
+  }
 
   getSizeString(size: CmsImagesSize): string {
     return new Map<CmsImagesSize, string>([

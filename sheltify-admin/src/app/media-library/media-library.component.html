@@ -142,7 +142,9 @@
       }
       @if (selection.selected!.length == 1) {
         @let image = editedImages().get(selection.active?.ID ?? "") ?? selection.active;
-        <app-image-editor class="card" [image]="image!" (editedImage)="addEditedImage($event)"/>
+        @if (image) {
+          <app-image-editor class="card" [image]="image" (editedImage)="addEditedImage($event)"/>
+        }
         @if (isPicker) {
           <button class="primary sheet-pick" data-testid="btn-submit-sheet" (click)="pickImages(selectedImageIds(), images)">
             Auswählen
