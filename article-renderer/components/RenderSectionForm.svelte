@@ -29,9 +29,12 @@
     const formElement = document.querySelector("form") as HTMLFormElement;
     const formData = new FormData(formElement);
     loading = true;
+    const senderMail = (formData.get("email") || formData.get("Email") || "") as string;
 
     // Build HTML summary of all form inputs
     let htmlSummary = `<h2>${section.Content.Name}</h2>`;
+
+    htmlSummary += `<strong>Absender</strong><br><span>${senderMail || ' - '}</span><br><br>`;
 
     for (const input of section.Content.Inputs) {
       const value = formData.get(input.Label);
@@ -39,7 +42,6 @@
     }
 
     // Get email from form
-    const senderMail = (formData.get("email") || formData.get("Email") || "") as string;
 
     const forwardMails = section.Content.ForwardToEmails.join(",");
 

@@ -2,7 +2,7 @@
   import SvgIcon from 'article-renderer/components/shared/SvgIcon.svelte';
   import { getImageSrc } from '@shared/cms/cms-image.ts';
   import type { CmsAnimal } from 'sheltify-lib/cms-types.ts';
-  import { isLookingForPatrons } from 'sheltify-lib/animal-util.ts';
+  import { hasStatus, isLookingForPatrons } from 'sheltify-lib/animal-util.ts';
 
   let {animal, compact = false}: { animal: CmsAnimal, compact?: boolean } = $props();
 
@@ -41,6 +41,8 @@
     animal.Castrated?.Valid ? (animal.Castrated.Bool ? 'kastriert' : 'nicht kastriert') : '',
   ].filter(Boolean));
 
+  let urgent = $derived(hasStatus(animal, 'Dringend'));
+
   let details = $derived([
     {label: 'Gesundheit', value: animal.Health},
     {label: 'Verträglichkeit', value: animal.Compatibility},
@@ -62,9 +64,15 @@
           </span>
         {/if}
       </svelte:element>
+      {#if animal.SubTitle}
+        <p class="cv-subtitle">{animal.SubTitle}</p>
+      {/if}
 
-      {#if chips.length || animal.Where}
+      {#if chips.length || animal.Where || urgent}
         <ul class="cv-chips">
+          {#if urgent}
+            <li class="cv-urgent">Dringend</li>
+          {/if}
           {#if animal.Where}
             <li class="cv-where">{animal.Where}</li>
           {/if}
@@ -150,6 +158,12 @@
     margin: 0;
   }
 
+  .cv-subtitle {
+    margin: -0.6rem 0 0;
+    font-size: 1.15em;
+    font-weight: 600;
+  }
+
   .cv-gender {
     display: inline-flex;
   }
@@ -172,6 +186,11 @@
 
   .cv-chips .cv-where {
     background: var(--c-primary, #f90);
+    color: #fff;
+  }
+
+  .cv-chips .cv-urgent {
+    background: #d7262f;
     color: #fff;
   }
 

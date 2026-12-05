@@ -41,8 +41,13 @@
     text-overflow: ellipsis;
   }
 
-  &.has-subtitle .name-row span {
-    padding-block: 0;
+  &.has-subtitle .name-row {
+    height: auto;
+    padding-top: 4px;
+
+    span {
+      padding-block: 0;
+    }
   }
 
   .bubbles {
