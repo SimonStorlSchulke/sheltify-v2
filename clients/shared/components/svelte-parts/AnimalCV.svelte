@@ -96,9 +96,11 @@
       {/if}
 
       <div class="cv-actions">
-        <a href="/kontakt"><button class="primary">Jetzt bewerben</button></a>
+        {#if !animal.NoAdoption}
+          <a href="/Bewerbung"><button class="primary">Jetzt bewerben</button></a>
+        {/if}
         {#if isLookingForPatrons(animal)}
-          <a href="/kontakt"><button class="primary">Pate werden</button></a>
+          <a href="/Helfen%20und%20Spenden/Patenschaftsantrag"><button class="primary">Pate werden</button></a>
         {/if}
       </div>
     </div>

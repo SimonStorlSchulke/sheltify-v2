@@ -35,7 +35,7 @@ export class SheltifyAccess {
   }
   
   get formSubmitUrl() {
-    return `${this.apiBaseUrl}forms/${this.tenant}/submit`;
+    return `${this.apiBaseUrl}forms/submit`;
   }
 
   async getPages(): Promise<CmsPage[]> {

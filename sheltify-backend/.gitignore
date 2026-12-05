@@ -3,3 +3,5 @@ uploads/
 /__debug_bin*
 .env
 *.exe
+
+.env.prod

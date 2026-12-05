@@ -26,7 +26,7 @@ func initRoutes(r *chi.Mux) {
 	rFormApi := chi.NewRouter()
 	rFormApi.Use(httprate.LimitByIP(5, time.Minute))
 	rFormApi.Post("/submit", handlers.FormSubmit)
-	r.Mount("/forms/{tenant}", rFormApi)
+	r.Mount("/api/{tenant}/forms", rFormApi)
 }
 
 func publicRoutes(r *chi.Mux) {
