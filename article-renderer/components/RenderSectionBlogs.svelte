@@ -9,6 +9,7 @@
   import Image from './shared/Image.svelte';
   import { onMount } from 'svelte';
   import type { SectionBlogs } from "sheltify-lib/article-types";
+  import { blogPathFromTitle as pathFromTitle } from "sheltify-lib/blog-slug";
 
   let {section}: { section: SectionBlogs } = $props();
 
@@ -45,19 +46,6 @@
     history.pushState({}, '', url);
   }
 
-
-  function encodeTitle(title: string) {
-    return title
-      .replace(/~/g, "~t")
-      .replace(/\?/g, "~q")
-      .replace(/\//g, "~s")
-      .replace(/%/g, "~p")
-      .replace(/\s+/g, "-");
-  }
-
-  function pathFromTitle(title: string): string {
-    return '/blog/' + encodeTitle(title);
-  }
 
 </script>
 

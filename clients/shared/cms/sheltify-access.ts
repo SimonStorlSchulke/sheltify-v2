@@ -2,6 +2,7 @@ import type { SeoData } from '@shared/types/seo-data';
 import { animalsByArticleId, hasAnimalArticlePage } from 'sheltify-lib/animal-util.ts';
 import { type AnimalsFilter, type CmsArticle } from 'sheltify-lib/article-types.ts';
 import { type CmsAnimal, type CmsBlogEntry, type CmsHomeFoundEntry, type CmsImage, type CmsPage, type CmsTenantConfiguration } from 'sheltify-lib/cms-types';
+import { decodeBlogTitle, encodeBlogTitle } from 'sheltify-lib/blog-slug';
 import { filterPublishedAndHasArticle, sortByPriorityAndUpdatedAt, sortOrderedAnimalList } from 'sheltify-lib/cms-utils.ts';
 
 const isProd =
@@ -149,7 +150,7 @@ export class SheltifyAccess {
   }
 
   async getBlogEntrybyTitle(title: string): Promise<CmsBlogEntry> {
-    return await this.get<CmsBlogEntry>(`blogs/by-title?title=${title}`);
+    return await this.get<CmsBlogEntry>(`blogs/by-title?title=${encodeURIComponent(title)}`);
   }
 
   async getHomeFoundEntries(): Promise<CmsHomeFoundEntry[]> {
@@ -204,21 +205,11 @@ export class SheltifyAccess {
   }
 
   encodeTitle(title: string) {
-    return title
-      .replace(/~/g, "~t")
-      .replace(/\?/g, "~q")
-      .replace(/\//g, "~s")
-      .replace(/%/g, "~p")
-      .replace(/\s+/g, "-");
+    return encodeBlogTitle(title);
   }
 
   decodeTitle(slug: string) {
-    return slug
-      .replace(/-/g, " ")
-      .replace(/~p/g, "%")
-      .replace(/~s/g, "/")
-      .replace(/~q/g, "?")
-      .replace(/~t/g, "~");
+    return decodeBlogTitle(slug);
   }
 }
 
