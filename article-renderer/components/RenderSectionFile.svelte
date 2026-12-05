@@ -47,11 +47,11 @@
   <a title="herunterladen" class="file sui flex-y ai-start gap-2" on:click={() => downloadFile(file)}>
     <div class="sui flex-x gap-2">
       <img src={getFileIcon(file.OriginalFileName)}>
-      <div class="sui flex-y gap-2 ai-start">
+      <div class="file-text sui flex-y gap-2 ai-start">
         <div class="sui flex-y ai-start">
           <b>{file.Title}</b>
-          <span>{file.Description}aa</span>
-          <span>{section.Content.Text}aa</span>
+          <span>{file.Description}</span>
+          <span>{section.Content.Text}</span>
           <i>{getDownloadTitle(file)}</i>
         </div>
       </div>
