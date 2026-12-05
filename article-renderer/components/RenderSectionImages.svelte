@@ -8,7 +8,7 @@
 <script lang="ts">
   import LightBox from './shared/LightBox.svelte';
   import type { SectionImages } from 'sheltify-lib/article-types';
-  import type { CmsImagesSize } from 'sheltify-lib/cms-types';
+  import type { CmsImage, CmsImagesSize } from 'sheltify-lib/cms-types';
   import { getImageSrc } from '../util';
   import { onMount } from "svelte";
 
@@ -23,6 +23,91 @@
   const size = $derived(() => section.Content.Size);
   const layout = $derived(() => section.Content.Layout);
   const imageSize = $derived<CmsImagesSize>(size() === 'full' ? 'xlarge' : size());
+
+  /**
+   * Aspect ratios (width / height) by image ID. They are not stored in the CMS, so they
+   * are read from the loaded images; until then fallbackRatio is assumed.
+   */
+  let ratios: Record<string, number> = $state({});
+  const fallbackRatio = 4 / 3;
+
+  type FlowItem = { image: CmsImage, index: number, ratio: number };
+
+  const flowItems = $derived(images().map((image, index): FlowItem => (
+    { image, index, ratio: ratios[image.ID] ?? fallbackRatio }
+  )));
+
+  function measureRatio(node: HTMLImageElement, id: string) {
+    const update = () => {
+      if (node.naturalWidth && node.naturalHeight) {
+        ratios[id] = node.naturalWidth / node.naturalHeight;
+      }
+    };
+    if (node.complete) update();
+    node.addEventListener('load', update);
+    return { destroy: () => node.removeEventListener('load', update) };
+  }
+
+  const flowGap = 8;
+  /** Width of the "horizontal" and "vertical" layouts. Until it is measured (e.g. server side) they fall back to plain css. */
+  let flowWidth = $state(0);
+
+  /** Target row height per size for the "horizontal" layout, in px. */
+  const rowTargetHeight = { small: 150, medium: 300, large: 400, full: 600 };
+
+  /**
+   * Rows of the "horizontal" layout: the images keep their aspect ratio and each row is
+   * scaled to fill the full width, at the height closest to the target height. The last row
+   * keeps the target height instead of being stretched.
+   */
+  const justifiedRows = $derived.by(() => {
+    if (!flowWidth || layout() !== 'horizontal') return null;
+    const target = rowTargetHeight[size()] ?? rowTargetHeight.medium;
+    const rowHeight = (items: FlowItem[]) =>
+      (flowWidth - (items.length - 1) * flowGap) / items.reduce((sum, item) => sum + item.ratio, 0);
+
+    const rows: { items: FlowItem[], maxWidth?: number }[] = [];
+    let row: FlowItem[] = [];
+    for (const item of flowItems) {
+      row.push(item);
+      if (rowHeight(row) > target) continue;
+      // the row is full - the last image may fit better into the next row
+      const withoutLast = row.slice(0, -1);
+      if (withoutLast.length && rowHeight(withoutLast) / target < target / rowHeight(row)) {
+        rows.push({ items: withoutLast });
+        row = [item];
+        if (rowHeight(row) > target) continue;
+      }
+      rows.push({ items: row });
+      row = [];
+    }
+    if (row.length) {
+      const ratioSum = row.reduce((sum, item) => sum + item.ratio, 0);
+      rows.push({ items: row, maxWidth: ratioSum * target + (row.length - 1) * flowGap });
+    }
+    return rows;
+  });
+
+  /** Column count per size for the "vertical" layout, reduced for few images and narrow widths. */
+  const masonryColumnCount = { small: 4, medium: 3, large: 2, full: 2 };
+
+  /** Columns of the "vertical" layout: each image is added to the currently shortest column. */
+  const masonryColumns = $derived.by(() => {
+    if (!flowWidth || layout() !== 'vertical') return null;
+    let count = Math.min(masonryColumnCount[size()] ?? masonryColumnCount.medium, flowItems.length);
+    if (flowWidth < 480) count = 1;
+    else if (flowWidth < 760) count = Math.min(count, 2);
+    count = Math.max(1, count);
+
+    const columnWidth = (flowWidth - (count - 1) * flowGap) / count;
+    const columns = Array.from({ length: count }, () => ({ items: [] as FlowItem[], height: 0 }));
+    for (const item of flowItems) {
+      const shortest = columns.reduce((a, b) => (b.height < a.height - 0.5 ? b : a));
+      shortest.items.push(item);
+      shortest.height += columnWidth / item.ratio + flowGap;
+    }
+    return columns;
+  });
 
   /** Minimum tile width per size for the "grid" layout, in px. */
   const gridTileMinWidth = { small: 200, medium: 260, large: 320, full: 480 };
@@ -104,6 +189,18 @@
   }
 </script>
 
+{#snippet flowImage(item: FlowItem)}
+  <img
+    role="none"
+    onclick={() => openLightBox(item.index)}
+    loading="lazy"
+    src={getImageSrc(item.image, imageSize)}
+    alt={item.image.Description || item.image.Title}
+    style={`--ratio: ${item.ratio};`}
+    use:measureRatio={item.image.ID}
+  />
+{/snippet}
+
 
 {#if layout() === "gallery"}
   <div class="image-carousel" bind:this={gallery}>
@@ -166,16 +263,39 @@
     </div>
   </div>
 {:else if layout() === "horizontal" || layout() === "vertical"}
-  <div class={`image-grid count-${images().length} ${layout()} ${size()}`}>
-    {#each images() as image, index}
-      <img
-        role="none"
-        onclick={() => openLightBox(index)}
-        loading="lazy"
-        src={getImageSrc(image, imageSize)}
-        alt={image.Description || image.Title}
-      />
-    {/each}
+  <div
+    class={`image-grid count-${images().length} ${layout()} ${size()}`}
+    class:flow={justifiedRows || masonryColumns}
+    bind:clientWidth={flowWidth}
+  >
+    {#if justifiedRows}
+      {#each justifiedRows as row}
+        <div class="justified-row" style={row.maxWidth ? `max-width: ${row.maxWidth}px;` : undefined}>
+          {#each row.items as item (item.image.ID)}
+            {@render flowImage(item)}
+          {/each}
+        </div>
+      {/each}
+    {:else if masonryColumns}
+      {#each masonryColumns as column}
+        <div class="masonry-column">
+          {#each column.items as item (item.image.ID)}
+            {@render flowImage(item)}
+          {/each}
+        </div>
+      {/each}
+    {:else}
+      {#each images() as image, index}
+        <img
+          role="none"
+          onclick={() => openLightBox(index)}
+          loading="lazy"
+          src={getImageSrc(image, imageSize)}
+          alt={image.Description || image.Title}
+          use:measureRatio={image.ID}
+        />
+      {/each}
+    {/if}
   </div>
 {:else}
   <div class={`image-single count-${images().length} ${layout()} ${size()}`}>
