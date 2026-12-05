@@ -5,6 +5,7 @@
   "scripts": {
     "astro": "astro",
     "snhg": "cross-env ENVIRONMENT=dev astro dev --root ./sites/snhg --port 4202",
+    "snhg-prod": "cross-env ENVIRONMENT=production astro dev --root ./sites/snhg --port 4202",
     "mft": "cross-env ENVIRONMENT=dev astro dev --root ./sites/mft --port 4203",
     "mft-prod": "cross-env ENVIRONMENT=production astro dev --root ./sites/mft --port 4203",
     "hhg": "cross-env ENVIRONMENT=dev astro dev --root ./sites/hhg --port 4204",
