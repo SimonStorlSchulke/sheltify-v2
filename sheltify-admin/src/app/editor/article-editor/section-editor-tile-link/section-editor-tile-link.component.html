@@ -6,6 +6,7 @@
       <app-text-input idName="link" label="Link" [(twoWayModel)]="section().Content.Link">
         <app-page-link-picker-button inputSuffix (picked)="setLink($event.href)"/>
       </app-text-input>
+      <app-checkbox-input idName="large" label="Groß" explanation="Größere Kachel mit größerem Bild und Text" [(twoWayModel)]="section().Content.Large"/>
     </div>
   </form>
 </div>

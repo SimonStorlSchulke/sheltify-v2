@@ -14,6 +14,9 @@
     "build:mft": "cross-env ENVIRONMENT=production astro build --root ./sites/mft --config ./astro.config.mjs",
     "build:hhg": "cross-env ENVIRONMENT=production astro build --root ./sites/hhg --config ./astro.config.mjs",
     "provided-article-theme:test": "sass sites/test/theme/article.scss sites/test/public/provided-article-theme.css",
+    "provided-article-theme:mft": "sass sites/mft/theme/article.scss sites/mft/public/provided-article-theme.css",
+    "provided-article-theme:snhg": "sass sites/snhg/theme/article.scss sites/snhg/public/provided-article-theme.css",
+    "provided-article-theme:hhg": "sass sites/hhg/theme/article.scss sites/hhg/public/provided-article-theme.css",
     "postbuild": "pagefind --site dist/snhg"
   },
   "dependencies": {

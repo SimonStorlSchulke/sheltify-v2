@@ -206,6 +206,7 @@ export function createEmptySection(SectionType: SectionType): Section {
             Image: undefined,
             Text: '',
             Link: '',
+            Large: false,
           },
         };
     case 'social-links':

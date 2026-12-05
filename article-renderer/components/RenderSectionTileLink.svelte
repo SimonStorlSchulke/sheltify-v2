@@ -11,7 +11,7 @@
   let {section}: { section: SectionTileLink } = $props();
 </script>
 
-<a class="themable animal-card tile-link sui fade-in" href={section.Content.Link || undefined}>
+<a class="themable animal-card tile-link sui fade-in" class:large={section.Content.Large} href={section.Content.Link || undefined}>
   <div class="portrait-frame">
     <Image cssClass="portrait" img={section.Content.Image} size={"medium"} />
   </div>

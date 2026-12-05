@@ -72,7 +72,7 @@
       <tbody>
         @for (animal of animalList(); track animal.ID) {
           <tr>
-            <td class="name-column">{{ animal.Name }}</td>
+            <td class="name-column"><a [routerLink]="'/tiere/' + animal.ID">{{ animal.Name }}</a></td>
 
             @for (column of visibleColumns(); track column.key) {
               <td [class]="'cell-' + column.key">

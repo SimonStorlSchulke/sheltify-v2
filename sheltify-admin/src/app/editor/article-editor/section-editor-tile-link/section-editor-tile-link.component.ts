@@ -1,4 +1,5 @@
 import { Component, input, ChangeDetectionStrategy, inject } from "@angular/core";
+import { CheckboxInputComponent } from '@app/forms/checkbox-input/checkbox-input.component';
 import { ImagePickerSingleComponent } from '@app/forms/image-picker-single/image-picker-single.component';
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
 import { AskSaveService } from '@app/services/ask-save.service';
@@ -13,6 +14,7 @@ import { SectionTileLink } from "sheltify-lib/article-types";
     ImagePickerSingleComponent,
     TextInputComponent,
     PageLinkPickerButtonComponent,
+    CheckboxInputComponent,
   ]
 })
 export class SectionEditorTileLink {

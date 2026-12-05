@@ -210,6 +210,7 @@ export type SectionTileLink = {
     Image: CmsImage | undefined,
     Text: string,
     Link: string,
+    Large: boolean,
   },
 };
 

@@ -4,5 +4,24 @@
   .animal-card.tile-link {
     text-decoration: none;
     justify-self: center;
+
+    &.large {
+      width: 300px;
+      max-width: 100%;
+      height: auto;
+
+      img {
+        width: 100%;
+        height: 230px;
+        object-fit: cover;
+      }
+
+      .name-row {
+        height: auto;
+        min-height: 70px;
+        padding: 0.5rem 1rem;
+        font-size: 1.3rem;
+      }
+    }
   }
 }
