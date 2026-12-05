@@ -46,6 +46,15 @@
           max-width: 800px;
         }
       }
+
+      &.full {
+        column-count: 2;
+        column-gap: 8px;
+
+        &.count-1 {
+          column-count: 1;
+        }
+      }
     }
 
     img {
@@ -69,11 +78,17 @@
 
       &.medium {
         img {
-          height: 400px;
+          height: 300px;
         }
       }
 
       &.large {
+        img {
+          height: 400px;
+        }
+      }
+
+      &.full {
         img {
           width: 100%;
         }
@@ -89,8 +104,9 @@
 
       // keep in sync with gridTileMinWidth in RenderSectionImages.svelte
       &.small { --grid-tile-min: 230px; }
-      &.medium { --grid-tile-min: 320px; }
-      &.large { --grid-tile-min: 480px; }
+      &.medium { --grid-tile-min: 260px; }
+      &.large { --grid-tile-min: 320px; }
+      &.full { --grid-tile-min: 480px; }
 
       .grid-rows {
         display: flex;
@@ -111,6 +127,27 @@
 
   }
 
+
+  // the image fits into a square box per size; "full" always takes the full width
+  .image-single {
+    img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: min(var(--image-single-size), 100%);
+      max-height: var(--image-single-size);
+    }
+
+    &.small { --image-single-size: 320px; }
+    &.medium { --image-single-size: 480px; }
+    &.large { --image-single-size: 640px; }
+
+    &.full img {
+      width: 100%;
+      max-width: 100%;
+      max-height: none;
+    }
+  }
 
   .image-grid img {
     width: 100%;
@@ -143,6 +180,11 @@
       }
 
       &.medium img {
+        height: auto;
+        max-height: 300px;
+      }
+
+      &.large img {
         height: auto;
         max-height: 400px;
       }

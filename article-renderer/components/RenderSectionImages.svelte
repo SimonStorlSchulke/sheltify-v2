@@ -8,6 +8,7 @@
 <script lang="ts">
   import LightBox from './shared/LightBox.svelte';
   import type { SectionImages } from 'sheltify-lib/article-types';
+  import type { CmsImagesSize } from 'sheltify-lib/cms-types';
   import { getImageSrc } from '../util';
   import { onMount } from "svelte";
 
@@ -21,9 +22,10 @@
   const images = $derived(() => section.Content.MediaFiles);
   const size = $derived(() => section.Content.Size);
   const layout = $derived(() => section.Content.Layout);
+  const imageSize = $derived<CmsImagesSize>(size() === 'full' ? 'xlarge' : size());
 
   /** Minimum tile width per size for the "grid" layout, in px. */
-  const gridTileMinWidth = { small: 200, medium: 320, large: 480 };
+  const gridTileMinWidth = { small: 200, medium: 260, large: 320, full: 480 };
   const gridGap = 8;
   let gridWidth = $state(0);
 
@@ -157,7 +159,7 @@
           role="none"
           onclick={() => openLightBox(index)}
           loading="lazy"
-          src={getImageSrc(image, size())}
+          src={getImageSrc(image, imageSize)}
           alt={image.Description || image.Title}
         />
       {/each}
@@ -170,7 +172,7 @@
         role="none"
         onclick={() => openLightBox(index)}
         loading="lazy"
-        src={getImageSrc(image, size())}
+        src={getImageSrc(image, imageSize)}
         alt={image.Description || image.Title}
       />
     {/each}
@@ -181,7 +183,7 @@
       <a href={section.Content.Link} rel="noopener noreferrer">
         <img
           loading="lazy"
-          src={getImageSrc(images()[0], size())}
+          src={getImageSrc(images()[0], imageSize)}
           alt={images()[0].Description || images()[0].Title}
         />
       </a>
@@ -190,11 +192,11 @@
         role="none"
         onclick={() => openLightBox(0)}
         loading="lazy"
-        src={getImageSrc(images()[0], size())}
+        src={getImageSrc(images()[0], imageSize)}
         alt={images()[0].Description || images()[0].Title}
       />
     {/if}
   </div>
 {/if}
 
-<LightBox images={images()} previewSize={layout() === 'gallery' ? 'large' : size()} bind:this={lightBox} />
+<LightBox images={images()} previewSize={layout() === 'gallery' ? 'large' : imageSize} bind:this={lightBox} />

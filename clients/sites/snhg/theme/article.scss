@@ -89,6 +89,12 @@
     }
   }
 
+  .section-file {
+    .file {
+      border-radius: 8px;
+    }
+  }
+
   .section-animal-list .animal-list {
     gap: var(--card-gap);
   }

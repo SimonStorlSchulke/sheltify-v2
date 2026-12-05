@@ -98,7 +98,7 @@ export type SectionImages = {
   SectionType: 'image',
   BackgroundColor: string,
   Content: {
-    Size: 'small' | 'medium' | 'large',
+    Size: 'small' | 'medium' | 'large' | 'full',
     Layout: 'vertical' | 'horizontal' | 'grid' | 'gallery' | 'single',
     MediaFiles: CmsImage[],
     Link?: string,
