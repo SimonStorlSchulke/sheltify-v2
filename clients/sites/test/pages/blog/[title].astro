@@ -12,7 +12,7 @@ const {title} = Astro.params;
 const blogEntry = await cms.getBlogEntrybyTitle(cms.decodeTitle(title));
 ---
 
-<TestLayout seo={{ title }}>
+<TestLayout seo={{ title: blogEntry.Title }}>
   {
     blogEntry.Article ?
       <Article article={blogEntry.Article} title={blogEntry.Title} /> :
