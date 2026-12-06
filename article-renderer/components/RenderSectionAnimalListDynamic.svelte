@@ -45,7 +45,7 @@
 
   /** Single stati are toggle buttons, stati of a group are a button group of which one can be active. */
   const statusGroups = $derived(animalStatusGroups(tenantConfig?.AnimalStati)
-    .map(group => group.filter(status => content.FilterStati?.includes(status)))
+    .map(group => group.filter(status => content.FilterStati?.includes(status) && !content.StatusExclude?.includes(status)))
     .filter(group => group.length > 0));
 
   const showPatronsFilter = $derived(content.ShowPatronsFilter && !!tenantConfig?.AnimalFeaturePatrons);

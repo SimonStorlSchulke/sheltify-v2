@@ -2,7 +2,7 @@
 @let config = tenantConfigurationService.config();
 <div class="sui flex-y gap-3">
   <p class="sui text-secondary">
-    Zeigt alle veröffentlichten Tiere mit Artikel an. Besucher der Webseite können die Liste mit den unten gewählten Filtern selbst eingrenzen.
+    Zeigt alle veröffentlichten, vermittelbaren Tiere mit Artikel an (ohne Tiere mit „Keine Adoption“). Besucher der Webseite können die Liste mit den unten gewählten Filtern selbst eingrenzen.
   </p>
 
   @if (animalKinds().length > 1) {
@@ -24,6 +24,18 @@
     [(twoWayModelMulti)]="content.HomeFoundStatusExclude"
     (twoWayModelMultiChange)="changed()"
   />
+
+  @if (animalStati().length) {
+    <app-radio-buttons-input
+      idName="statusExclude"
+      label="Ausgeschlossene Stati"
+      explanation="Tiere mit einem dieser Stati werden nicht in der Liste angezeigt."
+      [options]="animalStati()"
+      [multiSelect]="true"
+      [(twoWayModelMulti)]="content.StatusExclude"
+      (twoWayModelMultiChange)="changed()"
+    />
+  }
 
   <h2>Filter für Besucher</h2>
 

@@ -149,6 +149,8 @@ export type SectionAnimalListDynamic = {
     /** undefined lists all animal kinds */
     AnimalKind: string | undefined,
     HomeFoundStatusExclude: CmsAnimal['HomeFoundStatus'][],
+    /** Animals with any of these stati are not listed */
+    StatusExclude: string[],
     /** Stati offered as filter buttons */
     FilterStati: string[],
     ShowSearch: boolean,

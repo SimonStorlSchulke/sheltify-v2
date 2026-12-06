@@ -118,6 +118,7 @@ export function createEmptySection(SectionType: SectionType): Section {
         Content: {
           AnimalKind: undefined,
           HomeFoundStatusExclude: ['yes'],
+          StatusExclude: [],
           FilterStati: [],
           ShowSearch: true,
           ShowSizeFilter: true,

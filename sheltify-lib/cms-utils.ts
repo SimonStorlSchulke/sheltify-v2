@@ -1,5 +1,6 @@
 import { AnimalListOrder, SectionAnimalListDynamic } from './article-types';
 import { CmsAnimal, CmsImage } from './cms-types';
+import { hasStatus } from './animal-util';
 
 export function sortByPriorityAndUpdatedAt<T extends { Priority: number; UpdatedAt?: string | Date | null }>(entries: T[]) {
   return entries.sort((a, b) => {
@@ -68,10 +69,12 @@ export function sortOrderedAnimalList(order: AnimalListOrder, animals: CmsAnimal
   return [...frontAnimals, ...middleAnimals, ...backAnimals];
 }
 
-/** The animals of a dynamic animal list, before the website visitor filters them. */
+/** The animals of a dynamic animal list, before the website visitor filters them. Animals that can't be adopted are never listed. */
 export function animalListDynamicAnimals(content: SectionAnimalListDynamic['Content'], allAnimals: CmsAnimal[]): CmsAnimal[] {
   const animals = filterPublishedAndHasArticle(allAnimals).filter(animal =>
-    (!content.AnimalKind || animal.AnimalKind === content.AnimalKind)
-    && !content.HomeFoundStatusExclude?.includes(animal.HomeFoundStatus));
+    !animal.NoAdoption
+    && (!content.AnimalKind || animal.AnimalKind === content.AnimalKind)
+    && !content.HomeFoundStatusExclude?.includes(animal.HomeFoundStatus)
+    && !content.StatusExclude?.some(status => hasStatus(animal, status)));
   return sortOrderedAnimalList(content, animals);
 }
