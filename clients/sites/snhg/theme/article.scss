@@ -17,6 +17,23 @@
   font-family: 'Quicksand', 'Helvetica', sans-serif;
   font-weight: 400;
 
+  input[type='text'],
+  input[type='email'],
+  input[type='search'] {
+    border: 1px solid #aaa096;
+    border-radius: 32px;
+    padding: 8px 16px;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    font-family: inherit;
+    transition: border-color 0.35s;
+
+    &:focus {
+      outline: none;
+      border-color: var(--c-primary);
+    }
+  }
+
   .themable-bg-accent-1 {
     background: var(--themable-bg-accent-1);
   }
