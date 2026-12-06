@@ -130,6 +130,12 @@ export function computeAttentionItems(animals: CmsAnimal[], now = new Date()): A
       animals: published.filter(a => !a.Description?.trim()),
     },
     {
+      key: 'dog-no-shoulder-height',
+      label: 'Schulterhöhe nicht angegeben',
+      hint: 'Bei Hunden ist die Größe für viele Interessenten entscheidend.',
+      animals: inCare.filter(a => a.AnimalKind === 'Hund' && !a.ShoulderHeightCm),
+    },
+    {
       key: 'unpublished',
       label: 'Nicht veröffentlicht',
       hint: 'Diese Tiere sind noch nicht auf der Website sichtbar (nicht veröffentlicht oder ohne Artikel).',

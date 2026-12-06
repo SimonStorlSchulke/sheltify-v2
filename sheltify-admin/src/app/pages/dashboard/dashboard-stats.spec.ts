@@ -21,7 +21,7 @@ function animal(overrides: Partial<CmsAnimal> = {}): CmsAnimal {
     Race: '',
     Birthday: {Time: null, Valid: false},
     WeightKg: 0,
-    ShoulderHeightCm: 0,
+    ShoulderHeightCm: 50,
     Castrated: {Bool: false, Valid: false},
     Gender: '',
     Description: 'lieb',
@@ -156,6 +156,11 @@ describe('computeAttentionItems', () => {
     expect(keysOf([animal({HomeFoundStatus: 'reserved', UpdatedAt: new Date('2026-03-01T00:00:00Z')})]))
       .toEqual(['long-reserved']);
     expect(keysOf([animal({UpdatedAt: new Date('2025-06-01T00:00:00Z')})])).toEqual(['stale']);
+  });
+
+  it('flags dogs without shoulder height, but no other kinds', () => {
+    expect(keysOf([animal({ShoulderHeightCm: 0})])).toEqual(['dog-no-shoulder-height']);
+    expect(keysOf([animal({AnimalKind: 'Katze', ShoulderHeightCm: 0})])).toEqual([]);
   });
 
   it('ignores home found animals', () => {

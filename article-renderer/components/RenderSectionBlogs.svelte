@@ -18,7 +18,8 @@
   let selectedCategory = $state('');
 
   let entriesForCategory = $derived.by(() => {
-    const entries = selectedCategory ? section.TempBlogs.filter(blog => blog.Category == selectedCategory) : section.TempBlogs;
+    const blogs = section.TempBlogs ?? [];
+    const entries = selectedCategory ? blogs.filter(blog => blog.Category == selectedCategory) : blogs;
     return section.Content.MaxEntries ? entries.slice(0, section.Content.MaxEntries) : entries;
   });
 
