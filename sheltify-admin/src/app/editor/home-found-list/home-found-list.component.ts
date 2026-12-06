@@ -8,6 +8,7 @@ import { createNewHomeFoundEntry } from '@app/cms-types/cms-type.factory';
 import { HomeFoundEditorComponent } from '@app/editor/home-found-editor/home-found-editor.component';
 import { TextInputModalComponent } from '@app/forms/text-input-modal/text-input-modal.component';
 import { LeftSidebarLayoutComponent } from '@app/layout/left-sidebar-layout/left-sidebar-layout.component';
+import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { HomeFoundService } from '@app/services/home-found.service';
 import { ModalService } from '@app/services/modal.service';
@@ -21,6 +22,7 @@ export const homeFoundResolver: ResolveFn<CmsHomeFoundEntry> = (route: Activated
 @Component({
   selector: 'app-home-found-list',
   imports: [
+    BtIconComponent,
     LeftSidebarLayoutComponent,
     HomeFoundEditorComponent,
     DatePipe,

@@ -1,10 +1,10 @@
 <app-left-sidebar-layout #layout>
   <div class="sidebar">
-    <div class="sui flex-x gap-2">
+    <div class="sui flex-x ai-center gap-2">
       <h1>Blogeinträge</h1>
       <div class="sui grow-1"></div>
       @if (!isReadonly()) {
-        <button data-testid="btn-new-blog" class="primary" (click)="newBlog(); layout.mobileOpen.set(true)">Neuer Post</button>
+        <button data-testid="btn-new-blog" class="primary new-button" (click)="newBlog(); layout.mobileOpen.set(true)"><app-bt-icon name="Plus" size="ms"/>Neuer Post</button>
       }
     </div>
     <br>

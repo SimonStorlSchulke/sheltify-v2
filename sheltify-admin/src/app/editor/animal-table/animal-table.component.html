@@ -8,7 +8,7 @@
 
   <div class="table-toolbar">
     @if (!isReadonly()) {
-      <button (click)="newAnimal()" class="primary sui flex-x gap-2"><app-bt-icon name="Plus"/>Neues Tier</button>
+      <button (click)="newAnimal()" class="primary new-button"><app-bt-icon name="Plus" size="ms"/>Neues Tier</button>
     }
 
     <button class="secondary" (click)="openColumnPicker()">Spalten ({{ visibleColumns().length }}/{{ availableColumns().length }})</button>

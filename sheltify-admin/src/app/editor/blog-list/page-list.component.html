@@ -1,10 +1,10 @@
 <app-left-sidebar-layout #layout>
   <div class="sidebar">
-    <div class="sui flex-x gap-2">
+    <div class="sui flex-x ai-center gap-2">
       <h1>Seiten</h1>
       <div class="sui grow-1"></div>
       @if (!isReadonly()) {
-        <button data-testid="btn-new-page" class="primary" (click)="newPage().then(created => created && layout.mobileOpen.set(true))">Neue Seite</button>
+        <button data-testid="btn-new-page" class="primary new-button" (click)="newPage().then(created => created && layout.mobileOpen.set(true))"><app-bt-icon name="Plus" size="ms"/>Neue Seite</button>
       }
     </div>
     <br>

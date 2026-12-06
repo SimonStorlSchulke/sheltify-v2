@@ -5,7 +5,7 @@
       <div class="title-row">
         <h1>Tiere</h1>
         @if (!isReadonly()) {
-          <button data-testid="btn-new-animal" class="primary new-animal" (click)="newAnimal(); layout.mobileOpen.set(true)">
+          <button data-testid="btn-new-animal" class="primary new-button" (click)="newAnimal(); layout.mobileOpen.set(true)">
             <app-bt-icon name="Plus" size="ms" />Neues Tier
           </button>
         }
