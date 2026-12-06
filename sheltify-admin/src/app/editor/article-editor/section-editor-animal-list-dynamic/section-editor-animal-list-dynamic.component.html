@@ -1,0 +1,116 @@
+@let content = section().Content;
+@let config = tenantConfigurationService.config();
+<div class="sui flex-y gap-3">
+  <p class="sui text-secondary">
+    Zeigt alle veröffentlichten Tiere mit Artikel an. Besucher der Webseite können die Liste mit den unten gewählten Filtern selbst eingrenzen.
+  </p>
+
+  @if (animalKinds().length > 1) {
+    <app-select-input
+      idName="animalKind" label="Tierart"
+      placeholder="alle Tierarten"
+      [options]="animalKinds()"
+      [twoWayModel]="content.AnimalKind"
+      (twoWayModelChange)="content.AnimalKind = $event || undefined; changed()"
+    />
+  }
+
+  <app-radio-buttons-input
+    idName="homeFoundStatusExclude"
+    label="Ausgeschlossene Vermittlungsstati"
+    [options]="['no', 'reserved', 'yes']"
+    [optionTranslations]="['unvermittelt', 'reserviert', 'Zuhause gefunden']"
+    [multiSelect]="true"
+    [(twoWayModelMulti)]="content.HomeFoundStatusExclude"
+    (twoWayModelMultiChange)="changed()"
+  />
+
+  <h2>Filter für Besucher</h2>
+
+  @if (animalStati().length) {
+    <app-radio-buttons-input
+      idName="filterStati"
+      label="Stati als Filter-Knöpfe"
+      explanation="Für jeden gewählten Status wird ein Knopf angezeigt, der die Liste auf Tiere mit diesem Status eingrenzt. Stati, die in den Einstellungen als Gruppe angelegt sind (von denen ein Tier nur einen haben kann), werden als zusammenhängende Knopfgruppe angezeigt."
+      [options]="animalStati()"
+      [multiSelect]="true"
+      [(twoWayModelMulti)]="content.FilterStati"
+      (twoWayModelMultiChange)="changed()"
+    />
+  }
+
+  <div class="sui flex-x gap-4 wrap">
+    <app-checkbox-input
+      idName="showSearch" label="Namenssuche"
+      [showYesNo]="false"
+      [(twoWayModel)]="content.ShowSearch"
+      (twoWayModelChange)="changed()"
+    />
+    <app-checkbox-input
+      idName="showGenderFilter" label="Geschlecht"
+      [showYesNo]="false"
+      [(twoWayModel)]="content.ShowGenderFilter"
+      (twoWayModelChange)="changed()"
+    />
+    <app-checkbox-input
+      idName="showAgeFilter" label="Alter"
+      explanation="Filtert nach dem Geburtsdatum. Tiere ohne eingetragenes Geburtsdatum werden bei aktivem Altersfilter nicht angezeigt."
+      [showYesNo]="false"
+      [(twoWayModel)]="content.ShowAgeFilter"
+      (twoWayModelChange)="changed()"
+    />
+    @if (config?.AnimalFeaturePatrons) {
+      <app-checkbox-input
+        idName="showPatronsFilter" label="Paten gesucht"
+        [showYesNo]="false"
+        [(twoWayModel)]="content.ShowPatronsFilter"
+        (twoWayModelChange)="changed()"
+      />
+    }
+    <app-checkbox-input
+      idName="showSizeFilter" label="Größe"
+      explanation="Filtert nach der Schulterhöhe. Tiere ohne eingetragene Schulterhöhe werden bei aktivem Größenfilter nicht angezeigt."
+      [showYesNo]="false"
+      [(twoWayModel)]="content.ShowSizeFilter"
+      (twoWayModelChange)="changed()"
+    />
+  </div>
+
+  @if (content.ShowSizeFilter) {
+    <div class="sui flex-x gap-3 wrap">
+      <app-number-input
+        idName="sizeSmallMaxCm" label="klein: bis cm"
+        [integer]="true" [max]="200"
+        [twoWayModel]="content.SizeSmallMaxCm"
+        (twoWayModelChange)="setLimit('SizeSmallMaxCm', $event)"
+      />
+      <app-number-input
+        idName="sizeMediumMaxCm" label="mittel: bis cm"
+        explanation="Tiere mit größerer Schulterhöhe gelten als groß."
+        [integer]="true" [max]="200"
+        [twoWayModel]="content.SizeMediumMaxCm"
+        (twoWayModelChange)="setLimit('SizeMediumMaxCm', $event)"
+      />
+    </div>
+  }
+
+  @if (content.ShowAgeFilter) {
+    <div class="sui flex-x gap-3 wrap">
+      <app-number-input
+        idName="ageAdultFromYears" label="Erwachsen: ab Jahren"
+        explanation="Jüngere Tiere gelten als Jungtiere (bei Hunden Welpen, bei Katzen Kitten). Kommawerte sind möglich, z.B. 0,5 für 6 Monate."
+        [max]="30"
+        [twoWayModel]="content.AgeAdultFromYears"
+        (twoWayModelChange)="setLimit('AgeAdultFromYears', $event)"
+      />
+      <app-number-input
+        idName="ageSeniorFromYears" label="Senioren: ab Jahren"
+        [max]="30"
+        [twoWayModel]="content.AgeSeniorFromYears"
+        (twoWayModelChange)="setLimit('AgeSeniorFromYears', $event)"
+      />
+    </div>
+  }
+
+  <app-animal-order-lists [animals]="section().TempAnimals ?? []" [order]="content" (orderChange)="updateAnimals()"/>
+</div>

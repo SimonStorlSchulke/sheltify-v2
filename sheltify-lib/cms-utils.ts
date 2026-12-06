@@ -1,4 +1,4 @@
-import { AnimalsFilter } from './article-types';
+import { AnimalListOrder, SectionAnimalListDynamic } from './article-types';
 import { CmsAnimal, CmsImage } from './cms-types';
 
 export function sortByPriorityAndUpdatedAt<T extends { Priority: number; UpdatedAt?: string | Date | null }>(entries: T[]) {
@@ -47,23 +47,31 @@ export function collectCmsImageGuidsDeep<T>(input: T): string[] {
 }
 
 
-export function sortOrderedAnimalList(filter: AnimalsFilter, animals: CmsAnimal[]): CmsAnimal[] {
+export function sortOrderedAnimalList(order: AnimalListOrder, animals: CmsAnimal[]): CmsAnimal[] {
   const frontAnimals: CmsAnimal[] = [];
   const backAnimals: CmsAnimal[] = [];
 
-  for (const id of filter.AnimalIdsFront ?? []) {
+  for (const id of order.AnimalIdsFront ?? []) {
     const animal = animals.find(animal => animal.ID === id);
     if (animal) frontAnimals.push(animal);
   }
 
-  for (const id of filter.AnimalIdsBack ?? []) {
+  for (const id of order.AnimalIdsBack ?? []) {
     const animal = animals.find(animal => animal.ID === id);
     if (animal) backAnimals.push(animal);
   }
 
-  const middleAnimals = animals.filter(a => !filter.AnimalIdsFront?.includes(a.ID) && !filter.AnimalIdsBack?.includes(a.ID));
+  const middleAnimals = animals.filter(a => !order.AnimalIdsFront?.includes(a.ID) && !order.AnimalIdsBack?.includes(a.ID));
 
   sortByPriorityAndUpdatedAt(middleAnimals);
 
   return [...frontAnimals, ...middleAnimals, ...backAnimals];
+}
+
+/** The animals of a dynamic animal list, before the website visitor filters them. */
+export function animalListDynamicAnimals(content: SectionAnimalListDynamic['Content'], allAnimals: CmsAnimal[]): CmsAnimal[] {
+  const animals = filterPublishedAndHasArticle(allAnimals).filter(animal =>
+    (!content.AnimalKind || animal.AnimalKind === content.AnimalKind)
+    && !content.HomeFoundStatusExclude?.includes(animal.HomeFoundStatus));
+  return sortOrderedAnimalList(content, animals);
 }

@@ -10,6 +10,7 @@ export const sectionLabels = new Map<SectionType, string>([
   ['video', 'Videosektion'],
   ['html', 'HTML'],
   ['animal-list', 'Tierliste (statisch)'],
+  ['animal-list-dynamic', 'Tierliste (dynamisch)'],
   ['separator-x', 'Trenner'],
   ['spacer', 'Abstand'],
   ['hero', 'Hero'],

@@ -4,7 +4,6 @@ import RenderSectionSponsor from 'article-renderer/components/special-sections/m
 import RenderSectionTierlisteHunde from 'article-renderer/components/special-sections/mft/RenderSectionTierlisteHunde.svelte';
 import RenderSectionTierlisteAuswahl from 'article-renderer/components/special-sections/mft/RenderSectionTierlisteAuswahl.svelte';
 import RenderSectionTierlisteKatzen from 'article-renderer/components/special-sections/mft/RenderSectionTierlisteKatzen.svelte';
-import RenderSectionHhgHundeliste from 'article-renderer/components/special-sections/hhg/RenderSectionHhgHundeliste.svelte';
 
 interface Props {
   section: SectionSpecial;
@@ -20,4 +19,3 @@ const tenant = import.meta.env.TENANT
 {section.Content.Type === 'Tierliste - Auswahl' && (<RenderSectionTierlisteAuswahl section={section}/>)}
 {section.Content.Type === 'Tierliste - Hunde' && (<RenderSectionTierlisteHunde section={section} client:load/>)}
 {section.Content.Type === 'Tierliste - Katzen' && (<RenderSectionTierlisteKatzen section={section} client:load/>)}
-{section.Content.Type === 'Dynamische Hundeliste' && (<RenderSectionHhgHundeliste section={section} client:load/>)}

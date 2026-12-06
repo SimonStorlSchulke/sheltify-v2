@@ -1,0 +1,27 @@
+@let animalLists = lists();
+<h2>Reihenfolge <button class="small secondary questionmark" type="button" (click)="showExplanation()"><span>?</span></button></h2>
+<div class="lists sui flex-y gap-1">
+  @for (list of listDefinitions; track list.id) {
+    <b>{{ list.label }}</b>
+    <div
+      class="droplist"
+      [id]="list.id"
+      cdkDropList
+      cdkDropListOrientation="mixed"
+      [cdkDropListSortingDisabled]="list.id === 'middle'"
+      [cdkDropListData]="animalLists[list.id]"
+      [cdkDropListConnectedTo]="list.connectedTo"
+      (cdkDropListDropped)="drop($event)">
+      @for (animal of animalLists[list.id]; track animal.ID) {
+        <div class="animal-mini-card" cdkDrag>
+          <img [cmsImage]="animal.Portrait!">
+          <span>{{ animal.Name }}</span>
+          <a class="open-animal" [routerLink]="['/tiere', animal.ID]" target="_blank" rel="noopener"
+             title="Tier in neuem Tab bearbeiten" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
+            <app-bt-icon name="BoxArrowUpRight" size="s"/>
+          </a>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -63,3 +63,11 @@ export function isAnimalHomeFoundBetween(animal: CmsAnimal, from: string | undef
 export function hasStatus(animal: CmsAnimal, status: string) {
   return animal.Status.split(',').includes(status)
 }
+
+/** AnimalStati of the tenant configuration is a comma separated list. Stati joined by "|" form a group of which an
+ * animal can have only one, e.g. "Notfall,In Spaichingen|In Rumänien" -> [["Notfall"], ["In Spaichingen", "In Rumänien"]]. */
+export function animalStatusGroups(animalStati: string | undefined): string[][] {
+  return (animalStati ?? '').split(',')
+    .map(entry => entry.split('|').map(status => status.trim()).filter(status => status))
+    .filter(group => group.length > 0);
+}

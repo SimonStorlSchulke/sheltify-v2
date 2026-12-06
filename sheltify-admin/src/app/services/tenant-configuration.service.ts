@@ -3,6 +3,7 @@ import { distinctUntilChanged, filter, firstValueFrom, map, of, tap } from 'rxjs
 import { AuthService } from '@app/services/auth.service';
 import { CmsTenantConfiguration, SpecialArticleSections } from 'sheltify-lib/cms-types';
 import { CmsRequestService } from '@app/services/cms-request.service';
+import { animalStatusGroups } from 'sheltify-lib/animal-util';
 
 @Service()
 export class TenantConfigurationService {
@@ -66,12 +67,8 @@ export class TenantConfigurationService {
     return (await this.animalStatusGroups()).flat();
   }
 
-  /** AnimalStati is a comma separated list. Stati joined by "|" form a group of which an animal can have only one,
-   * e.g. "Notfall,In Spaichingen|In Rumänien" -> [["Notfall"], ["In Spaichingen", "In Rumänien"]]. */
   async animalStatusGroups(): Promise<string[][]> {
-    return (await this.stringValueToArray('AnimalStati'))
-      .map(entry => entry.split('|').map(status => status.trim()).filter(status => status))
-      .filter(group => group.length > 0);
+    return animalStatusGroups((await firstValueFrom(this.getOrLoad()))?.AnimalStati);
   }
 
   async providedArticleThemeUrl(): Promise<string> {

@@ -7,7 +7,7 @@ import { AuthService } from '@app/services/auth.service';
 import { sectionLabels } from '@app/services/article-renderer';
 
 /** Section types that cannot be placed inside a column. */
-export const typesNotAllowedInColumns: SectionType[] = ['columns', 'animal-list', 'animal-updates'];
+export const typesNotAllowedInColumns: SectionType[] = ['columns', 'animal-list', 'animal-list-dynamic', 'animal-updates'];
 
 @Service()
 export class ArticleEditorService {

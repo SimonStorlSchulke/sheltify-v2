@@ -4,6 +4,7 @@ import { SectionEditorTileLink } from '@app/editor/article-editor/section-editor
 import { SectionEditorTeamMember } from '@app/editor/article-editor/section-editor-team-member/section-editor-team-member.component';
 import { Section } from 'sheltify-lib/article-types';
 import { SectionEditorAnimalListComponent } from '@app/editor/article-editor/section-editor-animal-list/section-editor-animal-list.component';
+import { SectionEditorAnimalListDynamicComponent } from '@app/editor/article-editor/section-editor-animal-list-dynamic/section-editor-animal-list-dynamic.component';
 import { SectionEditorAnimalUpdatesComponent } from '@app/editor/article-editor/section-editor-animal-updates/section-editor-animal-updates.component';
 import { SectionEditorBlogsComponent } from '@app/editor/article-editor/section-editor-blogs/section-editor-blogs.component';
 import { SectionEditorColumnsComponent } from '@app/editor/article-editor/section-editor-columns/section-editor-columns.component';
@@ -24,6 +25,7 @@ import { SectionEditorSocialLinksComponent } from '../../section-editor-social-l
   selector: 'app-section-editor-all-sections',
   imports: [
     SectionEditorAnimalListComponent,
+    SectionEditorAnimalListDynamicComponent,
     SectionEditorColumnsComponent,
     SectionEditorHeroComponent,
     SectionEditorHtmlComponent,

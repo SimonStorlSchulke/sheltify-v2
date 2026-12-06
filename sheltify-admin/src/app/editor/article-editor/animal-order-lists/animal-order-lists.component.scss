@@ -1,9 +1,5 @@
 @use "colors" as *;
 
-.found-animals {
-  width: 200px;
-}
-
 .animal-mini-card {
   width: 128px;
   height: 128px;
@@ -88,4 +84,8 @@
   opacity: .25;
   width: 128px;
   height: 128px;
+}
+
+.lists b:not(:first-child) {
+  margin-top: 1rem;
 }

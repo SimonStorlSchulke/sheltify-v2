@@ -44,6 +44,7 @@ import {
   bootstrapPersonBadge,
   bootstrapStars,
   bootstrapGrid,
+  bootstrapFunnel,
   bootstrapScissors,
   bootstrapCopy,
   bootstrapArrowClockwise,
@@ -99,6 +100,7 @@ export type IconName =
   | 'PersonBadge'
   | 'Stars'
   | 'Grid'
+  | 'Funnel'
   | 'Scissors'
   | 'Copy'
   | 'ArrowClockwise'
@@ -158,6 +160,7 @@ export type IconName =
       bootstrapPersonBadge,
       bootstrapStars,
       bootstrapGrid,
+      bootstrapFunnel,
       bootstrapScissors,
       bootstrapCopy,
       bootstrapArrowClockwise,

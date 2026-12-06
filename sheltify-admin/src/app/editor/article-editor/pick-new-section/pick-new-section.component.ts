@@ -23,7 +23,7 @@ export class PickNewSectionComponent extends FinishableDialog<SectionType | Sect
   readonly sectionGroups: SectionGroup[] = [
     { label: 'Text & Layout', types: ['title', 'text', 'columns', 'separator-x', 'spacer', 'html'] },
     { label: 'Medien', types: ['image', 'video', 'hero', 'file'] },
-    { label: 'Tiere', types: ['animal-list', 'home-found', 'home-found-feedback', 'animal-updates'] },
+    { label: 'Tiere', types: ['animal-list', 'animal-list-dynamic', 'home-found', 'home-found-feedback', 'animal-updates'] },
     { label: 'Sonstiges', types: ['form', 'blogs', 'team-member', 'tile-link', 'social-links'] },
   ];
 
@@ -39,6 +39,7 @@ export class PickNewSectionComponent extends FinishableDialog<SectionType | Sect
     'hero': 'Images',
     'file': 'FileEarmarkArrowDown',
     'animal-list': 'Grid',
+    'animal-list-dynamic': 'Funnel',
     'home-found': 'HouseHeart',
     'home-found-feedback': 'ChatQuote',
     'animal-updates': 'Megaphone',

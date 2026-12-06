@@ -43,6 +43,10 @@
       <!--suppress AngularUndefinedBinding -->
       <section-animal-list [section]="sectionVal"/>
     }
+    @case ('animal-list-dynamic') {
+      <!--suppress AngularUndefinedBinding -->
+      <section-animal-list-dynamic [section]="sectionVal" [tenantConfig]="tenantConfig()"/>
+    }
     @case ('animal-updates') {
       <!--suppress AngularUndefinedBinding -->
       <section-animal-updates [section]="sectionVal"/>
@@ -97,10 +101,6 @@
         @case ('Tierliste - Auswahl') {
           <!--suppress AngularUndefinedBinding -->
           <section-special-mft-tierliste-auswahl [section]="sectionVal"/>
-        }
-        @case ('Dynamische Hundeliste') {
-          <!--suppress AngularUndefinedBinding -->
-          <section-special-hhg-hundeliste [section]="sectionVal"/>
         }
         @default {
           <span class="sui text-secondary">Spezlaisektion <b>'{{ sectionVal.Content.Type }}'</b>. Diese Sektion ist speziell auf die Webseite einer bestimmten Organisation zugeschnitten und hat hier daher keine Vorschau.</span>

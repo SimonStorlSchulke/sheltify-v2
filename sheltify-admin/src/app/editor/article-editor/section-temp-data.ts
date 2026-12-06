@@ -1,6 +1,7 @@
 import { firstValueFrom } from 'rxjs';
 import { Section } from 'sheltify-lib/article-types';
 import { animalsByArticleId, isAnimalHomeFoundBetween } from 'sheltify-lib/animal-util';
+import { animalListDynamicAnimals } from 'sheltify-lib/cms-utils';
 import { CmsRequestService } from '@app/services/cms-request.service';
 
 /**
@@ -13,6 +14,11 @@ export async function loadSectionTempData(section: Section, cmsRequestService: C
     case 'animal-list':
       section.TempFoundAnimals = await firstValueFrom(cmsRequestService.getFilteredAnimals(section.Content));
       return true;
+    case 'animal-list-dynamic': {
+      const animals = (await firstValueFrom(cmsRequestService.getAnimals())).results ?? [];
+      section.TempAnimals = animalListDynamicAnimals(section.Content, animals);
+      return true;
+    }
     case 'animal-updates':
       section.TempAnimalsByArticle = animalsByArticleId(await firstValueFrom(cmsRequestService.getAnimalUpdates(section.Content.days)));
       return true;
@@ -32,18 +38,6 @@ export async function loadSectionTempData(section: Section, cmsRequestService: C
         .flatMap(column => column.Sections)
         .map(columnSection => loadSectionTempData(columnSection, cmsRequestService)));
       return loaded.includes(true);
-    }
-    case 'special': {
-      if (section.Content.Type === 'Dynamische Hundeliste') {
-        const animals = await firstValueFrom(cmsRequestService.getAnimals());
-        section.TempData = {
-          allAnimals: animals.results,
-          allAnimalsByArticle: animalsByArticleId(animals.results ?? [])
-        }
-
-        return true;
-      }
-      return false;
     }
     default:
       return false;

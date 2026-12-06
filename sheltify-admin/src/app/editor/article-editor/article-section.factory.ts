@@ -111,6 +111,28 @@ export function createEmptySection(SectionType: SectionType): Section {
         },
         TempFoundAnimals: [],
       };
+    case 'animal-list-dynamic':
+      return {
+        SectionType,
+        BackgroundColor: '',
+        Content: {
+          AnimalKind: undefined,
+          HomeFoundStatusExclude: ['yes'],
+          FilterStati: [],
+          ShowSearch: true,
+          ShowSizeFilter: true,
+          SizeSmallMaxCm: 40,
+          SizeMediumMaxCm: 55,
+          ShowGenderFilter: true,
+          ShowAgeFilter: true,
+          AgeAdultFromYears: 1,
+          AgeSeniorFromYears: 7,
+          ShowPatronsFilter: true,
+          AnimalIdsFront: [],
+          AnimalIdsBack: [],
+        },
+        TempAnimals: [],
+      };
     case 'home-found':
       return {
         SectionType,

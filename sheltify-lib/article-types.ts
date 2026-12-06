@@ -1,6 +1,6 @@
 import { CmsAnimal, CmsBlogEntry, CmsHomeFoundEntry, CmsImage, CmsType, SqlNullTime } from './cms-types';
 
-export const SectionTypes = ['title', 'text', 'video', 'image', 'hero', 'animal-list', 'html', 'separator-x', 'home-found', 'home-found-feedback', 'columns', 'form', 'file', 'animal-updates', 'special', 'blogs', 'team-member', 'spacer', 'tile-link', 'social-links'] as const;
+export const SectionTypes = ['title', 'text', 'video', 'image', 'hero', 'animal-list', 'animal-list-dynamic', 'html', 'separator-x', 'home-found', 'home-found-feedback', 'columns', 'form', 'file', 'animal-updates', 'special', 'blogs', 'team-member', 'spacer', 'tile-link', 'social-links'] as const;
 
 export type SectionType = (typeof SectionTypes)[number];
 
@@ -22,6 +22,7 @@ export type Section =
   | SectionTitle
   | SectionVideo
   | SectionAnimalList
+  | SectionAnimalListDynamic
   | SectionHtml
   | SectionSeparatorX
   | SectionSpacer
@@ -134,6 +135,40 @@ export type SectionAnimalList = {
   TempFoundAnimals: CmsAnimal[],
 };
 
+/** Order of explicitly placed animals in an animal list. The other animals are sorted automatically in between. */
+export type AnimalListOrder = {
+  AnimalIdsFront: string[],
+  AnimalIdsBack: string[],
+};
+
+/** Lists the animals of one kind, which website visitors can filter themselves. */
+export type SectionAnimalListDynamic = {
+  SectionType: 'animal-list-dynamic',
+  BackgroundColor: string,
+  Content: AnimalListOrder & {
+    /** undefined lists all animal kinds */
+    AnimalKind: string | undefined,
+    HomeFoundStatusExclude: CmsAnimal['HomeFoundStatus'][],
+    /** Stati offered as filter buttons */
+    FilterStati: string[],
+    ShowSearch: boolean,
+    ShowSizeFilter: boolean,
+    /** Shoulder height up to which an animal counts as small */
+    SizeSmallMaxCm: number,
+    /** Shoulder height up to which an animal counts as medium, larger ones count as large */
+    SizeMediumMaxCm: number,
+    ShowGenderFilter: boolean,
+    ShowAgeFilter: boolean,
+    /** Age in years from which an animal counts as adult, younger ones count as young */
+    AgeAdultFromYears: number,
+    /** Age in years from which an animal counts as senior */
+    AgeSeniorFromYears: number,
+    /** Only shown if the tenant has AnimalFeaturePatrons */
+    ShowPatronsFilter: boolean,
+  },
+  TempAnimals: CmsAnimal[],
+};
+
 export type SectionAnimalUpdates = {
   SectionType: 'animal-updates',
   BackgroundColor: string,
@@ -222,13 +257,11 @@ export type AnimalsFilter = {
   StatusInclude: string[],
   StatusExclude: string[],
   HomeFoundStatusExclude?: CmsAnimal['HomeFoundStatus'][],
-  AnimalIdsFront: string[],
-  AnimalIdsBack: string[],
   Gender: 'male' | 'female' | 'both',
   NoAdoption?: 'yes' | 'no' | 'both',
   InGermany: boolean | undefined,
   Names: string | undefined,
-}
+} & AnimalListOrder
 
 export type SectionVideo = {
   SectionType: 'video',
