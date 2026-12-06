@@ -1,0 +1,9 @@
+@media (max-width: 600px) {
+  .animal-list-dynamic .filters.sui {
+    gap: 6px;
+
+    input[type='text'] {
+      width: 100%;
+    }
+  }
+}
