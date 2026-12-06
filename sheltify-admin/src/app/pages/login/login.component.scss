@@ -1,3 +1,55 @@
-.form-region {
-  width: clamp(120px, 80%, 800px);
+@use "colors" as *;
+
+.login-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.login-card {
+  width: min(340px, 100%);
+  padding: 32px 28px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 4px 24px #61432f1f;
+  box-sizing: border-box;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+
+  img {
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #61432f26;
+  }
+
+  h1 {
+    margin: 0;
+    text-align: center;
+  }
+}
+
+.legal {
+  font-size: 0.85em;
+  color: $neutral700;
+}
+
+input {
+  width: 100%;
+  box-sizing: border-box;
+  border-color: $neutral200;
+}
+
+button {
+  margin-top: 8px;
+  padding: 0.6em 1.2em;
 }

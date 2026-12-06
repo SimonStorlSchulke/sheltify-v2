@@ -1,7 +1,9 @@
 <div class="sui flex-y">
   <div class="sui flex-x" style="height: 100dvh">
     <app-loader/>
-    <app-sidebar/>
+    @if (isLoggedIn()) {
+      <app-sidebar/>
+    }
     <div class="sui flex-y grow-1">
       <main class="sui grow-1">
         <router-outlet/>

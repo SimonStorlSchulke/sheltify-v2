@@ -1,17 +1,23 @@
 import { Service, signal, inject, Renderer2, isDevMode } from '@angular/core';
-import { firstValueFrom, of, tap } from 'rxjs';
+import { distinctUntilChanged, filter, firstValueFrom, map, of, tap } from 'rxjs';
+import { AuthService } from '@app/services/auth.service';
 import { CmsTenantConfiguration, SpecialArticleSections } from 'sheltify-lib/cms-types';
 import { CmsRequestService } from '@app/services/cms-request.service';
 
 @Service()
 export class TenantConfigurationService {
   private cmsRequestService = inject(CmsRequestService);
+  private authService = inject(AuthService);
 
 
   needsRebuild = signal(false);
 
   constructor() {
-    this.reloadConfig();
+    this.authService.user$.pipe(
+      map(user => user?.ID),
+      distinctUntilChanged(),
+      filter(userId => !!userId),
+    ).subscribe(() => this.reloadConfig());
 
     /* to avoid reloading the config everytime we modify any data, we copy what the backend does here. This is currently
      only used for visual feedback - once it gets used for anything more critical, this might need to be reevaluated */

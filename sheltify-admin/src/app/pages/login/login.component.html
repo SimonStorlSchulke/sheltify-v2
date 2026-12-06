@@ -1,34 +1,16 @@
-<div class="container sui p-3">
-  <h1 class="title">Einloggen</h1>
-
-  <form class="sui flex-y gap-2" (submit)="$event.preventDefault(); onLogin(userIdInput.value, passwordInput.value)">
-    <div class="sui form-field">
-      <div class="sui has-icons-left has-icons-right">
-        <input id="username" #userIdInput class="input" type="text" placeholder="Nutzername" autocomplete="username">
-        <span class="icon is-small is-left">
-      <i class="fas fa-envelope"></i>
-    </span>
-        <span class="icon is-small is-right">
-      <i class="fas fa-exclamation-triangle"></i>
-    </span>
-      </div>
+<div class="login-page">
+  <div class="login-card">
+    <div class="brand">
+      <img src="assets/favicon.svg" alt="" width="56" height="56">
+      <h1>Sheltify Editor</h1>
     </div>
 
-    <div class="sui form-field">
-      <div class="sui form-control has-icons-left has-icons-right">
-        <input #passwordInput id="password" class="input" type="password" placeholder="Passwort" autocomplete="current-password">
-        <span class="icon is-small is-left">
-      <i class="fas fa-envelope"></i>
-    </span>
-        <span class="icon is-small is-right">
-      <i class="fas fa-exclamation-triangle"></i>
-    </span>
-      </div>
-    </div>
+    <form class="sui flex-y gap-2" (submit)="$event.preventDefault(); onLogin(userIdInput.value, passwordInput.value)">
+      <input id="username" #userIdInput type="text" placeholder="Nutzername" aria-label="Nutzername" autocomplete="username">
+      <input id="password" #passwordInput type="password" placeholder="Passwort" aria-label="Passwort" autocomplete="current-password">
+      <button id="login" type="submit" class="button primary">Einloggen</button>
+    </form>
+  </div>
 
-    <div>
-     <button id="login" type="submit" class="button primary">login</button>
-    </div>
-  </form>
+  <a class="legal" href="https://s3dev.de/impressum/" target="_blank" rel="noopener">Impressum</a>
 </div>
-

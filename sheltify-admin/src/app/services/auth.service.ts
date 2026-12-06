@@ -70,6 +70,7 @@ export class AuthService {
   }
 
   logout() {
+    this._user$.next(null);
     return this.httpClient.get<CmsUser>(CmsRequestService.adminApiUrl + "logout", { withCredentials: true }).subscribe(response => {
         console.log(response)
       });

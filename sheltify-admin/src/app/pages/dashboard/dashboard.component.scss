@@ -9,6 +9,8 @@
 
 .dashboard {
   max-width: 1400px;
+  min-height: 100%;
+  box-sizing: border-box;
 }
 
 .site-link {
@@ -17,6 +19,16 @@
   gap: 4px;
   align-self: flex-start;
   color: $primary-d1;
+}
+
+.legal {
+  margin-top: auto;
+  align-self: flex-end;
+  font-size: 0.85em;
+
+  a {
+    color: $neutral700;
+  }
 }
 
 .layout {

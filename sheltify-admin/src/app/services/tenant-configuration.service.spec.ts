@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of, Subject } from 'rxjs';
 import { CmsTenantConfiguration } from 'sheltify-lib/cms-types';
+import { AuthService } from './auth.service';
 import { CmsRequestService } from './cms-request.service';
 import { TenantConfigurationService } from './tenant-configuration.service';
 
@@ -16,6 +17,9 @@ describe('TenantConfigurationService', () => {
           getTenantConfiguration: () => of({ NeedsRebuild: false, ...config }),
           postPatchOrDeleteCalled$,
         },
+      }, {
+        provide: AuthService,
+        useValue: { user$: of({ ID: 'user' }) },
       }],
     });
     return TestBed.inject(TenantConfigurationService);
