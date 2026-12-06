@@ -1,28 +1,31 @@
 @let editorOpened = selectedAnimal() !== null;
 <app-left-sidebar-layout #layout>
   <div class="sidebar fixed-width">
-    <div class="sui flex-x">
-      <h1>Tiere</h1>
-      <div class="sui grow-1"></div>
-      @if (!isReadonly()) {
-        <button data-testid="btn-new-animal" class="primary" (click)="newAnimal(); layout.mobileOpen.set(true)">Neues Tier</button>
+    <div class="list-header">
+      <div class="title-row">
+        <h1>Tiere</h1>
+        @if (!isReadonly()) {
+          <button data-testid="btn-new-animal" class="primary new-animal" (click)="newAnimal(); layout.mobileOpen.set(true)">
+            <app-bt-icon name="Plus" size="ms" />Neues Tier
+          </button>
+        }
+      </div>
+
+      @if(this.animalKinds().length > 2) { <!-- 2 because 'alle' is an option -->
+        <app-radio-buttons-input idName="selectedAnimalKind" [(twoWayModel)]="selectedAnimalKind" label="" [options]="animalKinds()" />
       }
+
+      <input
+        class="animal-search"
+        type="search"
+        placeholder="Name suchen …"
+        aria-label="Tiere nach Name suchen"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      >
+
+      <app-animal-filter [(filter)]="filter" />
     </div>
-
-    @if(this.animalKinds().length > 2) { <!-- 2 because 'alle' is an option -->
-      <app-radio-buttons-input idName="selectedAnimalKind" [(twoWayModel)]="selectedAnimalKind" label="" [options]="animalKinds()" />
-    }
-
-    <input
-      class="animal-search"
-      type="search"
-      placeholder="Suche"
-      aria-label="Tiere nach Name suchen"
-      [value]="search()"
-      (input)="search.set($any($event.target).value)"
-    >
-
-    <app-animal-filter [(filter)]="filter" />
 
     <div class="animals list sui flex-x ai-start wrap gap-4">
       <table>
