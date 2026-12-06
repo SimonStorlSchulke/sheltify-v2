@@ -240,6 +240,11 @@ func FindUnlinkedMediaFiles(tenant string) ([]shtypes.MediaFile, error) {
 		Where("t.portrait_id IS NULL").
 		Where("tc.id IS NULL").
 		Where("be.thumbnail_id IS NULL").
+		Where(`NOT EXISTS (
+			SELECT 1 FROM home_found_entries h
+			WHERE h.tenant_id = media_files.tenant_id
+			AND jsonb_path_exists(h.content::jsonb, '$.MediaFiles[*].ID ? (@ == $id)', jsonb_build_object('id', media_files.id::text))
+		)`).
 		Find(&mediaFiles).Error
 
 	if err != nil {
