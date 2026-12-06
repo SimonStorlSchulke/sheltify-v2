@@ -82,6 +82,16 @@
   margin-top: 4px;
   margin-bottom: 4px;
 }
+@media (max-width: 600px) {
+  .themable.article button,
+  .themable.article .article-button,
+  .snhg-footer button {
+    padding: 6px 12px;
+    font-size: 0.95rem;
+    margin-top: 2px;
+    margin-bottom: 2px;
+  }
+}
 .themable.article button:disabled,
 .themable.article .article-button:disabled,
 .snhg-footer button:disabled {
@@ -162,6 +172,41 @@
   filter: saturate(1.5);
 }
 
+.themable.article .button-group {
+  display: inline-flex;
+}
+.themable.article .button-group button {
+  margin-left: 0;
+  margin-right: 0;
+  border-radius: 0;
+  background: #aaa096;
+  color: #fff;
+}
+.themable.article .button-group button:hover {
+  background: #ffdb7e;
+  color: #000;
+}
+.themable.article .button-group button.active {
+  background: var(--c-primary);
+  color: #fff;
+}
+.themable.article .button-group button.active:hover {
+  background: var(--c-primary-h);
+  color: #000;
+}
+.themable.article .button-group button + button {
+  border-left: 1px solid rgba(255, 255, 255, 0.5333333333);
+}
+.themable.article .button-group button:first-child {
+  border-radius: 32px 0 0 32px;
+}
+.themable.article .button-group button:last-child {
+  border-radius: 0 32px 32px 0;
+}
+.themable.article .button-group button:only-child {
+  border-radius: 32px;
+}
+
 @font-face {
   font-display: swap;
   font-family: "Poppins";
@@ -204,6 +249,32 @@
   color: var(--c-text);
   font-family: "Quicksand", "Helvetica", sans-serif;
   font-weight: 400;
+}
+.themable.article input[type=text],
+.themable.article input[type=email],
+.themable.article input[type=search] {
+  border: 1px solid #aaa096;
+  border-radius: 32px;
+  padding: 8px 16px;
+  margin-top: 4px;
+  margin-bottom: 4px;
+  font-family: inherit;
+  transition: border-color 0.35s;
+}
+@media (max-width: 600px) {
+  .themable.article input[type=text],
+  .themable.article input[type=email],
+  .themable.article input[type=search] {
+    padding: 6px 14px;
+    margin-top: 2px;
+    margin-bottom: 2px;
+  }
+}
+.themable.article input[type=text]:focus,
+.themable.article input[type=email]:focus,
+.themable.article input[type=search]:focus {
+  outline: none;
+  border-color: var(--c-primary);
 }
 .themable.article .themable-bg-accent-1 {
   background: var(--themable-bg-accent-1);
@@ -260,6 +331,9 @@
   font-weight: 800;
   left: 20px;
   font-size: 60px;
+}
+.themable.article .section-file .file {
+  border-radius: 8px;
 }
 .themable.article .section-animal-list .animal-list {
   gap: var(--card-gap);
