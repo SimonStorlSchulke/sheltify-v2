@@ -1,10 +1,14 @@
 <script lang="ts">
+  import Image from 'article-renderer/components/shared/Image.svelte';
+  import LightBox from 'article-renderer/components/shared/LightBox.svelte';
   import SvgIcon from 'article-renderer/components/shared/SvgIcon.svelte';
   import { getImageSrc } from '@shared/cms/cms-image.ts';
   import type { CmsAnimal } from 'sheltify-lib/cms-types.ts';
   import { hasStatus, isLookingForPatrons } from 'sheltify-lib/animal-util.ts';
 
   let {animal, compact = false}: { animal: CmsAnimal, compact?: boolean } = $props();
+
+  let lightBox: LightBox;
 
   function getAgeString(animal: CmsAnimal): string {
     if (!animal.Birthday?.Valid) return 'Unbekannt';
@@ -53,7 +57,7 @@
 <article class="themable cv" class:compact id="tier-{animal.ID}">
   <div class="cv-body">
     {#if animal.Portrait}
-      <img class="cv-img" loading="lazy" alt={animal.Name} src={getImageSrc(animal.Portrait, 'medium')}>
+      <img onclick={() =>  lightBox.open(0)} class="cv-img" loading="lazy" alt={animal.Name} src={getImageSrc(animal.Portrait, 'medium')}>
     {/if}
     <div class="cv-content">
       <svelte:element this={compact ? 'h2' : 'h1'} class="cv-name">
@@ -114,6 +118,11 @@
     </div>
   </div>
 </article>
+
+{#if animal.Portrait}
+  <LightBox images={[animal.Portrait]} previewSize={'medium'} bind:this={lightBox} />
+{/if}
+
 
 <style>
   .cv {

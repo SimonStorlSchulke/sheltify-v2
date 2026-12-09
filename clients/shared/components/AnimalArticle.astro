@@ -36,12 +36,12 @@ const columns = visibleAnimals.length === 3 ? 3 : 2;
       </div>
       <div class="cv-list" style={`--cv-columns: ${columns}`}>
         {visibleAnimals.map(animal => (
-          <AnimalCV animal={animal} compact={true}/>
+          <AnimalCV animal={animal} compact={true} client:load/>
         ))}
       </div>
     </>
   ) : visibleAnimals.map(animal => (
-    <AnimalCV animal={animal}/>
+    <AnimalCV animal={animal} client:load/>
   ))}
 </div>
 
