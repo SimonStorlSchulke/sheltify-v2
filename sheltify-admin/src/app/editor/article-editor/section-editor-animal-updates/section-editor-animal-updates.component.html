@@ -1,7 +1,7 @@
+<p>In diesem Bereich werden die zuletzt bearbeiteten Tierartikel, mitsamt dem beim Speichern angegebenen Update Textes angezeigt.</p><br>
 <div class="sui flex-x gap-2" (input)="onInput.next()">
-
   <app-number-input
-    idName="amount" label="Tage"
+    idName="amount" label="Updates der letzten x Tage"
     [(twoWayModel)]="section().Content.days"
     [integer]="true" [max]="365"
   />
