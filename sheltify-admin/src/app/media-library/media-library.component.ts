@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, output, P
 import { FormsModule } from '@angular/forms';
 import { LoaderService } from '@app/layout/loader/loader.service';
 import { FileDropDirective } from '@app/media-library/file-drop.directive';
+import { pickFiles } from '@app/media-library/pick-files';
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
 import { ImageEditorComponent } from '@app/media-library/image-editor/image-editor.component';
 import { MediaEntryComponent } from '@app/media-library/media-entry/media-entry.component';
@@ -266,11 +267,8 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
   }
 
   async uploadImages() {
-    const fileInput = document.createElement('input');
-    fileInput.type = 'file';
-    fileInput.multiple = true;
-    fileInput.click();
-    fileInput.onchange = () => this.onFilesDropped(fileInput.files!);
+    const files = await pickFiles({ multiple: true });
+    if (files) await this.onFilesDropped(files);
   }
 
   async onFilesDropped(files: FileList) {
@@ -312,7 +310,12 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
       this.refreshImages.update(i => i + 1);
       this.selectedImageIds.set(imageIds);
       this.activeImageId.set(uploadedImages.length === 1 ? uploadedImages[0].ID : "");
+    } catch (error) {
+      console.error(error);
+      this.refreshImages.update(i => i + 1);
+      this.alertService.openAlert('Fehler', 'Nicht alle Dateien konnten hochgeladen werden.');
     } finally {
+      this.pendingUploadsNumber.set(0);
       this.loaderService.unsetLoading('Dateien hochladen...');
     }
   }

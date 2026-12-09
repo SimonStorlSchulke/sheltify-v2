@@ -1,9 +1,10 @@
-import { Service, signal } from '@angular/core';
+import { Service } from '@angular/core';
 import { isSvgFileName } from 'sheltify-lib/image-utils';
+
+const WEBP_QUALITY = 0.85;
 
 @Service()
 export class ImageConverterService {
-
 
   private sizes: [string, number][] = [
     ["thumbnail", 150],
@@ -97,47 +98,55 @@ export class ImageConverterService {
     return images;
   }
 
-  async toScaledWebP(
-    img: HTMLImageElement,
-    width: number): Promise<Blob> {
-    try {
-
-      // Create a canvas element to draw the image
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-
-      if (!ctx) {
-        throw new Error("Unable to obtain 2D rendering context.");
-      }
-
-      const aspectRatio = img.height / img.width
-
-      // Set the canvas dimensions to match the image dimensions
-      canvas.width = width;
-      canvas.height = Math.ceil(width * aspectRatio);
-
-      // Draw the image on the canvas
-      ctx.drawImage(img, 0, 0, width, Math.ceil(width * aspectRatio));
-
-      // Convert the canvas content to a WebP Blob
-      const webpBlob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob(
-          (blob) => {
-            if (blob) {
-              resolve(blob);
-            } else {
-              reject(new Error("Failed to convert to WebP format."));
-            }
-          },
-          "image/webp",
-          0.85
-        );
-      });
-
-      return webpBlob;
-    } catch (error) {
-      throw error;
+  async toScaledWebP(img: HTMLImageElement, width: number): Promise<Blob> {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("Unable to obtain 2D rendering context.");
     }
+
+    canvas.width = width;
+    canvas.height = Math.ceil(width * img.height / img.width);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    if (!this.canEncodeWebpNatively()) {
+      return this.encodeWebpWithWasm(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    }
+
+    return new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        blob => blob?.type === "image/webp" ? resolve(blob) : reject(new Error("Failed to convert to WebP format.")),
+        "image/webp",
+        WEBP_QUALITY,
+      );
+    });
+  }
+
+  private nativeWebpEncoding?: boolean;
+
+  /** Safari cannot encode webp and silently returns png instead */
+  private canEncodeWebpNatively(): boolean {
+    if (this.nativeWebpEncoding === undefined) {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 1;
+      this.nativeWebpEncoding = canvas.toDataURL("image/webp").startsWith("data:image/webp");
+    }
+    return this.nativeWebpEncoding;
+  }
+
+  private wasmEncoder?: Promise<typeof import("@jsquash/webp/encode.js").default>;
+
+  /** The wasm files are copied to jsquash-webp/ by the asset config in angular.json */
+  private async encodeWebpWithWasm(imageData: ImageData): Promise<Blob> {
+    this.wasmEncoder ??= import("@jsquash/webp/encode.js").then(async ({ default: encode, init }) => {
+      await init({ locateFile: (path: string) => new URL('jsquash-webp/' + path, document.baseURI).href });
+      return encode;
+    }).catch(error => {
+      this.wasmEncoder = undefined;
+      throw error;
+    });
+    const encode = await this.wasmEncoder;
+    const buffer = await encode(imageData, { quality: WEBP_QUALITY * 100 });
+    return new Blob([buffer], { type: "image/webp" });
   }
 }
-

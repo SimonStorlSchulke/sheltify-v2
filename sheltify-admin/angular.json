@@ -26,7 +26,12 @@
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
-              "src/assets"
+              "src/assets",
+              {
+                "glob": "webp_enc*.wasm",
+                "input": "node_modules/@jsquash/webp/codec/enc",
+                "output": "jsquash-webp"
+              }
             ],
             "styles": [
               "src/styles.scss"

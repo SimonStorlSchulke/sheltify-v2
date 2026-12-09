@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { TagsManagerComponent } from '@app/editor/tags-manager/tags-manager.component';
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
 import { LoaderService } from '@app/layout/loader/loader.service';
+import { pickFiles } from '@app/media-library/pick-files';
 import { AlertService } from '@app/services/alert.service';
 import { AnimalService } from '@app/services/animal.service';
 import { AskSaveService } from '@app/services/ask-save.service';
@@ -211,12 +212,8 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
       return;
     }
 
-    const fileInput = document.createElement('input');
-    fileInput.type = 'file';
-    fileInput.accept = 'image/*';
-    fileInput.multiple = true;
-    fileInput.click();
-    fileInput.onchange = () => this.onFilesDropped(fileInput.files!);
+    const files = await pickFiles({ accept: 'image/*' });
+    if (files) await this.onFilesDropped(files);
   }
 
   /** Rotates the stored image files by 90°, clockwise for 1 and counterclockwise for -1 */
@@ -264,6 +261,9 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
       } else {
         this.alertService.openAlert("Falsches Dateiformat", "Nur JPG, PNG, WEBP und SVG Bilder werden unterstützt");
       }
+    } catch (error) {
+      console.error(error);
+      this.alertService.openAlert('Fehler', 'Das Bild konnte nicht ersetzt werden.');
     } finally {
       this.loaderService.unsetLoading('Bilder hochladen...');
     }
