@@ -1,5 +1,6 @@
-import { CmsAnimal, CmsFormSubmission } from 'sheltify-lib/cms-types';
+import { CmsAnimal, CmsBlogEntry, CmsFormSubmission } from 'sheltify-lib/cms-types';
 import {
+  AttentionItem,
   computeAnimalStats,
   computeAttentionItems,
   countByKind,
@@ -137,7 +138,8 @@ describe('countByKind / countByStatus', () => {
 });
 
 describe('computeAttentionItems', () => {
-  const keysOf = (animals: CmsAnimal[]) => computeAttentionItems(animals, NOW).map(i => i.key);
+  const keysOf = (animals: CmsAnimal[]) => computeAttentionItems(animals, [], NOW).map(i => i.key);
+  const idsOf = (items: AttentionItem[], key: string) => items.find(i => i.key === key)!.entries.map(e => e.id);
 
   it('returns nothing for complete animals', () => {
     expect(keysOf([animal()])).toEqual([]);
@@ -146,10 +148,10 @@ describe('computeAttentionItems', () => {
   it('flags missing portrait and description only for published animals', () => {
     const published = animal({PortraitID: undefined, Description: ' '});
     const draft = animal({PortraitID: undefined, Description: '', PublishedAt: {Time: null, Valid: false}});
-    const items = computeAttentionItems([published, draft], NOW);
-    expect(items.find(i => i.key === 'no-portrait')!.animals).toEqual([published]);
-    expect(items.find(i => i.key === 'no-description')!.animals).toEqual([published]);
-    expect(items.find(i => i.key === 'unpublished')!.animals).toEqual([draft]);
+    const items = computeAttentionItems([published, draft], [], NOW);
+    expect(idsOf(items, 'no-portrait')).toEqual([published.ID]);
+    expect(idsOf(items, 'no-description')).toEqual([published.ID]);
+    expect(idsOf(items, 'unpublished')).toEqual([draft.ID]);
   });
 
   it('flags long reservations and stale profiles', () => {
@@ -166,6 +168,16 @@ describe('computeAttentionItems', () => {
   it('ignores home found animals', () => {
     expect(keysOf([animal({HomeFoundStatus: 'yes', PortraitID: undefined, PublishedAt: {Time: null, Valid: false}})]))
       .toEqual([]);
+  });
+
+  it('flags published blog entries without image', () => {
+    const PublishedAt = {Time: '2026-01-01T00:00:00Z', Valid: true};
+    const withImage = {ID: 'with', Title: 'Mit Bild', PublishedAt, Thumbnail: {ID: 'image'}} as CmsBlogEntry;
+    const withoutImage = {ID: 'without', Title: 'Ohne Bild', PublishedAt} as CmsBlogEntry;
+    const draft = {ID: 'draft', Title: 'Entwurf', PublishedAt: {Time: null, Valid: false}} as CmsBlogEntry;
+    const items = computeAttentionItems([], [withImage, withoutImage, draft], NOW);
+    expect(items.map(i => i.key)).toEqual(['blog-no-image']);
+    expect(items[0].entries).toEqual([{id: 'without', label: 'Ohne Bild', link: ['/blog', 'without']}]);
   });
 });
 

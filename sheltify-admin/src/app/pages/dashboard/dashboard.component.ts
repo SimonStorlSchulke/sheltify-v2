@@ -5,6 +5,7 @@ import { RecentFormsComponent } from '@app/pages/dashboard/recent-forms/recent-f
 import { RecentlyEditedComponent } from '@app/pages/dashboard/recently-edited/recently-edited.component';
 import { AnimalService } from '@app/services/animal.service';
 import { AuthService } from '@app/services/auth.service';
+import { BlogService } from '@app/services/blog.service';
 import { TenantConfigurationService } from '@app/services/tenant-configuration.service';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 
@@ -28,8 +29,9 @@ export class DashboardComponent {
   readonly siteUrl = computed(() => this.tenantConfigurationService.config()?.SiteUrl || undefined);
 
   constructor() {
-    // the animal service is a singleton and might hold stale data from an earlier visit
+    // these services are singletons and might hold stale data from an earlier visit
     inject(AnimalService).reloadAnimals();
+    inject(BlogService).reloadBlogs();
   }
 }
 

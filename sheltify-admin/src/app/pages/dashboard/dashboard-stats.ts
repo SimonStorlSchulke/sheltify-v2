@@ -1,4 +1,5 @@
-import { CmsAnimal, CmsFormSubmission } from 'sheltify-lib/cms-types';
+import { CmsAnimal, CmsBlogEntry, CmsFormSubmission } from 'sheltify-lib/cms-types';
+import { filterPublished } from 'sheltify-lib/cms-utils';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -20,11 +21,13 @@ export type AnimalStats = {
 
 export type CountEntry = { label: string; count: number };
 
+export type AttentionEntry = { id: string; label: string; link: string[] };
+
 export type AttentionItem = {
   key: string;
   label: string;
   hint: string;
-  animals: CmsAnimal[];
+  entries: AttentionEntry[];
 };
 
 export function isAnimalPublished(animal: CmsAnimal): boolean {
@@ -111,8 +114,16 @@ export function countByStatus(animals: CmsAnimal[], configuredStati: string[]): 
   );
 }
 
-/** Things editors probably want to fix, only for animals still in care. Empty groups are omitted. */
-export function computeAttentionItems(animals: CmsAnimal[], now = new Date()): AttentionItem[] {
+function animalEntries(animals: CmsAnimal[]): AttentionEntry[] {
+  return animals.map(a => ({ id: a.ID, label: a.Name || 'ohne Namen', link: ['/tiere', a.ID] }));
+}
+
+function blogEntries(blogs: CmsBlogEntry[]): AttentionEntry[] {
+  return blogs.map(b => ({ id: b.ID, label: b.Title || 'ohne Titel', link: ['/blog', b.ID] }));
+}
+
+/** Things editors probably want to fix. Only animals still in care are considered. Empty groups are omitted. */
+export function computeAttentionItems(animals: CmsAnimal[], blogs: CmsBlogEntry[], now = new Date()): AttentionItem[] {
   const inCare = animals.filter(a => !isHomeFound(a));
   const published = inCare.filter(isAnimalPublished);
 
@@ -121,40 +132,46 @@ export function computeAttentionItems(animals: CmsAnimal[], now = new Date()): A
       key: 'no-portrait',
       label: 'Veröffentlicht ohne Portrait',
       hint: 'Diese Tiere erscheinen auf der Website ohne Vorschaubild.',
-      animals: published.filter(a => !a.PortraitID && !a.Portrait),
+      entries: animalEntries(published.filter(a => !a.PortraitID && !a.Portrait)),
     },
     {
       key: 'no-description',
       label: 'Veröffentlicht ohne Beschreibung',
       hint: 'Eine kurze Beschreibung hilft bei der Vermittlung.',
-      animals: published.filter(a => !a.Description?.trim()),
+      entries: animalEntries(published.filter(a => !a.Description?.trim())),
     },
     {
       key: 'dog-no-shoulder-height',
       label: 'Schulterhöhe nicht angegeben',
       hint: 'Bei Hunden ist die Größe für viele Interessenten entscheidend.',
-      animals: inCare.filter(a => a.AnimalKind === 'Hund' && !a.ShoulderHeightCm),
+      entries: animalEntries(inCare.filter(a => a.AnimalKind === 'Hund' && !a.ShoulderHeightCm)),
     },
     {
       key: 'unpublished',
       label: 'Nicht veröffentlicht',
       hint: 'Diese Tiere sind noch nicht auf der Website sichtbar (nicht veröffentlicht oder ohne Artikel).',
-      animals: inCare.filter(a => !isAnimalPublished(a)),
+      entries: animalEntries(inCare.filter(a => !isAnimalPublished(a))),
     },
     {
       key: 'long-reserved',
       label: `Seit über ${LONG_RESERVED_AFTER_DAYS} Tagen reserviert`,
       hint: 'Ist die Vermittlung abgeschlossen? Dann den Status auf "Zuhause gefunden" setzen.',
-      animals: inCare.filter(a => a.HomeFoundStatus === 'reserved'
-        && (daysSince(a.UpdatedAt, now) ?? 0) > LONG_RESERVED_AFTER_DAYS),
+      entries: animalEntries(inCare.filter(a => a.HomeFoundStatus === 'reserved'
+        && (daysSince(a.UpdatedAt, now) ?? 0) > LONG_RESERVED_AFTER_DAYS)),
     },
     {
       key: 'stale',
       label: `Seit über ${STALE_AFTER_DAYS} Tagen nicht aktualisiert`,
       hint: 'Ein aktuelles Foto oder Update hält das Profil interessant.',
-      animals: published.filter(a => (daysSince(a.UpdatedAt, now) ?? 0) > STALE_AFTER_DAYS),
+      entries: animalEntries(published.filter(a => (daysSince(a.UpdatedAt, now) ?? 0) > STALE_AFTER_DAYS)),
+    },
+    {
+      key: 'blog-no-image',
+      label: 'Veröffentlichte Blogeinträge ohne Bild',
+      hint: 'Diese Einträge erscheinen auf der Website ohne Vorschaubild.',
+      entries: blogEntries(filterPublished(blogs).filter(b => !b.Thumbnail)),
     },
   ];
 
-  return items.filter(item => item.animals.length > 0);
+  return items.filter(item => item.entries.length > 0);
 }

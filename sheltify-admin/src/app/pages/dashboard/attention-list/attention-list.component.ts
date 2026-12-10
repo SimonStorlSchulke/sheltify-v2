@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AnimalService } from '@app/services/animal.service';
+import { BlogService } from '@app/services/blog.service';
 import { computeAttentionItems } from '../dashboard-stats';
 
-/** How many animals per group are shown before "mehr anzeigen". */
+/** How many entries per group are shown before "mehr anzeigen". */
 const COLLAPSED_AMOUNT = 5;
 
 @Component({
@@ -15,10 +16,11 @@ const COLLAPSED_AMOUNT = 5;
 })
 export class AttentionListComponent {
   private animalService = inject(AnimalService);
+  private blogService = inject(BlogService);
 
   readonly collapsedAmount = COLLAPSED_AMOUNT;
 
-  items = computed(() => computeAttentionItems(this.animalService.animals()));
+  items = computed(() => computeAttentionItems(this.animalService.animals(), this.blogService.blogs()));
   expanded = signal(new Set<string>());
 
   toggle(key: string) {

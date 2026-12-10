@@ -5,17 +5,17 @@
     @let isExpanded = expanded().has(item.key);
     <div class="group">
       <div class="sui flex-x gap-1 ai-center">
-        <span class="count">{{ item.animals.length }}</span>
+        <span class="count">{{ item.entries.length }}</span>
         <strong>{{ item.label }}</strong>
       </div>
       <span class="text-meta hint">{{ item.hint }}</span>
-      <div class="sui flex-x wrap gap-1 animals">
-        @for (animal of isExpanded ? item.animals : item.animals.slice(0, collapsedAmount); track animal.ID) {
-          <a class="sui tag" [routerLink]="['/tiere', animal.ID]">{{ animal.Name || 'ohne Namen' }}</a>
+      <div class="sui flex-x wrap gap-1 entries">
+        @for (entry of isExpanded ? item.entries : item.entries.slice(0, collapsedAmount); track entry.id) {
+          <a class="sui tag" [routerLink]="entry.link">{{ entry.label }}</a>
         }
-        @if (item.animals.length > collapsedAmount) {
+        @if (item.entries.length > collapsedAmount) {
           <button class="unstyled more" (click)="toggle(item.key)">
-            {{ isExpanded ? 'weniger anzeigen' : '+ ' + (item.animals.length - collapsedAmount) + ' weitere' }}
+            {{ isExpanded ? 'weniger anzeigen' : '+ ' + (item.entries.length - collapsedAmount) + ' weitere' }}
           </button>
         }
       </div>
