@@ -2,266 +2,438 @@
 @use "sass:color";
 @use "breakpoints" as *;
 
-
 :host {
   display: block;
   height: 100%;
+
+  // covers the padding of the dialog
+  &.in-dialog {
+    height: calc(100% + 32px);
+    margin: -16px;
+  }
 }
 
-// the image list takes the remaining space and scrolls, the page itself never does
-.media-layout,
-.main-column,
-.main-column-content {
-  min-width: 0;
-  min-height: 0;
-}
-
-.list {
-  flex: 1 1 0;
-  min-height: 0;
-  overflow-y: auto;
-  align-content: baseline;
-}
-
-.dropzone {
+.library {
   position: relative;
-  &.files-hovered {
-    outline: 3px dashed $primary;
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
 
-    &::before {
-      content: "Bilder hochladen";
-      position: fixed;
-      background: $primary;
-      color: #fff;
-      padding: 2px 4px;
+.browser {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+// ---- toolbar ----
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px 8px;
+}
+
+.search {
+  position: relative;
+  flex: 1 1 200px;
+  max-width: 420px;
+
+  app-bt-icon {
+    position: absolute;
+    left: 12px;
+    top: 0;
+    bottom: 0;
+    color: $neutral600;
+    pointer-events: none;
+  }
+
+  input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px 0 36px;
+    border-radius: 10px;
+  }
+}
+
+.filters,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actions {
+  margin-left: auto;
+}
+
+.toggle {
+  height: 38px;
+  padding: 0 12px;
+
+  &.on {
+    background: $primary;
+    color: #fff;
+    outline-color: $primary;
+  }
+}
+
+.upload,
+.delete,
+.clear-selection {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.upload {
+  height: 38px;
+}
+
+.options-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+
+  hr {
+    width: 100%;
+    margin: 4px 0;
+    border: none;
+    border-top: 1px solid $neutral200;
+  }
+}
+
+.options-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.segmented {
+  display: flex;
+  margin-bottom: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: $neutral150;
+
+  button {
+    flex: 1;
+    padding: 5px 8px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &.on {
+      background: #fff;
+      box-shadow: 0 1px 3px #0000002e;
+      font-weight: 600;
     }
   }
 }
 
-.sidebar {
-  width: 450px;
-  min-width: 450px;
-  background: $neutral100;
-  border-radius: 8px;
-  padding: 16px;
-  right: 10px;
-  overflow-y: auto;
-  contain: size;
-}
-
-.search-input {
-  flex: 1 1 200px;
-  max-width: 400px;
-}
-
-.pagination {
-  align-items: center;
-  justify-content: center;
-}
-
-.tag-selector {
-  height: 34px;
-}
-
-.unused-images-alert {
-  background-color: color.mix($alert, transparent, 15%);
-  padding: 16px;
-  border-radius: 8px;
-  outline: 1px solid $alert;
-  outline-offset: -1px;
-  cursor: pointer;
-  color: $alert;
-
-  &:hover {
-    background-color: color.mix($alert, transparent, 30%);
-  }
-}
-
-.tags-and-animals {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px;
-  background: $neutral200;
-  width: 240px;
-  min-width: 240px;
-  overflow-y: auto;
-  contain: size;
-}
-
-.filter-search {
-  position: sticky;
-  top: -12px;
-  z-index: 1;
-  margin: -12px -12px 6px;
-  padding: 12px;
+.menu-item {
+  padding: 8px;
   border: none;
-  border-bottom: 1px solid $neutral400;
-  background: $neutral200;
-  font: inherit;
-
-  &:focus {
-    outline: none;
-    background: $neutral100;
-  }
-}
-
-.filter-heading {
-  margin: 10px 0 4px;
-}
-
-.tags-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-
-  .manage-tags {
-    font-size: 0.85em;
-    cursor: pointer;
-  }
-}
-
-// whole row clickable, fixed size checkbox
-.filter-option {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 6px;
-  border-radius: 6px;
+  border-radius: 8px;
+  text-align: left;
   cursor: pointer;
-
-  input[type="checkbox"] {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    margin: 0;
-    cursor: pointer;
-  }
 
   &:hover {
     background: color.adjust($primary, $alpha: -0.88);
   }
+}
 
-  &.checked {
-    background: color.adjust($primary, $alpha: -0.8);
+.icon-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+
+  &:hover {
+    background-color: color.adjust($primary, $alpha: -0.8);
   }
 }
 
-.filter-option-name {
-  min-width: 0;
-  overflow-wrap: anywhere;
+// ---- active filters and number of files ----
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 16px 6px;
+  font-size: 0.85rem;
+
+  .link {
+    margin-left: 4px;
+  }
 }
 
-.filter-empty {
-  padding: 8px 6px;
-  color: $neutral600;
-  font-style: italic;
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 2px 10px;
+  border: none;
+  border-radius: 14px;
+  background-color: $primary-h5;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:has(app-tag) {
+    padding-left: 2px;
+  }
+
+  &:hover {
+    background-color: $primary-h3;
+  }
 }
 
-.filter-toggle,
-.sheet-close,
-.sheet-pick {
-  display: none;
+.count {
+  margin-left: auto;
+  color: $neutral700;
 }
 
-// stacked: filter list (collapsible), images, then the editor for the selection
-@media (max-width: $breakpoint-md) {
-  :host {
-    max-height: 100dvh;
-    overflow-y: auto;
+.unused-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 16px 8px;
+  padding: 4px 4px 4px 12px;
+  border-radius: 10px;
+  background-color: color.mix($alert, transparent, 12%);
+  color: $alert-d1;
+  font-size: 0.85rem;
+
+  a {
+    cursor: pointer;
+  }
+}
+
+// ---- list ----
+
+.scroller {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 4px 16px 16px;
+  overflow-y: auto;
+  // the component keeps the scroll position when the columns change
+  overflow-anchor: none;
+
+  // the last row can be scrolled above the floating bar
+  &.with-bar {
+    padding-bottom: 88px;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--tile-width), 45%), 1fr));
+  gap: 12px;
+}
+
+.end-of-list {
+  height: 1px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 80px 16px;
+  color: $neutral700;
+  text-align: center;
+}
+
+// ---- floating bars ----
+
+.selection-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 0 auto;
+  padding: 8px 10px 8px 18px;
+  border-radius: 16px;
+  background: #fff;
+  outline: 1px solid color.adjust($primary-d1, $alpha: -0.8);
+  box-shadow: 0 6px 28px #00000038;
+
+  > button:not(.icon-button) {
+    height: 38px;
   }
 
-  .media-layout {
-    flex-direction: column;
-    height: auto;
-    gap: 8px;
-    padding-top: 12px;
+  .delete {
+    color: $alert-d1;
   }
+}
 
-  .filter-toggle {
-    display: inline-block;
-  }
+.clear-selection {
+  gap: 4px;
+  padding-left: 8px;
+}
 
-  .tags-and-animals {
-    display: none;
-    order: 1;
-    width: auto;
-    min-width: 0;
-    max-height: 45dvh;
-    contain: none;
-    margin: 0 12px;
-    border-radius: 8px;
-  }
+.selection-count {
+  margin-right: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
 
-  .filters-open .tags-and-animals {
+.upload-progress {
+  position: fixed;
+  left: 50%;
+  bottom: 10%;
+  z-index: 10001;
+  transform: translateX(-50%);
+  padding: 6px 16px;
+  border-radius: 16px;
+  background: $neutral900;
+  color: #fff;
+}
+
+.drop-overlay {
+  position: absolute;
+  inset: 8px;
+  z-index: 300;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 3px dashed $primary;
+  border-radius: 16px;
+  background: color.adjust($primary-h10, $alpha: -0.15);
+  pointer-events: none;
+
+  span {
     display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: $primary-d2;
+  }
+}
+
+// ---- side panel ----
+
+.details {
+  flex: none;
+  width: clamp(320px, 27vw, 420px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: $neutral0;
+  border-left: 1px solid $neutral200;
+}
+
+.details-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid $neutral200;
+
+  .delete {
+    color: $alert-d1;
+  }
+}
+
+.spacer {
+  flex: 1;
+}
+
+.details-position {
+  margin-left: 4px;
+  color: $neutral700;
+  font-size: 0.85rem;
+}
+
+.details-body {
+  flex: 1 1 0;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+@media (max-width: $breakpoint-md) {
+  .toolbar {
+    padding: 10px 12px 6px;
   }
 
-  .main-column {
-    display: contents;
+  .search {
+    flex-basis: 100%;
+    max-width: none;
   }
 
-  .main-column-content {
-    display: contents;
-
-    > * {
-      order: 2;
-      margin: 0 12px;
-    }
-
-    > h1,
-    > .toolbar {
-      order: 0;
-    }
+  .status {
+    padding: 0 12px 6px;
   }
 
-  .list {
-    flex: none;
-    overflow-y: visible;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  .scroller {
+    padding: 4px 12px 12px;
   }
 
-  // fullscreen, the list can be hundreds of images long
-  .sidebar {
+  .grid {
+    gap: 8px;
+  }
+
+  .details {
     position: fixed;
     inset: 0;
     z-index: 200;
     width: auto;
+    border-left: none;
+  }
+}
+
+@media (max-width: $breakpoint-sm) {
+  .button-text,
+  .select-all {
+    display: none;
+  }
+
+  // search and actions share the first line
+  .search {
+    flex: 1 1 0;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    overflow: hidden;
-    contain: none;
-    border-radius: 0;
+  }
+
+  .filters {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .upload {
+    padding: 0 12px;
+  }
+
+  .clear-selection {
+    padding: 0 8px;
+  }
+
+  .selection-bar {
+    gap: 6px;
     padding: 8px;
-
-    &:empty {
-      display: none;
-    }
-
-    > :not(.sheet-close, .sheet-pick) {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-    }
-
-    app-image-editor {
-      height: auto;
-      box-shadow: none;
-    }
-  }
-
-  .sheet-close {
-    display: block;
-    flex-shrink: 0;
-    align-self: flex-start;
-  }
-
-  .sheet-pick {
-    display: block;
-    flex-shrink: 0;
   }
 }

@@ -1,12 +1,23 @@
-import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, output, Pipe, PipeTransform, Signal, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Dialog } from '@angular/cdk/dialog';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { TagsManagerComponent } from '@app/editor/tags-manager/tags-manager.component';
 import { LoaderService } from '@app/layout/loader/loader.service';
 import { FileDropDirective } from '@app/media-library/file-drop.directive';
-import { pickFiles } from '@app/media-library/pick-files';
-import { TextInputComponent } from '@app/forms/text-input/text-input.component';
 import { ImageEditorComponent } from '@app/media-library/image-editor/image-editor.component';
 import { MediaEntryComponent } from '@app/media-library/media-entry/media-entry.component';
+import { pickFiles } from '@app/media-library/pick-files';
 import { UnusedMediafilesComponent } from '@app/media-library/unused-mediafiles/unused-mediafiles.component';
 import { AlertService } from '@app/services/alert.service';
 import { AnimalService } from '@app/services/animal.service';
@@ -16,40 +27,47 @@ import { CmsRequestService } from '@app/services/cms-request.service';
 import { ImageConverterService } from '@app/services/image-converter.service';
 import { FinishableDialog, ModalService } from '@app/services/modal.service';
 import { TagsService } from '@app/services/tags.service';
-import { TagsManagerComponent } from '@app/editor/tags-manager/tags-manager.component';
+import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
+import { CheckMenuComponent, CheckMenuOption } from '@app/ui/check-menu/check-menu.component';
+import { DropdownComponent } from '@app/ui/dropdown/dropdown.component';
 import { TagComponent } from '@app/ui/tag/tag.component';
 import pLimit from 'p-limit';
-import { lastValueFrom, map, Observable } from 'rxjs';
-import { NgOptionComponent, NgSelectComponent } from '@ng-select/ng-select';
+import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { CmsAnimal, CmsImage } from 'sheltify-lib/cms-types';
 
-@Pipe({name: "mediaSelection", pure: true})
-class MediaSelectionPipe implements PipeTransform {
-  transform(value: { images: CmsImage[], selected: Set<string>, active: string }, ...args: any[]) {
-    return {
-      active: value.images.find(i => i.ID == value.active),
-      selected: value.images.filter(i => value.selected.has(i.ID!)),
-    }
-  }
+const SORT_MODES = { title: 'Titel', newest: 'Neueste zuerst' };
+const TILE_SIZES = { small: 'Klein', medium: 'Mittel', large: 'Groß' };
+const TILE_WIDTHS = { small: 100, medium: 150, large: 230 };
+
+type SortMode = keyof typeof SORT_MODES;
+type TileSize = keyof typeof TILE_SIZES;
+
+/** Entries rendered at first and added whenever the end of the list is scrolled into view */
+const RENDER_BATCH = 100;
+
+function storedOption<T extends string>(key: string, options: Record<T, unknown>, fallback: T): T {
+  const stored = localStorage.getItem(key);
+  return stored !== null && stored in options ? stored as T : fallback;
 }
 
 @Component({
   selector: 'app-media-library',
   imports: [
-    AsyncPipe,
     MediaEntryComponent,
-    FormsModule,
-    MediaSelectionPipe,
     TagComponent,
     FileDropDirective,
     ImageEditorComponent,
-    TextInputComponent,
-    NgSelectComponent,
-    NgOptionComponent,
+    BtIconComponent,
+    CheckMenuComponent,
+    DropdownComponent,
   ],
   templateUrl: './media-library.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './media-library.component.scss'
+  styleUrl: './media-library.component.scss',
+  host: {
+    '[class.in-dialog]': 'isModal',
+    '(document:keydown)': 'onKeydown($event)',
+  },
 })
 export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implements OnInit {
   readonly isReadonly = inject(AuthService).isReadonly;
@@ -57,46 +75,247 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
   private cmsRequestSv = inject(CmsRequestService);
   private authSv = inject(AuthService);
   private imageConverterService = inject(ImageConverterService);
-  tagsService = inject(TagsService);
-  animalService = inject(AnimalService);
+  private tagsService = inject(TagsService);
+  private animalService = inject(AnimalService);
   private modalService = inject(ModalService);
   private alertService = inject(AlertService);
   private askSaveService = inject(AskSaveService);
+  private dialog = inject(Dialog);
+  private injector = inject(Injector);
 
+  /**
+   * Animals the user is currently editing (set by the animal editor). Image pickers pass them as
+   * `preselectedAnimals`, so the library opened from there starts filtered to their images.
+   */
+  static readonly contextAnimals = signal<CmsAnimal[]>([]);
+
+  isPicker = false;
+  /** Lets a picker choose more than one image */
+  pickMultiple = false;
+  preselectedImage?: CmsImage;
+  /** e.g. the animals of the animal editor the library was opened from */
+  preselectedAnimals?: CmsAnimal[];
+
+  // ---- media ----
+
+  private images = signal<CmsImage[] | undefined>(undefined);
+  /** Entries saved since the media were loaded */
+  private editedImages = signal<ReadonlyMap<string, CmsImage>>(new Map());
+
+  loaded = computed(() => this.images() !== undefined);
+
+  // sorted before the edits are applied: an edited entry keeps its place
+  private sortedImages = computed(() => {
+    const images = [...this.images() ?? []];
+    if (this.sortMode() === 'newest') {
+      return images.sort((a, b) => new Date(b.CreatedAt ?? 0).getTime() - new Date(a.CreatedAt ?? 0).getTime());
+    }
+    return images.sort((a, b) => {
+      if (a.Title == b.Title) return a.ID < b.ID ? -1 : 1;
+      return a.Title < b.Title ? -1 : 1;
+    });
+  });
+
+  private allImages = computed(() => {
+    const edited = this.editedImages();
+    return this.sortedImages().map(image => edited.get(image.ID) ?? image);
+  });
+
+  private imagesById = computed(() => new Map(this.allImages().map(image => [image.ID, image])));
+
+  // ---- filters ----
+
+  searchQuery = signal('');
   selectedTags = signal<string[]>([]);
   selectedAnimals = signal<CmsAnimal[]>([]);
   /** Show only media without tags and animals; excludes the tag and animal filters */
-  onlyUnsorted = signal<boolean>(false);
-  activeImageId = signal<string>("");
-  selectedImageIds = signal(new Set<string>());
-  filesHovered = signal<boolean>(false);
-  pendingUploadsNumber = signal<number>(0);
+  onlyUnsorted = signal(false);
 
-  readonly pageSize = 100;
-  currentPage = signal<number>(0);
-  searchQuery = signal<string>("");
+  tagOptions = computed<CheckMenuOption[]>(() => this.tagsService.availableTags()
+    .map(tag => ({ id: tag.ID, name: tag.Name, tag, checked: this.selectedTags().includes(tag.ID) })));
 
-  /** On narrow screens the tags & animals filter list is collapsed behind a button */
-  filtersOpen = signal<boolean>(false);
-  activeFilterCount = computed(() =>
-    this.selectedTags().length + this.selectedAnimals().length + (this.onlyUnsorted() ? 1 : 0));
-
-  /** Search in the tags & animals filter list (selected entries stay visible) */
-  filterQuery = signal<string>("");
-
-  visibleTags = computed(() => {
-    const query = this.filterQuery().trim().toLowerCase();
-    const selected = this.selectedTags();
-    return this.tagsService.availableTags()
-      .filter(tag => !query || selected.includes(tag.ID) || tag.Name.toLowerCase().includes(query));
-  });
-
-  visibleAnimals = computed(() => {
-    const query = this.filterQuery().trim().toLowerCase();
+  animalOptions = computed<CheckMenuOption[]>(() => {
     const selectedIds = new Set(this.selectedAnimals().map(animal => animal.ID));
     return this.animalService.animals()
-      .filter(animal => !query || selectedIds.has(animal.ID) || animal.Name?.toLowerCase().includes(query));
+      .map(animal => ({ id: animal.ID, name: animal.Name, checked: selectedIds.has(animal.ID) }));
   });
+
+  activeTags = computed(() => this.tagsService.availableTags().filter(tag => this.selectedTags().includes(tag.ID)));
+
+  hasFilters = computed(() =>
+    this.selectedTags().length > 0 || this.selectedAnimals().length > 0 || this.onlyUnsorted() || !!this.searchQuery().trim());
+
+  filteredImages = computed(() => {
+    const tagIds = new Set(this.selectedTags());
+    const animalIds = new Set(this.selectedAnimals().map(animal => animal.ID));
+    const onlyUnsorted = this.onlyUnsorted();
+    const terms = this.searchQuery().trim().toLowerCase().split(/\s+/).filter(Boolean);
+
+    return this.allImages().filter(image => {
+      const tags = image.MediaTags ?? [];
+      const animals = image.TaggedAnimals ?? [];
+      if (onlyUnsorted && (tags.length > 0 || animals.length > 0)) return false;
+      if (tagIds.size > 0 && !tags.some(tag => tagIds.has(tag.ID))) return false;
+      if (animalIds.size > 0 && !animals.some(animal => animalIds.has(animal.ID))) return false;
+      if (terms.length === 0) return true;
+
+      const haystack = [image.Title, ...tags.map(tag => tag.Name), ...animals.map(animal => animal.Name)]
+        .join(' ').toLowerCase();
+      return terms.every(term => haystack.includes(term));
+    });
+  });
+
+  // ---- view ----
+
+  readonly sortModes = Object.entries(SORT_MODES) as [SortMode, string][];
+  readonly tileSizes = Object.entries(TILE_SIZES) as [TileSize, string][];
+
+  sortMode = signal<SortMode>(storedOption('mediaSortMode', SORT_MODES, 'title'));
+  tileSize = signal<TileSize>(storedOption('mediaTileSize', TILE_SIZES, 'medium'));
+  tileWidth = computed(() => TILE_WIDTHS[this.tileSize()]);
+
+  private scroller = viewChild<ElementRef<HTMLElement>>('scroller');
+  private endOfList = viewChild<ElementRef<HTMLElement>>('endOfList');
+
+  private renderLimit = signal(RENDER_BATCH);
+  renderedImages = computed(() => this.filteredImages().slice(0, this.renderLimit()));
+  hasMore = computed(() => this.filteredImages().length > this.renderLimit());
+
+  // ---- selection ----
+
+  selectedImageIds = signal<ReadonlySet<string>>(new Set());
+  /** Last clicked entry, start of a range selected with the shift key */
+  private anchorId = '';
+  /** Whether the side panel shows the selected image */
+  detailsOpen = signal(false);
+
+  detailImage = computed(() => {
+    const ids = [...this.selectedImageIds()];
+    return this.detailsOpen() && ids.length === 1 ? this.imagesById().get(ids[0]) : undefined;
+  });
+
+  detailIndex = computed(() => {
+    const id = this.detailImage()?.ID;
+    return this.filteredImages().findIndex(image => image.ID === id);
+  });
+
+  selectMode = computed(() => this.selectedImageIds().size > 0 && !this.detailImage());
+
+  /** Tags of the selected media, to add to or remove from all of them */
+  bulkTagOptions = computed<CheckMenuOption[]>(() => {
+    const selected = this.getSelectedImages();
+    return this.tagsService.availableTags().map(tag => {
+      const count = selected.filter(image => image.MediaTags?.some(t => t.ID === tag.ID)).length;
+      return {
+        id: tag.ID,
+        name: tag.Name,
+        tag,
+        checked: count > 0 && count === selected.length,
+        partial: count > 0 && count < selected.length,
+      };
+    });
+  });
+
+  filesHovered = signal(false);
+  pendingUploads = signal(0);
+  unusedImages = signal<CmsImage[]>([]);
+
+  constructor() {
+    super();
+
+    effect(() => {
+      localStorage.setItem('mediaSortMode', this.sortMode());
+      localStorage.setItem('mediaTileSize', this.tileSize());
+    });
+
+    // also runs after each batch, until the end of the list is out of view
+    effect(onCleanup => {
+      this.renderedImages();
+      const end = this.endOfList()?.nativeElement;
+      if (!end) return;
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) this.renderLimit.update(limit => limit + RENDER_BATCH);
+      }, { root: this.scroller()?.nativeElement, rootMargin: '800px' });
+      observer.observe(end);
+      onCleanup(() => observer.disconnect());
+    });
+  }
+
+  async ngOnInit() {
+    if (this.preselectedImage) {
+      this.selectedImageIds.set(new Set([this.preselectedImage.ID]));
+      this.anchorId = this.preselectedImage.ID;
+    }
+    if (this.preselectedAnimals?.length) {
+      this.selectedAnimals.set([...this.preselectedAnimals]);
+    }
+    this.tagsService.updateAvailableTags();
+    await this.loadImages();
+    if (!this.isPicker) await this.checkUnusedMediaFilesOnceAWeek();
+  }
+
+  private async loadImages() {
+    try {
+      const images = await firstValueFrom(this.cmsRequestSv.getMediaByTags([], this.authSv.getTenantID()));
+      this.images.set(images ?? []);
+      this.editedImages.set(new Map());
+    } catch (error) {
+      console.error(error);
+      if (!this.loaded()) this.images.set([]);
+    }
+  }
+
+  addEditedImage(image: CmsImage) {
+    this.editedImages.update(edited => new Map(edited).set(image.ID, image));
+  }
+
+  // ---- filters ----
+
+  private resetScroll() {
+    this.renderLimit.set(RENDER_BATCH);
+    this.scroller()?.nativeElement.scrollTo({ top: 0 });
+  }
+
+  onSearchChange(query: string) {
+    this.searchQuery.set(query);
+    this.resetScroll();
+  }
+
+  toggleUnsorted() {
+    this.onlyUnsorted.update(onlyUnsorted => !onlyUnsorted);
+    this.selectedTags.set([]);
+    this.selectedAnimals.set([]);
+    this.resetScroll();
+  }
+
+  toggleTag(tagId: string) {
+    this.onlyUnsorted.set(false);
+    this.selectedTags.update(ids => ids.includes(tagId) ? ids.filter(id => id !== tagId) : [...ids, tagId]);
+    this.resetScroll();
+  }
+
+  toggleAnimal(animalId: string) {
+    this.onlyUnsorted.set(false);
+    const animal = this.animalService.animals().find(animal => animal.ID === animalId);
+    this.selectedAnimals.update(animals => {
+      const others = animals.filter(other => other.ID !== animalId);
+      return others.length < animals.length || !animal ? others : [...animals, animal];
+    });
+    this.resetScroll();
+  }
+
+  clearFilters() {
+    this.searchQuery.set('');
+    this.selectedTags.set([]);
+    this.selectedAnimals.set([]);
+    this.onlyUnsorted.set(false);
+    this.resetScroll();
+  }
+
+  setSortMode(mode: SortMode) {
+    this.sortMode.set(mode);
+    this.resetScroll();
+  }
 
   openTagsManager() {
     const dialogRef = this.modalService.open(TagsManagerComponent);
@@ -107,363 +326,280 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
     });
   }
 
-  /**
-   * Animals the user is currently editing (set by the animal editor). Image pickers pass them as
-   * `preselectedAnimals`, so the library opened from there starts filtered to their images.
-   */
-  static readonly contextAnimals = signal<CmsAnimal[]>([]);
+  // ---- selection ----
 
-  isPicker = false;
-  preselectedImage?: CmsImage;
-  /** e.g. the animals of the animal editor the library was opened from */
-  preselectedAnimals?: CmsAnimal[];
-
-  private refreshImages = signal(0);
-
-  images$: Signal<Observable<CmsImage[]>> = computed(() => {
-    const tenant = this.authSv.getTenantID();
-    const selectedTags = this.selectedTags()
-    const selectedAnimals = this.selectedAnimals()
-    const onlyUnsorted = this.onlyUnsorted();
-    this.refreshImages();
-
-    if (onlyUnsorted) {
-      return this.cmsRequestSv.getMediaByTags([], tenant).pipe(
-        map(images => images
-          .filter(image => !image.MediaTags?.length && !image.TaggedAnimals?.length)
-          .sort((a, b) => {
-            if (a.Title == b.Title) return a.ID < b.ID ? -1 : 1
-            else return a.Title < b.Title ? -1 : 1
-          })),
-      );
-    }
-
-    if(selectedAnimals.length > 0) {
-      const animalIds = selectedAnimals.map(animal => animal.ID);
-      return this.cmsRequestSv.getMediaByAnimalIDs(animalIds).pipe(
-        map(images => images.sort((a, b) => {
-          if (a.Title == b.Title) return a.ID < b.ID ? -1 : 1
-          else return a.Title < b.Title ? -1 : 1
-        })),
-      );
-    }
-
-    const tags = this.tagsService.availableTags()
-      .filter(tag => selectedTags.includes(tag.ID))
-      .map(tag => tag.Name);
-
-    return this.cmsRequestSv.getMediaByTags(tags, tenant).pipe(
-      map(images => images.sort((a, b) => {
-        if (a.Title == b.Title) return a.ID < b.ID ? -1 : 1
-        else return a.Title < b.Title ? -1 : 1
-      })),
-    );
-  });
-
-  async ngOnInit() {
-    this.setPreselectedImage();
-    if (this.preselectedAnimals?.length) {
-      this.selectedAnimals.set([...this.preselectedAnimals]);
-    }
-    await this.checkUnusedMediaFilesOnceAWeek();
-    this.tagsService.updateAvailableTags();
+  private getSelectedImages(): CmsImage[] {
+    const byId = this.imagesById();
+    return [...this.selectedImageIds()].map(id => byId.get(id)).filter(image => image !== undefined);
   }
 
-  private setPreselectedImage() {
-    if (this.preselectedImage) {
-      this.selectedImageIds().add(this.preselectedImage!.ID)
-      this.activeImageId.set(this.preselectedImage!.ID)
-    }
-  }
-
-  async getUnusedMediaFiles(): Promise<CmsImage[]> {
-    return await this.cmsRequestSv.getUnlinkedMediaFiles();
-  }
-
-  async getOldUnusedMediaFiles(): Promise<CmsImage[]> {
-    let unlinkedMediaFiles = await this.cmsRequestSv.getUnlinkedMediaFiles();
-    return unlinkedMediaFiles.filter(mediaFile => {
-      const diffMs = Date.now() - new Date(mediaFile.CreatedAt as any).getTime();
-      const minutes = diffMs / 60000;
-      const hours = minutes / 60;
-      const days = hours / 24;
-      return days > 7
-    });
-  }
-
-  async openUnusedMediaDeleter() {
-    await this.modalService.openFinishable(UnusedMediafilesComponent, {
-      unusedMediafiles: this.unusedImages(),
-    });
-    this.refreshImages.update((i) => i + 1);
-  }
-
-  editedImages = signal(new Map<string, CmsImage>([]));
-
-  pickedImages = output<string[]>();
-
-  unusedImages = signal<CmsImage[] | undefined>(undefined);
-
-
-  private async checkUnusedMediaFilesOnceAWeek() {
-    const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-
-    const lastCheck = Number(localStorage.getItem('unusedMediaLastCheck'));
-    const now = Date.now();
-
-    if (!lastCheck || now - lastCheck > ONE_WEEK_MS) {
-      this.unusedImages.set(await this.getOldUnusedMediaFiles());
-      localStorage.setItem('unusedMediaLastCheck', String(now));
-    }
-  }
-
-  async updateUnusedMediaFiles() {
-    this.unusedImages.set(await this.getUnusedMediaFiles());
-    if(this.unusedImages()!.length > 0) {
-      await this.openUnusedMediaDeleter();
-    } else {
-      this.alertService.openToast('Keine unverwendeten Bilder gefunden', '', 'success')
-    }
-  }
-
-  clearSelection() {
-    this.selectedImageIds.set(new Set());
-    this.activeImageId.set("");
-  }
-
-  async toggleSelect(id: string, e: MouseEvent, currentImageList: CmsImage[]) {
+  /** Saves the changes of the image shown in the side panel. Resolves to false if the user wants to stay there. */
+  private async leaveDetails(): Promise<boolean> {
     // in the picker, pending changes belong to the editor the library was opened from
-    if (!this.isModal && id !== this.activeImageId()) {
-      const hadChanges = this.askSaveService.dirty();
-      if (!await this.askSaveService.askSave()) return;
-      // edits are made on the listed image itself - reload to drop discarded ones
-      if (hadChanges) this.refreshImages.update(i => i + 1);
-    }
+    if (this.isModal) return true;
+    const hadChanges = this.askSaveService.dirty();
+    if (!await this.askSaveService.askSave()) return false;
+    // edits are made on the listed image itself - reload to drop discarded ones
+    if (hadChanges) this.loadImages();
+    return true;
+  }
 
-    this.selectedImageIds.update(ids => {
-      if (e.shiftKey) {
-        const allIds = currentImageList.map(i => i.ID);
-        const currentImageIndex = allIds.indexOf(id);
-        const previousSelectedImageIndex = allIds.indexOf(this.activeImageId())
-        const idsToSelect = currentImageIndex > previousSelectedImageIndex ?
-          allIds.slice(previousSelectedImageIndex, currentImageIndex + 1)
-          : allIds.slice(currentImageIndex, previousSelectedImageIndex + 1);
+  async onEntryClick(image: CmsImage, event: Event) {
+    const { shiftKey, ctrlKey, metaKey } = event as MouseEvent | KeyboardEvent;
+    const multiple = !this.isPicker || this.pickMultiple;
+    const addsOnTap = this.selectMode() && (event as PointerEvent).pointerType === 'touch';
 
-        return new Set([...ids.values(), ...idsToSelect]);
-      }
-
-      if (e.ctrlKey) {
-        ids.has(id) ? ids.delete(id) : ids.add(id);
-        return ids;
-      }
-      return new Set([id])
-    });
-
-    if (this.selectedImageIds().has(id)) {
-      this.activeImageId.set(id);
+    if (multiple && shiftKey) {
+      await this.selectRange(image);
+    } else if (multiple && (ctrlKey || metaKey || this.isPicker || addsOnTap)) {
+      await this.toggleSelected(image);
     } else {
-      this.activeImageId.set("")
+      await this.selectOnly(image);
     }
   }
+
+  async toggleSelected(image: CmsImage) {
+    if (!await this.leaveDetails()) return;
+    const ids = new Set(this.selectedImageIds());
+    if (!ids.delete(image.ID)) ids.add(image.ID);
+    this.anchorId = image.ID;
+    this.setSelection(ids, this.isPicker && this.detailsOpen());
+  }
+
+  private async selectRange(image: CmsImage) {
+    const list = this.filteredImages();
+    const start = list.findIndex(entry => entry.ID === this.anchorId);
+    if (start === -1) return this.toggleSelected(image);
+    if (!await this.leaveDetails()) return;
+    const end = list.findIndex(entry => entry.ID === image.ID);
+    const range = list.slice(Math.min(start, end), Math.max(start, end) + 1);
+    this.setSelection(new Set([...this.selectedImageIds(), ...range.map(entry => entry.ID)]), false, image.ID);
+  }
+
+  private async selectOnly(image: CmsImage) {
+    if (image.ID !== this.detailImage()?.ID && !await this.leaveDetails()) return;
+    this.anchorId = image.ID;
+    this.setSelection(new Set([image.ID]), !this.isPicker || this.detailsOpen());
+  }
+
+  /** The columns change when the side panel opens or closes: keeps the given entry where it is on screen. */
+  private setSelection(ids: ReadonlySet<string>, detailsOpen: boolean, fixedEntryId = this.anchorId) {
+    const topBefore = this.entryElement(fixedEntryId)?.getBoundingClientRect().top;
+    this.selectedImageIds.set(ids);
+    this.detailsOpen.set(detailsOpen);
+
+    afterNextRender(() => {
+      const entry = this.entryElement(fixedEntryId);
+      const scroller = this.scroller()?.nativeElement;
+      if (!entry || !scroller) return;
+      if (topBefore !== undefined) scroller.scrollTop += entry.getBoundingClientRect().top - topBefore;
+      if (detailsOpen) entry.scrollIntoView({ block: 'nearest' });
+    }, { injector: this.injector });
+  }
+
+  private entryElement(id: string): HTMLElement | null {
+    return id ? this.scroller()?.nativeElement.querySelector<HTMLElement>(`[data-id="${id}"]`) ?? null : null;
+  }
+
+  openDetails() {
+    this.setSelection(this.selectedImageIds(), true);
+  }
+
+  async closeDetails() {
+    if (!await this.leaveDetails()) return;
+    this.setSelection(this.isPicker ? this.selectedImageIds() : new Set(), false);
+  }
+
+  async showNeighbour(offset: 1 | -1) {
+    const index = this.detailIndex();
+    const neighbour = index === -1 ? undefined : this.filteredImages()[index + offset];
+    if (!neighbour) return;
+    this.renderLimit.update(limit => Math.max(limit, index + offset + 1));
+    await this.selectOnly(neighbour);
+  }
+
+  async clearSelection() {
+    if (this.selectedImageIds().size === 0 || !await this.leaveDetails()) return;
+    this.setSelection(new Set(), false);
+  }
+
+  onListClick(event: MouseEvent) {
+    const target = event.target as HTMLElement;
+    const onScrollbar = target === this.scroller()?.nativeElement && event.offsetX > target.clientWidth;
+    if (!onScrollbar && !target.closest('app-media-entry, button')) this.clearSelection();
+  }
+
+  selectAll() {
+    this.setSelection(new Set([...this.selectedImageIds(), ...this.filteredImages().map(image => image.ID)]), false);
+  }
+
+  onKeydown(event: KeyboardEvent) {
+    const ownDialogs = this.isModal ? 1 : 0;
+    if (event.defaultPrevented || this.dialog.openDialogs.length > ownDialogs) return;
+    if ((event.target as Element | null)?.closest?.('input, textarea, select, ng-select')) return;
+
+    // the picker is a dialog, which closes on Escape by itself
+    if (event.key === 'Escape' && !this.isModal) {
+      if (this.detailImage()) this.closeDetails();
+      else if (this.selectMode()) this.clearSelection();
+    } else if (this.detailImage() && event.key === 'ArrowLeft') {
+      event.preventDefault();
+      this.showNeighbour(-1);
+    } else if (this.detailImage() && event.key === 'ArrowRight') {
+      event.preventDefault();
+      this.showNeighbour(1);
+    }
+  }
+
+  pickImages() {
+    this.finishWith(this.getSelectedImages());
+  }
+
+  pickOnDoubleClick(image: CmsImage) {
+    if (!this.isPicker) return;
+    const others = this.pickMultiple ? this.getSelectedImages().filter(other => other.ID !== image.ID) : [];
+    this.finishWith([...others, image]);
+  }
+
+  // ---- upload ----
 
   async uploadImages() {
     const files = await pickFiles({ multiple: true });
     if (files) await this.onFilesDropped(files);
   }
 
+  onFilesHovered(hovered: boolean) {
+    this.filesHovered.set(hovered && !this.isReadonly());
+  }
+
   async onFilesDropped(files: FileList) {
-    if (this.isReadonly()) return;
-    this.pendingUploadsNumber.set(files.length);
+    // the list is emptied when the drop event is over
+    const droppedFiles = Array.from(files);
+    if (this.isReadonly() || !await this.leaveDetails()) return;
+    this.pendingUploads.set(droppedFiles.length);
     this.loaderService.setLoading('Dateien hochladen...');
 
     try {
-      console.log(`Uploading ${files.length} files...`);
-
-      const tags = this.tagsService
-        .availableTags()
-        .filter(tag => this.selectedTags().includes(tag.ID))
-        .map(tag => tag.Name)
-        .join(",");
-
-      const animalIds = this.selectedAnimals()
-        .map(animal => animal.ID)
-        .join(",");
-
-
+      const tags = this.activeTags().map(tag => tag.Name).join(',');
+      const animalIds = this.selectedAnimals().map(animal => animal.ID).join(',');
       const limit = pLimit(4);
 
-      const uploadPromises = Array.from(files).map(file =>
+      const uploadedImages = await Promise.all(droppedFiles.map(file =>
         limit(async () => {
           const cmsImage = this.imageConverterService.isConvertibleImage(file)
             ? await lastValueFrom(this.cmsRequestSv.uploadScaledImage(
               await this.imageConverterService.prepareUpload(file), file.name, tags, animalIds))
             : await lastValueFrom(this.cmsRequestSv.uploadFile(file, file.name, tags, animalIds));
-          this.pendingUploadsNumber.update(i => i-1);
+          this.pendingUploads.update(count => count - 1);
           return cmsImage;
         })
-      );
+      ));
 
-      const uploadedImages = await Promise.all(uploadPromises);
-
-      const imageIds = new Set(uploadedImages.map(img => img.ID));
-
-      this.refreshImages.update(i => i + 1);
-      this.selectedImageIds.set(imageIds);
-      this.activeImageId.set(uploadedImages.length === 1 ? uploadedImages[0].ID : "");
+      await this.loadImages();
+      const uploadedIds = uploadedImages.map(image => image.ID);
+      const ids = this.isPicker && !this.pickMultiple ? uploadedIds.slice(0, 1) : uploadedIds;
+      this.anchorId = ids[0];
+      this.showInList(ids[0]);
+      this.setSelection(new Set(ids), !this.isPicker && ids.length === 1);
     } catch (error) {
       console.error(error);
-      this.refreshImages.update(i => i + 1);
+      await this.loadImages();
       this.alertService.openAlert('Fehler', 'Nicht alle Dateien konnten hochgeladen werden.');
     } finally {
-      this.pendingUploadsNumber.set(0);
+      this.pendingUploads.set(0);
       this.loaderService.unsetLoading('Dateien hochladen...');
     }
   }
 
-  onFilesHovered($event: boolean) {
-    this.filesHovered.set($event && !this.isReadonly());
+  private showInList(id: string) {
+    const index = this.filteredImages().findIndex(image => image.ID === id);
+    if (index === -1) return;
+    this.renderLimit.update(limit => Math.max(limit, index + 1));
+    afterNextRender(() => this.entryElement(id)?.scrollIntoView({ block: 'center' }), { injector: this.injector });
   }
 
-  async deleteSelectedImages() {
-    if (this.selectedImageIds().size === 0) return;
-    if(this.unusedImages() === undefined) {
-      this.unusedImages.set(await this.getUnusedMediaFiles());
-    }
+  // ---- tags and deletion ----
 
-    const unusedSelectedImages = Array.from(this.selectedImageIds())
-      .filter(id => this.unusedImages()!.some(img => img.ID == id));
-
-    if(unusedSelectedImages.length !== this.selectedImageIds().size) {
-      if(this.selectedImageIds().size == 1) {
-        await this.alertService.openAlert("Bild wird noch verwendet", "Dieses Bild wird noch verwendet und kann nicht gelöscht werden")
-        return;
-      } else if(this.selectedImageIds().size > 1) {
-        await this.alertService.openAlert("Bilder werden noch verwendet", "Einige dieser Bilder werden noch verwendet und können nicht gelöscht werden")
-      }
-    }
-    if (unusedSelectedImages.length === 0) return;
-    const what = unusedSelectedImages.length === 1 ? 'Bild' : `${unusedSelectedImages.length} Bilder`;
-    if (!await this.alertService.confirmDelete(what)) return;
-
-    try {
-      await lastValueFrom(this.cmsRequestSv.deleteImages(unusedSelectedImages));
-    } finally {
-      this.refreshImages.update((i) => i + 1);
-    }
-  }
-
-  addEditedImage(image: CmsImage) {
-    this.editedImages.update(map => map.set(image.ID, image));
-  }
-
-  /** Tags picked in the sidebar to add to / remove from all selected images */
-  bulkTagIds = signal<string[]>([]);
-
-  async applyTagsToSelection(mode: 'add' | 'remove') {
-    const tagIds = this.bulkTagIds();
-    const mediaIds = Array.from(this.selectedImageIds());
-    if (tagIds.length === 0 || mediaIds.length === 0) return;
+  async toggleTagOfSelection(option: CheckMenuOption) {
+    const mediaIds = this.getSelectedImages().map(image => image.ID);
+    if (mediaIds.length === 0) return;
 
     const loaderText = 'Tags werden gespeichert...';
     this.loaderService.setLoading(loaderText);
     try {
       const saved = await this.cmsRequestSv.bulkUpdateMediaTags(
         mediaIds,
-        mode === 'add' ? tagIds : [],
-        mode === 'remove' ? tagIds : [],
+        option.checked ? [] : [option.id],
+        option.checked ? [option.id] : [],
       );
       saved?.forEach(image => this.addEditedImage(image));
-      this.bulkTagIds.set([]);
     } finally {
+      await this.loadImages();
       this.loaderService.unsetLoading(loaderText);
-      this.refreshImages.update(i => i + 1);
     }
   }
 
-  pickImages(selectedIds: Set<string>, images: CmsImage[]) {
-    // TODO: Auch aktuell NICHT angezeigte Bilder auswählbar machen?
-    const selectedImages = Array.from(images).filter(img => selectedIds.has(img.ID));
-    this.finishSubject.next(selectedImages);
-  }
+  async deleteSelectedImages() {
+    if (this.selectedImageIds().size === 0 || !await this.leaveDetails()) return;
 
-  dblClickSelectImage(image: CmsImage) {
-    if(this.isModal) {
-      this.finishSubject.next([image]);
+    const ids = [...this.selectedImageIds()];
+    const unusedIds = new Set((await this.cmsRequestSv.getUnlinkedMediaFiles()).map(image => image.ID));
+    const deletableIds = ids.filter(id => unusedIds.has(id));
+
+    if (deletableIds.length < ids.length) {
+      if (ids.length === 1) {
+        await this.alertService.openAlert("Bild wird noch verwendet", "Dieses Bild wird noch verwendet und kann nicht gelöscht werden");
+      } else {
+        await this.alertService.openAlert("Bilder werden noch verwendet", "Einige dieser Bilder werden noch verwendet und können nicht gelöscht werden");
+      }
+    }
+    if (deletableIds.length === 0) return;
+    const what = deletableIds.length === 1 ? 'Bild' : `${deletableIds.length} Bilder`;
+    if (!await this.alertService.confirmDelete(what)) return;
+
+    try {
+      await lastValueFrom(this.cmsRequestSv.deleteImages(deletableIds));
+      this.onDeleted(deletableIds);
+    } finally {
+      await this.loadImages();
     }
   }
 
-  onSearchChange(query: string) {
-    this.searchQuery.set(query);
-    this.currentPage.set(0);
+  private onDeleted(deletedIds: string[]) {
+    const ids = new Set(this.selectedImageIds());
+    deletedIds.forEach(id => ids.delete(id));
+    this.setSelection(ids, this.detailsOpen() && ids.size > 0);
+    this.unusedImages.update(images => images.filter(image => !deletedIds.includes(image.ID)));
   }
 
-  filterImages(images: CmsImage[], query: string): CmsImage[] {
-    const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-    if (terms.length === 0) return images;
+  // ---- unused media ----
 
-    return images.filter(image => {
-      const haystack = [
-        image.Title,
-        ...(image.MediaTags ?? []).map(tag => tag.Name),
-        ...(image.TaggedAnimals ?? []).map(animal => animal.Name),
-      ].join(" ").toLowerCase();
-      return terms.every(term => haystack.includes(term));
+  private async checkUnusedMediaFilesOnceAWeek() {
+    const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+    const lastCheck = Number(localStorage.getItem('unusedMediaLastCheck'));
+    const now = Date.now();
+    if (lastCheck && now - lastCheck <= ONE_WEEK_MS) return;
+
+    const unused = await this.cmsRequestSv.getUnlinkedMediaFiles();
+    this.unusedImages.set(unused.filter(image => now - new Date(image.CreatedAt as any).getTime() > ONE_WEEK_MS));
+    localStorage.setItem('unusedMediaLastCheck', String(now));
+  }
+
+  async searchUnusedMediaFiles() {
+    this.unusedImages.set(await this.cmsRequestSv.getUnlinkedMediaFiles());
+    if (this.unusedImages().length > 0) {
+      await this.openUnusedMediaDeleter();
+    } else {
+      this.alertService.openToast('Keine unverwendeten Bilder gefunden', '', 'success');
+    }
+  }
+
+  async openUnusedMediaDeleter() {
+    const deletedIds = await this.modalService.openFinishable(UnusedMediafilesComponent, {
+      unusedMediafiles: this.unusedImages(),
     });
-  }
-
-  getPageCount(totalImages: number): number {
-    return Math.max(1, Math.ceil(totalImages / this.pageSize));
-  }
-
-  getClampedPage(totalImages: number): number {
-    return Math.min(this.currentPage(), this.getPageCount(totalImages) - 1);
-  }
-
-  getPagedImages(images: CmsImage[]): CmsImage[] {
-    const start = this.getClampedPage(images.length) * this.pageSize;
-    return images.slice(start, start + this.pageSize);
-  }
-
-  goToPage(page: number, totalImages: number, list?: HTMLElement) {
-    const clamped = Math.max(0, Math.min(page, this.getPageCount(totalImages) - 1));
-    this.currentPage.set(clamped);
-    if (list) list.scrollTop = 0;
-  }
-
-  toggleUnsorted(e: Event) {
-    this.currentPage.set(0);
-    const checked = (e.target as HTMLInputElement).checked;
-    if (checked) {
-      this.selectedTags.set([]);
-      this.selectedAnimals.set([]);
-    }
-    this.onlyUnsorted.set(checked);
-  }
-
-  toggleTag(e: Event, tagId: string) {
-    this.currentPage.set(0);
-    this.onlyUnsorted.set(false);
-    const checked = (e.target as HTMLInputElement).checked;
-    const previousTags = this.selectedTags();
-    if(!checked) {
-    const tags = previousTags.filter(cTagId => cTagId !== tagId);
-      this.selectedTags.set(tags);
-    } else {
-      this.selectedTags.update(tags => [...tags, tagId])
-    }
-  }
-
-  toggleAnimal(e: Event, animal: CmsAnimal) {
-    this.currentPage.set(0);
-    this.onlyUnsorted.set(false);
-    const checked = (e.target as HTMLInputElement).checked;
-    const previousTags = this.selectedAnimals();
-    if(!checked) {
-    const animals = previousTags.filter(cAnimal => cAnimal.ID !== animal.ID);
-      this.selectedAnimals.set(animals);
-    } else {
-      this.selectedAnimals.update(animals => [...animals, animal]);
-    }
+    if (!deletedIds) return;
+    this.onDeleted(deletedIds);
+    await this.loadImages();
   }
 }
-

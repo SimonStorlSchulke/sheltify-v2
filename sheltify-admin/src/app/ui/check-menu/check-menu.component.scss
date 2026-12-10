@@ -1,0 +1,74 @@
+@use "colors" as *;
+@use "sass:color";
+
+.count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: $primary;
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 20px;
+  text-align: center;
+}
+
+.search {
+  flex-shrink: 0;
+  margin: 8px 8px 4px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 8px 8px;
+  overflow-y: auto;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+
+  input[type=checkbox] {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  &:hover {
+    background: color.adjust($primary, $alpha: -0.88);
+  }
+
+  &.checked {
+    background: color.adjust($primary, $alpha: -0.82);
+  }
+}
+
+.name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  padding: 8px;
+  color: $neutral600;
+  font-style: italic;
+}
+
+.footer {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  border-top: 1px solid $neutral200;
+  font-size: 0.85em;
+
+  &:empty {
+    display: none;
+  }
+}

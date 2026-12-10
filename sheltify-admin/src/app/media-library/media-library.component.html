@@ -1,188 +1,173 @@
-@let images = images$() | async;
-<div class="media-layout sui flex-x h-100" [class.filters-open]="filtersOpen()">
-  <div class="tags-and-animals">
-    <!-- plain input: filtering the list must not mark the page as unsaved -->
-    <input
-      class="filter-search"
-      type="search"
-      placeholder="Tags & Tiere suchen"
-      aria-label="Tags und Tiere suchen"
-      [value]="filterQuery()"
-      (input)="filterQuery.set($any($event.target).value)"
-    >
-
-    @let tags = visibleTags();
-    @let animals = visibleAnimals();
-
-    <label class="filter-option unsorted-option" [class.checked]="onlyUnsorted()"
-           title="Medien ohne zugeordnete Tags oder Tiere">
-      <input type="checkbox" data-testid="checkbox-unsorted" [ngModel]="onlyUnsorted()" (change)="toggleUnsorted($event)">
-      <span class="filter-option-name">Unsortiert</span>
-    </label>
-
-    <div class="filter-heading tags-heading">
-      <b>Tags</b>
-      @if (!isReadonly()) {
-        <a class="link manage-tags" (click)="openTagsManager()">Tags verwalten</a>
-      }
-    </div>
-    @if (tags.length > 0) {
-      @for (tag of tags; track tag.ID) {
-        <label class="filter-option" [class.checked]="selectedTags().includes(tag.ID)">
-          <input type="checkbox" [ngModel]="selectedTags().includes(tag.ID)" (change)="toggleTag($event, tag.ID)">
-          <app-tag [tag]="tag"/>
-        </label>
-      }
-    }
-
-    @if (animals.length > 0) {
-      <b class="filter-heading">Tiere</b>
-      @for (animal of animals; track animal.ID) {
-        @let isChecked = selectedAnimals().findIndex(c => c.ID == animal.ID) !== -1;
-        <label class="filter-option" [class.checked]="isChecked">
-          <input type="checkbox" [ngModel]="isChecked" (change)="toggleAnimal($event, animal)">
-          <span class="filter-option-name">{{ animal.Name }}</span>
-        </label>
-      }
-    }
-
-    @if (tags.length === 0) {
-      <span class="filter-empty">{{ filterQuery() ? 'Keine passenden Tags' : 'Noch keine Tags' }}</span>
-    }
-    @if (animals.length === 0 && filterQuery()) {
-      <span class="filter-empty">Keine passenden Tiere</span>
-    }
-  </div>
-
-
-  <div appFileDrop (filesDropped)="onFilesDropped($event)" (filesHovered)="onFilesHovered($event)"
-       class="main-column sui pl-2 flex-x gap-2 grow-1">
-
-    <div class="main-column-content sui flex-y gap-2 grow-1 py-3">
-      <h1>Medien</h1>
-      <div class="toolbar sui flex-x wrap gap-2 ai-center jc-space-between">
-        <app-text-input class="search-input" data-testid="input-search-images" idName="media-search" label="" [tracksChanges]="false"
-                        placeholder="Suche nach Titel, Tags oder Tieren..."
-                        [twoWayModel]="searchQuery()" (twoWayModelChange)="onSearchChange($event ?? '')"/>
-        <div class="sui flex-x wrap gap-2">
-          <button class="secondary filter-toggle" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
-            Filter{{ activeFilterCount() > 0 ? ' (' + activeFilterCount() + ')' : '' }}
-          </button>
-          @if (!isReadonly()) {
-            <button class="primary" data-testid="btn-upload-images" (click)="uploadImages()">Hochladen</button>
-            <button class="red" data-testid="btn-delete-images" [disabled]="selectedImageIds().size === 0" title="Zum Löschen zuerst Bilder auswählen" (click)="deleteSelectedImages()">Löschen</button>
-            <button class="primary secondary" data-testid="btn-update-unused-images" (click)="updateUnusedMediaFiles()">unverwendete Bilder suchen</button>
-          }
-        </div>
+<div class="library" appFileDrop (filesDropped)="onFilesDropped($event)" (filesHovered)="onFilesHovered($event)">
+  <div class="browser">
+    <header class="toolbar">
+      <div class="search">
+        <app-bt-icon name="Search" size="s"/>
+        <!-- plain input: searching must not mark the page as unsaved -->
+        <input
+          type="search"
+          data-testid="input-search-images"
+          placeholder="Medien durchsuchen"
+          aria-label="Suche nach Titel, Tags oder Tieren"
+          [value]="searchQuery()"
+          (input)="onSearchChange($any($event.target).value)"
+        >
       </div>
 
-      @if (images) {
-        @let filteredImages = filterImages(images, searchQuery());
-        @let pagedImages = getPagedImages(filteredImages);
-        @let pageCount = getPageCount(filteredImages.length);
-        @let page = getClampedPage(filteredImages.length);
-        <div #list class="sui flex-x gap-2 wrap list dropzone" [class.files-hovered]="filesHovered()">
-          @for (image of pagedImages; track image.ID) {
-            <app-media-entry
-              [attr.data-testid]="'media-entry-' + image.Title"
-              (click)="toggleSelect(image.ID, $event, pagedImages)"
-              (dblclick)="dblClickSelectImage(image)"
-              [media]="editedImages().get(image.ID) ?? image"
-              [selected]="selectedImageIds().has(image.ID)"
-              [active]="activeImageId() == image.ID"
-            />
+      <div class="filters">
+        <app-check-menu label="Tags" [options]="tagOptions()" [showCount]="true" emptyText="Noch keine Tags" (toggled)="toggleTag($event.id)">
+          @if (!isReadonly()) {
+            <a class="link" (click)="openTagsManager()">Tags verwalten</a>
           }
-        </div>
+        </app-check-menu>
+        <app-check-menu label="Tiere" [options]="animalOptions()" [showCount]="true" emptyText="Noch keine Tiere" (toggled)="toggleAnimal($event.id)"/>
+        <button class="white toggle" data-testid="btn-unsorted" title="Medien ohne zugeordnete Tags oder Tiere"
+                [class.on]="onlyUnsorted()" [attr.aria-pressed]="onlyUnsorted()" (click)="toggleUnsorted()">Unsortiert</button>
+      </div>
 
-        @if (pageCount > 1) {
-          <div class="pagination sui flex-x gap-1" data-testid="media-pagination">
-            <button class="secondary" data-testid="btn-page-prev" [disabled]="page === 0"
-                    (click)="goToPage(page - 1, filteredImages.length, list)">‹ Zurück</button>
-            <span>Seite {{ page + 1 }} von {{ pageCount }} ({{ filteredImages.length }} Bilder)</span>
-            <button class="secondary" data-testid="btn-page-next" [disabled]="page >= pageCount - 1"
-                    (click)="goToPage(page + 1, filteredImages.length, list)">Weiter ›</button>
+      <div class="actions">
+        <app-dropdown #options buttonTitle="Ansicht und weitere Funktionen">
+          <app-bt-icon dropdownLabel name="ThreeDots" size="ms"/>
+          <div class="options-menu">
+            <span class="options-label">Kachelgröße</span>
+            <div class="segmented">
+              @for (size of tileSizes; track size[0]) {
+                <button class="unstyled" [class.on]="tileSize() === size[0]" [attr.aria-pressed]="tileSize() === size[0]" (click)="tileSize.set(size[0])">{{ size[1] }}</button>
+              }
+            </div>
+            <span class="options-label">Sortierung</span>
+            <div class="segmented">
+              @for (mode of sortModes; track mode[0]) {
+                <button class="unstyled" [class.on]="sortMode() === mode[0]" [attr.aria-pressed]="sortMode() === mode[0]" (click)="setSortMode(mode[0])">{{ mode[1] }}</button>
+              }
+            </div>
+            @if (!isReadonly()) {
+              <hr>
+              <button class="unstyled menu-item" data-testid="btn-update-unused-images" (click)="options.close(); searchUnusedMediaFiles()">Unverwendete Bilder suchen</button>
+              <button class="unstyled menu-item" (click)="options.close(); openTagsManager()">Tags verwalten</button>
+            }
           </div>
-        }
-
-        @if (isPicker) {
-          <div class="sui flex-x gap-1 jc-end">
-            <button
-              data-testid="btn-submit"
-              class="primary" [disabled]="selectedImageIds().size === 0"
-              (click)="pickImages(selectedImageIds(), images)">
-              Auswählen
-            </button>
-            <button
-              data-testid="btn-cancel"
-              class="secondary"
-              (click)="cancel()">
-              Abbrechen
-            </button>
-          </div>
-        }
-        @if(pendingUploadsNumber() > 0) {
-          {{pendingUploadsNumber()}}
-        }
-        @let unusedImagesVal = unusedImages();
-        @if (unusedImagesVal && unusedImagesVal.length > 0 && !isReadonly()) {
-          <a class="unused-images-alert" (click)="openUnusedMediaDeleter()">Es wurden <b>{{ unusedImagesVal.length }}</b> ungenutze Bild(er) gefunden.
-            Bitte klicke hier um zu bestimmen, welche davon gelöscht werden können um Speicherplatz zu sparen.</a>
-        }
-      }
-
-    </div>
-
-  </div>
-  @if (images) {
-
-    @let selection = ({images: images, active: activeImageId(), selected: selectedImageIds()} | mediaSelection);
-    <div class="sidebar">
-      @if (selection.selected!.length > 0) {
-        <button class="secondary sheet-close" (click)="clearSelection()">← Zurück zur Übersicht</button>
-      }
-      @if (selection.selected!.length == 1) {
-        @let image = editedImages().get(selection.active?.ID ?? "") ?? selection.active;
-        @if (image) {
-          <app-image-editor class="card" [image]="image" (editedImage)="addEditedImage($event)"/>
-        }
-        @if (isPicker) {
-          <button class="primary sheet-pick" data-testid="btn-submit-sheet" (click)="pickImages(selectedImageIds(), images)">
-            Auswählen
+        </app-dropdown>
+        @if (!isReadonly()) {
+          <button class="primary upload" title="Hochladen" data-testid="btn-upload-images" (click)="uploadImages()">
+            <app-bt-icon name="Upload" size="s"/> <span class="button-text">Hochladen</span>
           </button>
         }
-      } @else if (selection.selected!.length > 0) {
-        <h2>{{ selectedImageIds().size }} Elemente</h2>
-        @if (!isReadonly()) {
-        <div class="bulk-tags sui flex-y gap-1 card">
-          <span class="sui flex-x gap-2">
-            <b>Tags zuweisen</b>
-            <a class="link" (click)="openTagsManager()">Tags verwalten</a>
-          </span>
-          <ng-select [popover]="true"
-            data-testid="select-bulk-tags"
-            [notFoundText]="'keine'"
-            [ngModel]="bulkTagIds()"
-            (ngModelChange)="bulkTagIds.set($event)"
-            [multiple]="true"
-            placeholder="...Tags auswählen"
-          >
-            @for (tag of tagsService.availableTags(); track tag.ID) {
-              <ng-option [value]="tag.ID">
-                <app-tag [tag]="tag"/>
-              </ng-option>
-            }
-          </ng-select>
-          <div class="sui flex-x gap-1">
-            <button class="primary small" data-testid="btn-bulk-add-tags" [disabled]="bulkTagIds().length === 0"
-                    (click)="applyTagsToSelection('add')">Allen hinzufügen</button>
-            <button class="secondary small" data-testid="btn-bulk-remove-tags" [disabled]="bulkTagIds().length === 0"
-                    (click)="applyTagsToSelection('remove')">Von allen entfernen</button>
-          </div>
-        </div>
-        }
+      </div>
+    </header>
+
+    <div class="status">
+      @for (tag of activeTags(); track tag.ID) {
+        <button class="unstyled chip" title="Filter entfernen" (click)="toggleTag(tag.ID)"><app-tag [tag]="tag"/><app-bt-icon name="X" size="s"/></button>
+      }
+      @for (animal of selectedAnimals(); track animal.ID) {
+        <button class="unstyled chip" title="Filter entfernen" (click)="toggleAnimal(animal.ID)">{{ animal.Name }}<app-bt-icon name="X" size="s"/></button>
+      }
+      @if (hasFilters()) {
+        <a class="link" (click)="clearFilters()">Alle Filter entfernen</a>
+      }
+      @if (loaded()) {
+        <span class="count">{{ filteredImages().length }} {{ filteredImages().length === 1 ? 'Datei' : 'Dateien' }}</span>
       }
     </div>
+
+    @if (unusedImages().length > 0 && !isReadonly()) {
+      <div class="unused-alert">
+        <a (click)="openUnusedMediaDeleter()"><b>{{ unusedImages().length }}</b> ungenutzte {{ unusedImages().length === 1 ? 'Datei' : 'Dateien' }} gefunden. <span class="link">Ansehen und Speicherplatz sparen</span></a>
+        <button class="unstyled icon-button" title="Ausblenden" aria-label="Ausblenden" (click)="unusedImages.set([])"><app-bt-icon name="X" size="ms"/></button>
+      </div>
+    }
+
+    <div class="scroller" #scroller (click)="onListClick($event)" [class.with-bar]="isPicker || selectMode()">
+      <div class="grid" [style.--tile-width.px]="tileWidth()">
+        @for (image of renderedImages(); track image.ID) {
+          <app-media-entry
+            [attr.data-testid]="'media-entry-' + image.Title"
+            [attr.data-id]="image.ID"
+            (click)="onEntryClick(image, $event)"
+            (keydown.enter)="$event.target === $event.currentTarget && onEntryClick(image, $event)"
+            (dblclick)="pickOnDoubleClick(image)"
+            (checkToggled)="toggleSelected(image)"
+            [media]="image"
+            [imageSize]="tileSize() === 'small' ? 'thumbnail' : 'small'"
+            [showTitle]="tileSize() !== 'small'"
+            [selected]="selectedImageIds().has(image.ID)"
+            [active]="detailImage()?.ID === image.ID"
+            [selectable]="!isPicker || pickMultiple"
+            [selectMode]="selectMode()"
+          />
+        }
+      </div>
+      @if (hasMore()) {
+        <div #endOfList class="end-of-list"></div>
+      }
+
+      @if (loaded() && filteredImages().length === 0) {
+        <div class="empty">
+          <app-bt-icon name="Images" size="l"/>
+          @if (hasFilters()) {
+            <span>Keine passenden Medien gefunden</span>
+            <button class="secondary" (click)="clearFilters()">Alle Filter entfernen</button>
+          } @else {
+            <span>Noch keine Medien vorhanden. Dateien können auch einfach hierher gezogen werden.</span>
+          }
+        </div>
+      }
+    </div>
+
+    @if (isPicker || selectMode()) {
+      <div class="selection-bar">
+        <span class="selection-count">{{ selectedImageIds().size || 'Nichts' }} ausgewählt</span>
+        @if (selectMode() && (!isPicker || pickMultiple)) {
+          <button class="white clear-selection" data-testid="btn-clear-selection" title="Auswahl aufheben" aria-label="Auswahl aufheben" (click)="clearSelection()"><app-bt-icon name="X" size="ms"/> <span class="button-text">Auswahl aufheben</span></button>
+        }
+        @if (isPicker) {
+          @if (selectedImageIds().size === 1 && !detailImage()) {
+            <button class="white" data-testid="btn-edit-selected" (click)="openDetails()">{{ isReadonly() ? 'Details' : 'Bearbeiten' }}</button>
+          }
+          <button class="white" data-testid="btn-cancel" (click)="cancel()">Abbrechen</button>
+          <button class="primary" data-testid="btn-submit" [disabled]="selectedImageIds().size === 0" (click)="pickImages()">Auswählen</button>
+        } @else {
+          <button class="white select-all" data-testid="btn-select-all" (click)="selectAll()">Alle auswählen</button>
+          @if (!isReadonly()) {
+            <app-check-menu data-testid="select-bulk-tags" label="Tags" [options]="bulkTagOptions()" emptyText="Noch keine Tags" (toggled)="toggleTagOfSelection($event)">
+              <a class="link" (click)="openTagsManager()">Tags verwalten</a>
+            </app-check-menu>
+            <button class="white delete" data-testid="btn-delete-images" aria-label="Löschen" (click)="deleteSelectedImages()"><app-bt-icon name="Trash" size="s"/> <span class="button-text">Löschen</span></button>
+          }
+        }
+      </div>
+    }
+
+    @if (pendingUploads() > 0) {
+      <div class="upload-progress" role="status">Noch {{ pendingUploads() }} {{ pendingUploads() === 1 ? 'Datei' : 'Dateien' }}...</div>
+    }
+  </div>
+
+  @if (detailImage(); as shown) {
+    <aside class="details">
+      <div class="details-header">
+        <button class="unstyled icon-button" title="Vorheriges (←)" aria-label="Vorheriges" [disabled]="detailIndex() <= 0" (click)="showNeighbour(-1)"><app-bt-icon name="ChevronLeft" size="ms"/></button>
+        <button class="unstyled icon-button" title="Nächstes (→)" aria-label="Nächstes" [disabled]="detailIndex() === -1 || detailIndex() >= filteredImages().length - 1" (click)="showNeighbour(1)"><app-bt-icon name="ChevronRight" size="ms"/></button>
+        @if (detailIndex() !== -1) {
+          <span class="details-position">{{ detailIndex() + 1 }} von {{ filteredImages().length }}</span>
+        }
+        <span class="spacer"></span>
+        @if (!isReadonly() && !isPicker) {
+          <button class="unstyled icon-button delete" data-testid="btn-delete-image" title="Löschen" aria-label="Löschen" (click)="deleteSelectedImages()"><app-bt-icon name="Trash" size="ms"/></button>
+        }
+        <button class="unstyled icon-button" data-testid="btn-close-details" title="Schließen (Esc)" aria-label="Schließen" (click)="closeDetails()"><app-bt-icon name="X"/></button>
+      </div>
+      <div class="details-body">
+        <!-- one editor per image: it saves pending changes when it is left -->
+        @for (image of [shown]; track image.ID) {
+          <app-image-editor [image]="image" (editedImage)="addEditedImage($event)"/>
+        }
+      </div>
+    </aside>
   }
 
-
+  @if (filesHovered()) {
+    <div class="drop-overlay"><span><app-bt-icon name="Upload" size="l"/> Dateien hier ablegen</span></div>
+  }
 </div>

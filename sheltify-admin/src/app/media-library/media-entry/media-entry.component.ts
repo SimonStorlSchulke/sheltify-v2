@@ -1,8 +1,8 @@
-import { Component, computed, HostBinding, input, ChangeDetectionStrategy } from '@angular/core';
-import { CmsImage } from 'sheltify-lib/cms-types';
+import { Component, input, ChangeDetectionStrategy, output } from '@angular/core';
+import { CmsImage, CmsImagesSize } from 'sheltify-lib/cms-types';
+import { isSvgImage } from 'sheltify-lib/image-utils';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 import { CmsImageDirective } from '@app/ui/cms-image.directive';
-import { CmsImagePipe } from '@app/ui/cms-image.pipe';
 
 @Component({
   selector: 'app-media-entry',
@@ -12,18 +12,28 @@ import { CmsImagePipe } from '@app/ui/cms-image.pipe';
   ],
   templateUrl: './media-entry.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './media-entry.component.scss'
+  styleUrl: './media-entry.component.scss',
+  host: {
+    tabindex: '0',
+    '[attr.title]': 'media().Title',
+    '[class.selected]': 'selected()',
+    '[class.active]': 'active()',
+    '[class.select-mode]': 'selectMode()',
+  },
 })
 export class MediaEntryComponent {
   media = input.required<CmsImage>();
-
-  @HostBinding('class.selected')
-  get _selected() {return this.selected();}
-
-  @HostBinding('class.active')
-  get _active() {return this.active()}
+  imageSize = input<CmsImagesSize>('thumbnail');
+  showTitle = input<boolean>(true);
 
   selected = input<boolean>(false);
-
   active = input<boolean>(false);
+  /** Offers a checkbox to select the entry, visible on hover */
+  selectable = input<boolean>(false);
+  /** Keeps the checkbox visible */
+  selectMode = input<boolean>(false);
+
+  checkToggled = output<void>();
+
+  isSvgImage = isSvgImage;
 }

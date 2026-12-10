@@ -1,0 +1,38 @@
+<app-dropdown #dropdown [highlighted]="showCount() && checkedCount() > 0">
+  <ng-container ngProjectAs="[dropdownLabel]">
+    {{ label() }}
+    @if (showCount() && checkedCount() > 0) {
+      <span class="count">{{ checkedCount() }}</span>
+    }
+    <app-bt-icon name="ChevronDown" size="s"/>
+  </ng-container>
+
+  @if (dropdown.open()) {
+    <!-- plain input: filtering the list must not mark the page as unsaved -->
+    <input
+      class="search"
+      type="search"
+      placeholder="Suchen..."
+      [attr.aria-label]="label() + ' suchen'"
+      [value]="query()"
+      (input)="query.set($any($event.target).value)"
+    >
+    <div class="options">
+      @for (option of visibleOptions(); track option.id) {
+        <label class="option" [class.checked]="option.checked">
+          <input type="checkbox" [checked]="option.checked" [indeterminate]="!!option.partial" (change)="toggled.emit(option)">
+          @if (option.tag; as tag) {
+            <app-tag [tag]="tag"/>
+          } @else {
+            <span class="name">{{ option.name }}</span>
+          }
+        </label>
+      } @empty {
+        <span class="empty">{{ query() ? 'Keine Treffer' : emptyText() }}</span>
+      }
+    </div>
+    <div class="footer" (click)="dropdown.close()">
+      <ng-content/>
+    </div>
+  }
+</app-dropdown>

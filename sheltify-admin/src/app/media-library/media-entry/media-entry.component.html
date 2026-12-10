@@ -1,12 +1,26 @@
 @if(media(); as media) {
-  @if(media.NonImage) {
-    <div class="sui flex-y jc-center file">
+  <div class="thumb">
+    @if(media.NonImage) {
       <app-bt-icon name="FileEarmarkFill" size="l"/>
-    </div>
-  } @else {
-    <img [cmsImage]="media" cmsImageSize="thumbnail">
+    } @else {
+      <img [class.svg]="isSvgImage(media)" loading="lazy" draggable="false" [cmsImage]="media" [cmsImageSize]="imageSize()" [useFocusPoint]="!isSvgImage(media)" [alt]="media.Title">
+    }
+  </div>
+  @if (selectable()) {
+    <button
+      type="button"
+      class="unstyled check"
+      [attr.aria-label]="media.Title + ' auswählen'"
+      [attr.aria-pressed]="selected()"
+      (click)="$event.stopPropagation(); checkToggled.emit()"
+      (dblclick)="$event.stopPropagation()"
+    >
+      <app-bt-icon name="CheckLg" size="s"/>
+    </button>
   }
-  <span>{{media.Title}}</span>
+  @if (showTitle()) {
+    <span class="title">{{media.Title}}</span>
+  }
 } @else {
-  image not found
+  Bild nicht gefunden
 }

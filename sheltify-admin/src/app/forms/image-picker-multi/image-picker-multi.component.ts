@@ -25,6 +25,7 @@ export class ImagePickerMultiComponent extends InputBaseComponent {
     this.markDirty();
     const images = await this.modalService.openFinishable(MediaLibraryComponent, {
       isPicker: true,
+      pickMultiple: true,
       preselectedAnimals: MediaLibraryComponent.contextAnimals(),
     }, 'modal-fullscreen');
     if(!images) return;

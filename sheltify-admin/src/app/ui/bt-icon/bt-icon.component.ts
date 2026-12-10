@@ -50,6 +50,10 @@ import {
   bootstrapArrowClockwise,
   bootstrapArrowCounterclockwise,
   bootstrapShare,
+  bootstrapSearch,
+  bootstrapThreeDots,
+  bootstrapUpload,
+  bootstrapCheckLg,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 
@@ -106,6 +110,10 @@ export type IconName =
   | 'ArrowClockwise'
   | 'ArrowCounterclockwise'
   | 'Share'
+  | 'Search'
+  | 'ThreeDots'
+  | 'Upload'
+  | 'CheckLg'
 
 @Component({
   selector: 'app-bt-icon',
@@ -166,6 +174,10 @@ export type IconName =
       bootstrapArrowClockwise,
       bootstrapArrowCounterclockwise,
       bootstrapShare,
+      bootstrapSearch,
+      bootstrapThreeDots,
+      bootstrapUpload,
+      bootstrapCheckLg,
     }
   )]
 })

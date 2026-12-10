@@ -1,9 +1,14 @@
 .unused-dialog {
   max-height: calc(90dvh - 32px);
-  max-width: 1020px;
+  width: 1020px;
+  max-width: 100%;
 }
 
 .unused-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
   min-height: 0;
+  padding: 4px;
   overflow-y: auto;
 }

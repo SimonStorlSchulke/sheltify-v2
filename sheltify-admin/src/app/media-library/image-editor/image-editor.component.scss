@@ -97,6 +97,16 @@
   margin-bottom: -6px;
 }
 
+.tag-selector {
+  flex: 1;
+  min-width: 0;
+
+  ng-select {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
 #open-tag-manager {
     box-shadow: none;
 }

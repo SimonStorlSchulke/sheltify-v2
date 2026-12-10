@@ -1,0 +1,29 @@
+<button
+  type="button"
+  class="white trigger"
+  cdkOverlayOrigin
+  #origin="cdkOverlayOrigin"
+  [class.highlighted]="highlighted()"
+  [title]="buttonTitle() ?? ''"
+  [attr.aria-label]="buttonTitle()"
+  [attr.aria-expanded]="open()"
+  (click)="open.set(!open())"
+>
+  <ng-content select="[dropdownLabel]"/>
+</button>
+
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="open()"
+  [cdkConnectedOverlayPositions]="positions"
+  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayViewportMargin]="8"
+  (overlayOutsideClick)="close()"
+  (attach)="focusSearch()"
+  (detach)="close()"
+>
+  <div #panel class="panel">
+    <ng-content/>
+  </div>
+</ng-template>
