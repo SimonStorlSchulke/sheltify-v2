@@ -10,11 +10,21 @@
   </div>
 
   <app-checkbox-input
-    [(twoWayModel)]="section().Content.ShowAllCategoriesButton"
-    idName="ShowAllCategoriesButton"
-    label="'Alle'-Button anzeigen"
-    explanation="Zeige einen 'Alle' Button an, der Blogs aus allen Kategorien anzeigt"
+    [twoWayModel]="section().Content.ShowCategorySelection ?? true"
+    (twoWayModelChange)="section().Content.ShowCategorySelection = $event"
+    idName="ShowCategorySelection"
+    label="Kategorieauswahl anzeigen"
+    explanation="Besucher können zwischen den Kategorien wechseln. Ist die Option ausgeschaltet, werden die Blogs aller ausgewählten Kategorien ohne Auswahlmöglichkeit angezeigt."
   />
+
+  @if (section().Content.ShowCategorySelection ?? true) {
+    <app-checkbox-input
+      [(twoWayModel)]="section().Content.ShowAllCategoriesButton"
+      idName="ShowAllCategoriesButton"
+      label="'Alle'-Button anzeigen"
+      explanation="Zeige einen 'Alle' Button an, der Blogs aus allen Kategorien anzeigt"
+    />
+  }
 
   <app-number-input
     [(twoWayModel)]="section().Content.PageSize"

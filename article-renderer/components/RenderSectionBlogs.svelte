@@ -15,11 +15,19 @@
 
   const allCategories = !section.Content.Categories || section.Content.Categories.length == 0;
 
+  let showCategorySelection = $derived(section.Content.ShowCategorySelection ?? true);
+
   let selectedCategory = $state('');
 
   let entriesForCategory = $derived.by(() => {
     const blogs = section.TempBlogs ?? [];
-    const entries = selectedCategory ? blogs.filter(blog => blog.Category == selectedCategory) : blogs;
+    let categories: string[] = [];
+    if (!showCategorySelection) {
+      categories = section.Content.Categories ?? [];
+    } else if (selectedCategory) {
+      categories = [selectedCategory];
+    }
+    const entries = categories.length > 0 ? blogs.filter(blog => categories.includes(blog.Category)) : blogs;
     return section.Content.MaxEntries ? entries.slice(0, section.Content.MaxEntries) : entries;
   });
 
@@ -51,27 +59,31 @@
 </script>
 
 <div class="sui flex-y gap-3">
-  <div class="sui flex-x wrap gap-2">
-    {#if section.Content.ShowAllCategoriesButton}
-      <button class={selectedCategory === '' ? 'primary' : 'secondary'} onclick={() => setCategory('')}>Alle Artikel</button>
-    {/if}
+  {#if showCategorySelection || pageAmount > 1}
+    <div class="sui flex-x wrap gap-2">
+      {#if showCategorySelection}
+        {#if section.Content.ShowAllCategoriesButton}
+          <button class={selectedCategory === '' ? 'primary' : 'secondary'} onclick={() => setCategory('')}>Alle Artikel</button>
+        {/if}
 
-    <div class="button-group">
-      {#if !allCategories}
-        {#each section.Content.Categories as category}
-          <button class:active={selectedCategory === category} onclick={() => setCategory(category)}>{category}</button>
-        {/each}
+        <div class="button-group">
+          {#if !allCategories}
+            {#each section.Content.Categories as category}
+              <button class:active={selectedCategory === category} onclick={() => setCategory(category)}>{category}</button>
+            {/each}
+          {/if}
+        </div>
       {/if}
+      <div class="sui grow-1"></div>
+      <div class="button-group">
+        {#if pageAmount > 1}
+          {#each {length: pageAmount} as _, i}
+            <button class:active={pageIndex === i+1} onclick={() => pageIndex = i+1}>&nbsp;{i + 1}&nbsp;</button>
+          {/each}
+        {/if}
+      </div>
     </div>
-    <div class="sui grow-1"></div>
-    <div class="button-group">
-      {#if pageAmount > 1}
-        {#each {length: pageAmount} as _, i}
-          <button class:active={pageIndex === i+1} onclick={() => pageIndex = i+1}>&nbsp;{i + 1}&nbsp;</button>
-        {/each}
-      {/if}
-    </div>
-  </div>
+  {/if}
 
 
   <div class="blog-list sui flex-y gap-4">

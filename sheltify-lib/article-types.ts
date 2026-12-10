@@ -220,6 +220,8 @@ export type SectionBlogs = {
     Categories: string[] | undefined,
     PageSize: number,
     ShowAllCategoriesButton: boolean,
+    /** If false, visitors can't choose a category and see the entries of all `Categories`. Undefined means true. */
+    ShowCategorySelection?: boolean,
     /** Only the newest n entries are shown, 0 or undefined shows all. */
     MaxEntries?: number,
   },

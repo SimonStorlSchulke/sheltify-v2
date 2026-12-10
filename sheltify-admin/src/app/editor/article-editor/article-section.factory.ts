@@ -194,6 +194,7 @@ export function createEmptySection(SectionType: SectionType): Section {
             Categories: undefined,
             PageSize: 10,
             ShowAllCategoriesButton: true,
+            ShowCategorySelection: true,
             MaxEntries: 0,
           },
           TempBlogs: [],
