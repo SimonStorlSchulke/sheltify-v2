@@ -17,6 +17,7 @@ import { ManageEntryButtonsComponent } from '@app/ui/manage-entry-buttons/manage
 import { firstValueFrom, Subject } from 'rxjs';
 import { CmsArticle } from 'sheltify-lib/article-types';
 import { CmsBlogEntry } from 'sheltify-lib/cms-types';
+import { blogPathFromTitle } from 'sheltify-lib/url-slug';
 import { AuthService } from '@app/services/auth.service';
 
 @Component({
@@ -68,20 +69,10 @@ export class BlogEditorComponent implements OnInit {
   }
 
   link = computed(() => {
-    let url = this.tenantConfigurationService.config()?.SiteUrl;
+    const url = this.tenantConfigurationService.config()?.SiteUrl;
     if (!url || this.blog().PublishedAt?.Valid == false) return undefined;
 
-    if (!url.endsWith('/')) url += '/';
-
-    const title = this.blog().Title;
-    const encodedTitle = title
-      .replace(/~/g, "~t")
-      .replace(/\?/g, "~q")
-      .replace(/\//g, "~s")
-      .replace(/%/g, "~p")
-      .replace(/\s+/g, "-");
-
-    return `${url}blog/${encodedTitle}`;
+    return url.replace(/\/$/, '') + blogPathFromTitle(this.blog().Title);
   });
 
   async save(skipArticle: boolean = false): Promise<boolean> {
