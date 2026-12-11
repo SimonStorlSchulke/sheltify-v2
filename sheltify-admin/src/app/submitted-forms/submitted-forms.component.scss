@@ -1,3 +1,5 @@
+@use "breakpoints" as *;
+
 table {
   border-collapse: collapse;
   min-width: 320px;
@@ -6,6 +8,15 @@ table {
     padding: 4px 8px;
   }
 
+  @media (max-width: $breakpoint-md) {
+    min-width: 0;
+    width: 100%;
+
+    // mail address
+    td:nth-child(2) {
+      overflow-wrap: anywhere;
+    }
+  }
 }
 
 .new {
@@ -14,6 +25,7 @@ table {
 
 .form-text {
   line-height: 1.5;
+  overflow-wrap: anywhere;
 
   p {
     border-bottom: 12px;

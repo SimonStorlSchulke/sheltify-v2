@@ -4,6 +4,7 @@
 
 :root {
   --sui-spacing-factor: 28px;
+  --sidebar-collapsed-width: 48px;
 }
 
 body {
@@ -58,6 +59,7 @@ body {
 
   .content {
     flex-grow: 1;
+    min-width: 0;
   }
 }
 
@@ -155,11 +157,8 @@ body {
 @media (max-width: $breakpoint-md) {
   .left-sidebar-layout {
     overflow-x: hidden;
-    min-width: calc(100dvw - 64px);
-    max-width: calc(100dvw - 64px);
-    .content {
-      min-width: 0;
-    }
+    min-width: calc(100dvw - var(--sidebar-collapsed-width));
+    max-width: calc(100dvw - var(--sidebar-collapsed-width));
 
     // one scroll area for header, buttons and form instead of a nested one
     .editor-layout {
@@ -173,8 +172,8 @@ body {
     }
 
     .left-sidebar {
-      min-width: calc(100dvw - 64px);
-      max-width: calc(100dvw - 64px);
+      min-width: calc(100dvw - var(--sidebar-collapsed-width));
+      max-width: calc(100dvw - var(--sidebar-collapsed-width));
 
       button {
         white-space: nowrap;

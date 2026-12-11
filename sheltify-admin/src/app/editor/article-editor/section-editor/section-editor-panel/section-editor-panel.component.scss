@@ -36,6 +36,20 @@
     }
   }
 
+  @media (max-width: $breakpoint-sm) {
+    gap: 4px;
+    padding: 8px;
+
+    .panel-title {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .icon-text {
+      padding: 10px;
+    }
+  }
+
   // between the section actions and the dialog actions
   .separator {
     align-self: stretch;

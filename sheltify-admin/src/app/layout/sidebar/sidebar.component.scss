@@ -56,18 +56,23 @@ a {
 @media (max-width: $breakpoint-lg) {
   .buttons {
     padding: 0 4px;
+
+    button {
+      padding: 0.5em 0;
+    }
   }
   .sidebar {
-    max-width: 64px;
-    min-width: 64px;
+    max-width: var(--sidebar-collapsed-width);
+    min-width: var(--sidebar-collapsed-width);
 
     .sitename {
       display: none;
     }
 
     a {
+      justify-content: center;
       margin-right: 0;
-      padding: 12px 18px;
+      padding: 12px 0;
       border-radius: 0;
       span {
         display: none;

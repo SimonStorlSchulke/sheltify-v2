@@ -8,7 +8,7 @@
       [placeholder]="placeHolder"
       [attr.aria-invalid]="!!error()"
       (input)="error.set(undefined)"
-      style="height: min(50dvh, 300px); width: min(70dvh, 400px)"
+      style="height: min(50dvh, 300px); width: min(400px, calc(100vw - 64px))"
     ></textarea>
   } @else {
     <input

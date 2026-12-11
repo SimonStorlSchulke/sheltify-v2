@@ -112,9 +112,14 @@
     outline: 1px solid $neutral150;
   }
 
-  // no hover on touch screens: the section actions must stay reachable
-  .section-preview .preview-badge {
+  // no hover on touch screens
+  .move-to-row .paste-button {
     opacity: 1;
+  }
+
+  // would cover the preview permanently, the same actions are in the section editor
+  .section-preview .preview-badge {
+    display: none;
   }
 }
 

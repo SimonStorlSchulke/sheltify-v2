@@ -2,14 +2,14 @@
   <form class="sui grow-1 flex-y gap-2 card">
     <div class="sui flex-x gap-2">
       <app-image-picker-single label="Portrait" idName="portrait" [(twoWayModel)]="section().Content.Portrait"/>
-      <div class="sui flex-y gap-2">
+      <div class="sui flex-y gap-2 grow-1">
         <div class="sui flex-x gap-2">
-          <app-text-input idName="name" label="Name" [(twoWayModel)]="section().Content.Name"/>
-          <app-text-input idName="role" label="Rolle" [(twoWayModel)]="section().Content.Role"/>
+          <app-text-input class="sui grow-1" idName="name" label="Name" [(twoWayModel)]="section().Content.Name"/>
+          <app-text-input class="sui grow-1" idName="role" label="Rolle" [(twoWayModel)]="section().Content.Role"/>
         </div>
         <div class="sui flex-x gap-2">
-          <app-text-input [isEmail]="true" idName="name" label="Emailadresse" [(twoWayModel)]="section().Content.EMail"/>
-          <app-text-input idName="role" label="Telefonnummer" [(twoWayModel)]="section().Content.Phone"/>
+          <app-text-input class="sui grow-1" [isEmail]="true" idName="name" label="Emailadresse" [(twoWayModel)]="section().Content.EMail"/>
+          <app-text-input class="sui grow-1" idName="role" label="Telefonnummer" [(twoWayModel)]="section().Content.Phone"/>
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 @use "colors" as *;
 @use "variables" as *;
 @use "sass:color";
+@use "breakpoints" as *;
 
 .button:not(.unstyled),
 button:not(.unstyled) {
@@ -186,6 +187,20 @@ button:disabled {
 
   :first-child {
     border-radius: 10px 0 0 10px;
+  }
+}
+
+// groups that can break into several lines on a phone
+@media (max-width: $breakpoint-sm) {
+  .button-group:has(> button:nth-child(3)) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    > button {
+      margin-right: 0;
+      border-radius: 10px;
+    }
   }
 }
 

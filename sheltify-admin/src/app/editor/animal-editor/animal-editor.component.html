@@ -22,7 +22,7 @@
         <div data-testid="form-animal-editor" class="sui flex-x gap-3 grow-1 wrap">
           <app-image-picker-single label="Portrait" idName="portrait" [(twoWayModel)]="animal.Portrait" [cropped]="true"/>
 
-          <div class="sui flex-y gap-2 grow-1 pr-1">
+          <div class="animal-fields sui flex-y gap-2">
             <div [class]="rowClass">
               @if (animalKinds.length > 1) {
                 <app-select-input style="min-width: 200px;" idName="animalKind" label="Art" [(twoWayModel)]="animal.AnimalKind" [options]="animalKinds"/>
@@ -60,7 +60,7 @@
               [(twoWayModel)]="animal.Health"
               explanation="Gesundheitsinformationen zum Tier, z.B. 4D-Test"/>
 
-            <div class="sui flex-x gap-3">
+            <div class="sui flex-x wrap gap-3">
               @if (config?.AnimalFeatureNoAdoption) {
                 <app-checkbox-input idName="noAdoption" label="Keine Adoption (nur Paten)" [showYesNo]="false" [(twoWayModel)]="animal.NoAdoption"/>
               }
@@ -109,12 +109,12 @@
           }
         }
       } @else {
-        <div class="sui flex-x ai-center gap-3">
+        <div class="sui flex-x wrap ai-center gap-3">
           <app-image-picker-single label="Portrait" idName="portrait" [(twoWayModel)]="animal.Portrait"/>
-          <div class="sui flex-y gap-2 grow-1">
+          <div class="animal-fields sui flex-y gap-2">
 
           <h3>{{ animal.Name }} hat ein Zuhause gefunden ♥</h3>
-            <div class="sui flex-x gap-2 grow-1">
+            <div class="sui flex-x wrap gap-2 grow-1">
               <app-date-picker idName="homeFoundAt" label="Vermittelt am" mode="SqlNullTime" [(twoWayModelSqlNullTime)]="animal.HomeFoundAt"/>
               <app-text-input
                 class="sui grow-1"
@@ -158,7 +158,7 @@
       }
       <app-article-editor [showUpdateNote]="true" [articleId]="animal.ArticleID ?? ''" [saveArticle]="saveArticle$" class="sui flex-y grow-1 mt-2"/>
     } @else if (!isReadonly()) {
-      <div class="sui flex-x gap-2">
+      <div class="sui flex-x wrap gap-2">
         <button data-testid="btn-create-article-for-animal" (click)="createArticle()" class="secondary">Artikel erstellen</button>
         <button data-testid="btn-assign-article-to-animal" (click)="assignExistingArticle()" class="secondary">Existierendem Tierartikel zuweisen*</button>
       </div>

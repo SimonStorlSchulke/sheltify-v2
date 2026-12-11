@@ -12,6 +12,13 @@
   }
 }
 
+// Keeps the tabs of animals sharing an article out of the buttons of app-animal-editor, which overlap the header.
+@media (min-width: $breakpoint-md + 1) {
+  .content-info-header {
+    padding-right: 400px;
+  }
+}
+
 .list-header {
   display: flex;
   flex-direction: column;

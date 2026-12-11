@@ -17,7 +17,7 @@
 .modal-alert,
 .modal-lg {
   border-radius: 12px;
-  max-width: 1200px !important;
+  max-width: min(1200px, calc(100vw - 16px)) !important;
 }
 
 .modal-alert {
@@ -27,7 +27,7 @@
 
 .modal-fullscreen {
   width: 100dvw !important;
-  height: 100vh !important;
+  height: 100dvh !important;
 }
 
 .modal-lg-no-padding {

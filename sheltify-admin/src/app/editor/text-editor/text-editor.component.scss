@@ -1,4 +1,5 @@
 @use "colors" as *;
+@use "breakpoints" as *;
 
 // Leaves room for the heading dropdown, which would otherwise be clipped by the section editor.
 :host ::ng-deep .NgxEditor__Content {
@@ -110,6 +111,30 @@
       color: $neutral600;
       cursor: not-allowed;
       box-shadow: none;
+    }
+  }
+}
+
+// The popups are centered below their button, which would cut them off at the screen edge.
+@media (max-width: $breakpoint-sm) {
+  :host ::ng-deep {
+    .NgxEditor__MenuBar {
+      position: relative;
+    }
+
+    ngx-link.NgxEditor__MenuItem,
+    ngx-color-picker.NgxEditor__MenuItem {
+      position: static;
+
+      .NgxEditor__Popup {
+        top: 100%;
+        left: 0;
+        max-width: 100%;
+      }
+    }
+
+    ngx-color-picker .NgxEditor__Popup {
+      width: max-content;
     }
   }
 }

@@ -212,6 +212,7 @@ $gap-hover: color.mix($primary, transparent, 50%);
   right: 4px;
   z-index: 2;
   background: $neutral0 !important;
+  padding: 0 !important;
   box-shadow: 0 1px 4px #0003;
   cursor: grab;
   opacity: 0;
@@ -220,6 +221,13 @@ $gap-hover: color.mix($primary, transparent, 50%);
   .section-preview:hover &,
   &:focus-visible {
     opacity: 1;
+  }
+}
+
+// on touch screens, sections are moved from their editor
+@media (hover: none) {
+  .preview-move-button {
+    display: none;
   }
 }
 
