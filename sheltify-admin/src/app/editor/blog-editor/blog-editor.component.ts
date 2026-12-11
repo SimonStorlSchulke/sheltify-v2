@@ -101,6 +101,7 @@ export class BlogEditorComponent implements OnInit {
       blog.PublishedAt = savedPage?.PublishedAt
       return structuredClone(blog)
     });
+    this.blogService.reloadBlogs();
   }
 
   async delete() {

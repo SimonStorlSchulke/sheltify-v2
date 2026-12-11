@@ -3,7 +3,7 @@ import { animalsByArticleId, hasAnimalArticlePage } from 'sheltify-lib/animal-ut
 import { type AnimalsFilter, type CmsArticle } from 'sheltify-lib/article-types.ts';
 import { type CmsAnimal, type CmsBlogEntry, type CmsHomeFoundEntry, type CmsImage, type CmsPage, type CmsTenantConfiguration } from 'sheltify-lib/cms-types';
 import { animalArticleSegment, decodeBlogTitle, encodeBlogTitle } from 'sheltify-lib/url-slug';
-import { filterPublished, filterPublishedAndHasArticle, sortByPriorityAndUpdatedAt, sortOrderedAnimalList } from 'sheltify-lib/cms-utils.ts';
+import { filterPublished, filterPublishedAndHasArticle, sortByPriorityAndPublishedAt, sortByPriorityAndUpdatedAt, sortOrderedAnimalList } from 'sheltify-lib/cms-utils.ts';
 
 const isProd =
   (import.meta as any).env?.ENVIRONMENT === 'production' ||
@@ -146,7 +146,8 @@ export class SheltifyAccess {
   }
 
   async getPaginatedBlogEntries(pageSize: number, pageIndex: number, category: string): Promise<CmsBlogEntry[]> {
-    return filterPublished(await this.get<CmsBlogEntry[]>(`blogs/by-pagination?pageSize=${pageSize}&pageIndex=${pageIndex}&category=${category}`));
+    const blogEntries = await this.get<CmsBlogEntry[]>(`blogs/by-pagination?pageSize=${pageSize}&pageIndex=${pageIndex}&category=${category}`);
+    return sortByPriorityAndPublishedAt(filterPublished(blogEntries));
   }
 
   async getBlogEntrybyTitle(title: string): Promise<CmsBlogEntry> {

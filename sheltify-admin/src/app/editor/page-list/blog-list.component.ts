@@ -14,6 +14,7 @@ import { ModalService } from '@app/services/modal.service';
 import { TenantConfigurationService } from '@app/services/tenant-configuration.service';
 import { firstValueFrom } from 'rxjs';
 import { CmsBlogEntry } from 'sheltify-lib/cms-types';
+import { sortByPriorityAndPublishedAt } from 'sheltify-lib/cms-utils';
 import { AuthService } from '@app/services/auth.service';
 
 
@@ -56,7 +57,7 @@ export class BlogListComponent {
 
   blogs = computed(() => {
     const category = this.selectedCategory();
-    return this.blogService.blogs().filter(blog => category === 'alle' || blog.Category === category);
+    return sortByPriorityAndPublishedAt(this.blogService.blogs().filter(blog => category === 'alle' || blog.Category === category));
   });
 
   async newBlog() {

@@ -1,16 +1,27 @@
 import { AnimalListOrder, SectionAnimalListDynamic } from './article-types';
-import { CmsAnimal, CmsImage } from './cms-types';
+import { CmsAnimal, CmsImage, SqlNullTime } from './cms-types';
 import { hasStatus } from './animal-util';
 
-export function sortByPriorityAndUpdatedAt<T extends { Priority: number; UpdatedAt?: string | Date | null }>(entries: T[]) {
+type SortDate = string | Date | null | undefined;
+
+function sortByPriorityAndDate<T extends { Priority: number }>(entries: T[], getDate: (entry: T) => SortDate) {
   return entries.sort((a, b) => {
     if (a.Priority !== b.Priority) {
       return b.Priority - a.Priority;
     }
-    const dateA = new Date(a.UpdatedAt ?? "2000-01-01").getTime();
-    const dateB = new Date(b.UpdatedAt ?? "2000-01-01").getTime();
+    const dateA = new Date(getDate(a) ?? "2000-01-01").getTime();
+    const dateB = new Date(getDate(b) ?? "2000-01-01").getTime();
     return dateB - dateA;
   });
+}
+
+export function sortByPriorityAndUpdatedAt<T extends { Priority: number; UpdatedAt?: SortDate }>(entries: T[]) {
+  return sortByPriorityAndDate(entries, entry => entry.UpdatedAt);
+}
+
+/** Drafts are sorted by their creation date. */
+export function sortByPriorityAndPublishedAt<T extends { Priority: number; PublishedAt?: SqlNullTime; CreatedAt?: SortDate }>(entries: T[]) {
+  return sortByPriorityAndDate(entries, entry => entry.PublishedAt?.Valid ? entry.PublishedAt.Time : entry.CreatedAt);
 }
 
 export function filterPublished<T extends {PublishedAt?: { Valid: boolean }}>(list: T[]) {
