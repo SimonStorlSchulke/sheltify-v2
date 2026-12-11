@@ -21,5 +21,4 @@ export class SaveAnimalComponent extends FinishableDialog<{updateNote: string, p
       pushUpdate,
     });
   }
-
 }

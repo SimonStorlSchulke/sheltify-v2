@@ -158,7 +158,7 @@ export class SheltifyAccess {
   }
 
   animalById(id: number): Promise<CmsAnimal> {
-    return this.get<CmsAnimal>(`animals/${id}`)
+    return this.get<CmsAnimal>(`animals/${id}`);
   }
 
   async getSortedByPriorityAndUpdatedAt<T extends { Priority: number; UpdatedAt?: string | Date | null }>(path: string) {

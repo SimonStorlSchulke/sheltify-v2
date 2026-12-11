@@ -138,6 +138,7 @@ func GetAnimalsByArticleContentUpdatedAt(updatedAt time.Time, tenant string) (*[
 	var animals []shtypes.Animal
 	if err := db.Where("animals.tenant_id = ?", tenant).Joins("JOIN articles ON articles.id = animals.article_id").
 		Where("articles.content_update_at >= ?", updatedAt).
+		Where(`articles.content_update_note ~ '\S'`).
 		Preload("Article").
 		Preload("Portrait").
 		Find(&animals).Error; err != nil {

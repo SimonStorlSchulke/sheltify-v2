@@ -69,8 +69,3 @@ func valMatchesRegex(fieldName string, fieldValue string, regex string, regexDes
 	}
 	return ""
 }
-
-func valIsValidPath(fieldName string, fieldValue string) string {
-	regex := `^[a-zäöü-]+/?[a-zäöü-]*$`
-	return valMatchesRegex(fieldName, fieldValue, regex, "muss eine gültige URL sein (muss mit / beginnen und nur Kleinbuchstaben, Zahlen, '-', '_' und '/' enthalten)")
-}

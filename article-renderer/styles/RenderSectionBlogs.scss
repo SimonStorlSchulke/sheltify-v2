@@ -25,4 +25,11 @@
       transition: transform 0.3s;
     }
   }
+  @media (max-width: 800px) {
+
+    .blogtile-image {
+      max-width: 128px;
+    }
+  }
 }
+
