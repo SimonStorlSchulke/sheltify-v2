@@ -10,6 +10,10 @@ import (
 )
 
 func GetUsers(w http.ResponseWriter, r *http.Request) {
+	if !CheckSuperUserRole(w, r) {
+		return
+	}
+
 	users := []shtypes.User{}
 	repository.GetUsers(&users)
 	okResponse(w, users)

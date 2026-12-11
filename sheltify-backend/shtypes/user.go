@@ -7,10 +7,10 @@ type User struct {
 	CmsType
 	Name           string
 	Email          string
-	HashedPassword string
+	HashedPassword string `json:"-"`
 	Role           string
-	SessionToken   *string
-	CsrfToken      *string
+	SessionToken   *string `json:"-"`
+	CsrfToken      *string `json:"-"`
 }
 
 var BypassAuthUser = User{

@@ -12,9 +12,6 @@ export type CmsUser = {
   UpdatedAt: string,
   DeletedAt: any,
   ID: string,
-  HashedPassword: string,
-  SessionToken: string,
-  CsrfToken: string,
   TenantID: string,
   Tenant: any,
 }
