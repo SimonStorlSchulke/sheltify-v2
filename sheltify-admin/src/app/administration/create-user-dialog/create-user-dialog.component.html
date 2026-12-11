@@ -1,0 +1,18 @@
+<form class="create-user-dialog" autocomplete="off" (ngSubmit)="submit()">
+  <h3>Nutzer erstellen</h3>
+
+  <app-select-input idName="new-user-tenant" label="Tenant" placeholder="Auswählen" [tracksChanges]="false" [clearable]="false" [options]="tenantIds()" [optionTranslations]="tenantLabels()" [(twoWayModel)]="tenant" />
+  <app-select-input idName="new-user-role" label="Rolle" placeholder="Auswählen" [tracksChanges]="false" [clearable]="false" [options]="roles" [(twoWayModel)]="role" />
+  <app-text-input idName="new-user-name" label="Benutzername" placeholder="mindestens 3 Zeichen" [tracksChanges]="false" [(twoWayModel)]="username" />
+  <app-text-input idName="new-user-email" label="E-Mail" [isEmail]="true" [tracksChanges]="false" [(twoWayModel)]="email" />
+  <app-text-input idName="new-user-password" label="Passwort" placeholder="mindestens 8 Zeichen" [tracksChanges]="false" [(twoWayModel)]="password" />
+
+  @if (error(); as error) {
+    <small class="error" role="alert">{{ error }}</small>
+  }
+
+  <div class="sui flex-x jc-end gap-2">
+    <button type="button" class="secondary" (click)="cancel()">Abbrechen</button>
+    <button type="submit" class="primary" [disabled]="saving()">Nutzer erstellen</button>
+  </div>
+</form>

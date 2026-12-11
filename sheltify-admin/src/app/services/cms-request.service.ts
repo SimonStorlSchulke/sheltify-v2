@@ -343,8 +343,9 @@ export class CmsRequestService {
     formData.append('email', email);
     formData.append('role', role);
 
+    const url = `${CmsRequestService.adminApiUrl}create-user`;
     return this.httpClient.post<CmsUser>(
-      `${CmsRequestService.adminApiUrl}create-user`,
+      url,
       formData,
       {
         timeout: 10000,
@@ -353,7 +354,7 @@ export class CmsRequestService {
         },
         withCredentials: true,
       }
-    );
+    ).pipe(this.handleRequest(url, 'Erstellen erfolgreich'));
   }
 
   uploadScaledImage(files: { size: string; blob: Blob; }[], fileName: string, commaSeparatedTags: string, commaSeparatedAnimalIds: string) {

@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { CreateUserDialogComponent } from '@app/administration/create-user-dialog/create-user-dialog.component';
 import { ServerLogsComponent } from '@app/administration/server-logs/server-logs.component';
+import { USER_ROLES } from '@app/administration/user-roles';
 import { SelectInputComponent } from '@app/forms/select-input/select-input.component';
 import { TextInputModalComponent } from '@app/forms/text-input-modal/text-input-modal.component';
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
@@ -10,8 +11,6 @@ import { CmsRequestService } from '@app/services/cms-request.service';
 import { ModalService } from '@app/services/modal.service';
 import { lastValueFrom } from 'rxjs';
 import { CmsTenantConfiguration } from 'sheltify-lib/cms-types';
-
-export const USER_ROLES = ['SUPERADMIN', 'ADMIN', 'EDITOR', 'UPLOADER', 'READONLY'];
 
 @Component({
   selector: 'app-administration',
@@ -31,11 +30,16 @@ export class AdministrationComponent {
 
   readonly roles = USER_ROLES;
 
-  users = toSignal(this.cmsRequestService.getUsers());
+  users = signal<CmsUser[]>([]);
   tenants = signal<CmsTenantConfiguration[]>([]);
 
   constructor() {
+    this.loadUsers();
     this.loadTenants();
+  }
+
+  async loadUsers() {
+    this.users.set(await lastValueFrom(this.cmsRequestService.getUsers()));
   }
 
   async loadTenants() {
@@ -59,20 +63,9 @@ export class AdministrationComponent {
     return created;
   }
 
-  async createUser(): Promise<CmsUser | undefined> {
-    const tenant = await this.modalService.openFinishable(TextInputModalComponent, {label: 'Tenant'});
-    const username = await this.modalService.openFinishable(TextInputModalComponent, {label: 'Username'});
-    const password = await this.modalService.openFinishable(TextInputModalComponent, {label: 'Password'});
-    const email = await this.modalService.openFinishable(TextInputModalComponent, {label: 'email'});
-    const role = (await this.modalService.openFinishable(TextInputModalComponent, {label: 'role', placeHolder: USER_ROLES.join(', ')}))?.trim().toUpperCase();
-
-    if(!tenant || !username || !password || !email || !role ) return undefined;
-    if (!USER_ROLES.includes(role)) {
-      this.alertService.openToast(`Ungültige Rolle "${role}". Erlaubt: ${USER_ROLES.join(', ')}`, 'Fehler', 'error');
-      return undefined;
-    }
-
-    return await lastValueFrom(this.cmsRequestService.createUser(tenant, username, password, email, role));
+  async createUser() {
+    const created = await this.modalService.openFinishable(CreateUserDialogComponent, {tenants: this.tenants()});
+    if (created) this.users.update(users => [...users, created]);
   }
 
   async save(user: CmsUser) {

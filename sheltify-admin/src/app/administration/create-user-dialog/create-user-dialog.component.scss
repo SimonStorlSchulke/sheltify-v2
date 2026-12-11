@@ -1,0 +1,16 @@
+@use "colors" as *;
+
+.create-user-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(480px, calc(100vw - 64px));
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.error {
+  color: $error;
+}
