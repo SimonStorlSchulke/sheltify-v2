@@ -1,31 +1,36 @@
 @use "breakpoints" as *;
+@use "colors" as *;
+
 .opener {
   display: none;
-  position: absolute;
-  bottom: 0;
-  border-radius: 0 6px 6px 0;
-  padding: 16px 12px;
-  font-size: 32px;
-  z-index: 100;
 }
 
 @media (max-width: $breakpoint-md) {
-  .left-sidebar-layout {
-    &.mobile-open {
-      .left-sidebar {
-        display: none;
-      }
+  .left-sidebar-layout.mobile-open {
+    .left-sidebar {
+      display: none;
+    }
 
-      .opener {
-        display: block;
-        position: fixed;
-        left: var(--sidebar-collapsed-width);
-        bottom: 8px;
-        padding: 6px 12px;
-        font-size: 22px;
-        border-radius: 0 6px 6px 0;
-        box-shadow: 0 0 12px #0002;
-      }
+    // as high as its content, so the opener sticks while scrolling all of it
+    .content {
+      align-self: flex-start;
+      min-height: 100%;
+    }
+
+    .opener {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 0;
+      border-bottom: 1px solid $primary-h3;
+      font-size: 1rem;
+      font-weight: 600;
     }
   }
 }

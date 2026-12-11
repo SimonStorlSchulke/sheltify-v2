@@ -2,6 +2,7 @@ import { Component, signal, ChangeDetectionStrategy, inject, ElementRef, Injecto
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { filter, Subject } from 'rxjs';
+import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 
 @Injectable({providedIn: 'root'})
 export class LeftSidebarLayoutService {
@@ -18,7 +19,7 @@ export class LeftSidebarLayoutService {
 
 @Component({
   selector: 'app-left-sidebar-layout',
-  imports: [],
+  imports: [BtIconComponent],
   templateUrl: './left-sidebar-layout.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './left-sidebar-layout.component.scss',
