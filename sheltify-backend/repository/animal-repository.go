@@ -145,10 +145,48 @@ func GetAnimalsByArticleContentUpdatedAt(updatedAt time.Time, tenant string) (*[
 		return nil, err
 	}
 
-	//avoid sending whole article
+	updatedAnimals := make([]shtypes.Animal, 0, len(animals))
+	imageIDs := make(map[string]string)
 	for _, animal := range animals {
+		if !animal.Article.IsContentUpdateAbout(animal.ID) {
+			continue
+		}
+		if imageID, ok := animal.Article.Structure.FirstImageIDOfAnimalChapter(animal.ID); ok {
+			imageIDs[animal.ID] = imageID
+		}
+		updatedAnimals = append(updatedAnimals, animal)
+	}
+
+	if err := attachUpdateImages(updatedAnimals, imageIDs, tenant); err != nil {
+		return nil, err
+	}
+
+	//avoid sending whole article
+	for _, animal := range updatedAnimals {
 		animal.Article.Structure = shtypes.ArticleStructure{}
 	}
 
-	return &animals, nil
+	return &updatedAnimals, nil
+}
+
+func attachUpdateImages(animals []shtypes.Animal, imageIDs map[string]string, tenant string) error {
+	if len(imageIDs) == 0 {
+		return nil
+	}
+	ids := make([]string, 0, len(imageIDs))
+	for _, id := range imageIDs {
+		ids = append(ids, id)
+	}
+	var mediaFiles []*shtypes.MediaFile
+	if err := db.Where("tenant_id = ? AND id IN ?", tenant, ids).Find(&mediaFiles).Error; err != nil {
+		return err
+	}
+	byID := make(map[string]*shtypes.MediaFile, len(mediaFiles))
+	for _, mediaFile := range mediaFiles {
+		byID[mediaFile.ID] = mediaFile
+	}
+	for i := range animals {
+		animals[i].UpdateImage = byID[imageIDs[animals[i].ID]]
+	}
+	return nil
 }

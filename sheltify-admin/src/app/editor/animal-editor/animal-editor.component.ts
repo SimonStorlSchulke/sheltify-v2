@@ -7,7 +7,7 @@ import { createEmptyArticle } from '@app/cms-types/cms-type.factory';
 import { newAnimalChapterSection } from '@app/editor/article-editor/article-section.factory';
 import { CmsAnimal, SqlNullTimeNow, SqlNullTimeNull } from 'sheltify-lib/cms-types';
 import { SaveAnimalComponent } from '@app/editor/animal-editor/save-animal/save-animal.component';
-import { ArticleEditorComponent } from '@app/editor/article-editor/article-editor.component';
+import { ArticleEditorComponent, ArticleSaveOptions } from '@app/editor/article-editor/article-editor.component';
 import { CheckboxInputComponent } from '@app/forms/checkbox-input/checkbox-input.component';
 import { DatePickerComponent } from '@app/forms/date-picker/date-picker.component';
 import { ImagePickerSingleComponent } from '@app/forms/image-picker-single/image-picker-single.component';
@@ -62,7 +62,7 @@ export class AnimalEditorComponent implements OnInit {
   saved = output<CmsAnimal | null>();
   deleted = output();
 
-  saveArticle$ = new Subject<{ updateNote: string, pushUpdate: boolean }>();
+  saveArticle$ = new Subject<ArticleSaveOptions>();
   private articleEditor = viewChild(ArticleEditorComponent);
   animalStatusGroups: string[][] = [];
   animalKinds: string[] = [];
@@ -95,9 +95,12 @@ export class AnimalEditorComponent implements OnInit {
     if (!animal.ArticleID || animal.HomeFoundStatus === 'yes') {
       return this.save(animal, articleEditor, false);
     }
-    const saveOptions = await this.modalService.openFinishable(SaveAnimalComponent, {animalName: animal.Name});
+    const saveOptions = await this.modalService.openFinishable(SaveAnimalComponent, {
+      animalName: animal.Name,
+      animals: [animal, ...this.otherAnimalsInArticle()],
+    });
     if (!saveOptions) return false;
-    return this.save(animal, articleEditor, saveOptions.pushUpdate, saveOptions.updateNote);
+    return this.save(animal, articleEditor, saveOptions.pushUpdate, saveOptions.updateNote, saveOptions.updatedAnimalIds);
   }
 
   private async save(
@@ -105,11 +108,12 @@ export class AnimalEditorComponent implements OnInit {
     articleEditor: ArticleEditorComponent | undefined,
     pushUpdate: boolean = true,
     updateNote: string = '',
+    updatedAnimalIds: string[] = [],
   ): Promise<boolean> {
     try {
       const savedAnimal = await this.animalService.save(animal, pushUpdate);
       if (!savedAnimal) return false;
-      await articleEditor?.save({updateNote, pushUpdate});
+      await articleEditor?.save({updateNote, pushUpdate, updatedAnimalIds});
       articleEditor?.refreshAnimalChapters();
       this.saved.emit(savedAnimal);
       return true;

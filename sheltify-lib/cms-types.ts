@@ -90,6 +90,8 @@ export type CmsAnimal = Publishable & {
   Article?: CmsArticle;
   PortraitID?: string;
   Portrait?: CmsImage;
+  /** Only sent by the animal updates endpoint: first image in the animal chapter of its article. */
+  UpdateImage?: CmsImage;
   MediaFiles: CmsImage[];
   NoAdoption: boolean;
   PatronsNeeded: boolean;

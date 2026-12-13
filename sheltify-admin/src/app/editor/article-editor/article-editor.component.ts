@@ -26,6 +26,13 @@ import { ModalService } from '@app/services/modal.service';
 import { TenantConfigurationService } from '@app/services/tenant-configuration.service';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 
+export type ArticleSaveOptions = {
+  updateNote: string,
+  pushUpdate: boolean,
+  /** Animals the update is about, empty for all animals of the article. */
+  updatedAnimalIds?: string[],
+};
+
 const copiedToast = 'Sektion kann nun über den "Einfügen" Knopf beim Hover zwischen den Sektionen wieder eingefügt werden (auch in anderen Artikeln).';
 
 @Component({
@@ -59,7 +66,7 @@ export class ArticleEditorComponent implements OnInit {
   showUpdateNote = input<boolean>(false);
 
   articleId = input.required<string>();
-  saveArticle = input<Observable<{updateNote: string, pushUpdate: boolean} | undefined>>();
+  saveArticle = input<Observable<ArticleSaveOptions | undefined>>();
 
   selectedFillColor = signal<string | undefined>(undefined);
   colorPickerExpanded = signal<boolean>(false);
@@ -142,11 +149,12 @@ export class ArticleEditorComponent implements OnInit {
     this.editDialog.open(sectionRef);
   }
 
-  async save(saveOptions: { updateNote: string, pushUpdate: boolean } | undefined) {
+  async save(saveOptions: ArticleSaveOptions | undefined) {
     const article = this.articleEditorService.article()!;
     if(saveOptions?.pushUpdate) {
       article.ContentUpdateNote = saveOptions.updateNote;
       article.ContentUpdateAt = SqlNullTimeNow();
+      article.ContentUpdateAnimalIDs = saveOptions.updatedAnimalIds ?? [];
     }
     await lastValueFrom(this.cmsRequestService.saveArticle(article));
   }

@@ -11,6 +11,8 @@ export type CmsArticle = CmsType & {
   TenantID: string;
   ContentUpdateNote: string,
   ContentUpdateAt: SqlNullTime,
+  /** Animals the last content update is about. Empty or missing means all animals of the article. */
+  ContentUpdateAnimalIDs?: string[],
   Structure: {
     Rows: Section[];
   }

@@ -13,8 +13,8 @@
   import { getAnimalLink } from '../util';
   let { section, allAnimalsByArticle }: { section: SectionAnimalUpdates; allAnimalsByArticle?: Record<string, CmsAnimal[]> } = $props();
 
-  /** Cards with more portraits span several grid columns, so every portrait stays recognizable. */
-  const PORTRAITS_PER_COLUMN = 3;
+  /** Cards with more images span several grid columns, so every image stays recognizable. */
+  const IMAGES_PER_COLUMN = 3;
   /** Wider cards take the full row, the grid always has at least this many columns on desktop. */
   const MAX_SPAN = 2;
 
@@ -33,8 +33,8 @@
 
 <div class="animal-updates-grid" class:large={section.Content?.layout === 'large'}>
   {#each entries as animals (animals[0].ArticleID ?? animals[0].ID)}
-    {@const portraits = animals.filter(animal => animal.Portrait)}
-    {@const span = Math.max(1, Math.ceil(portraits.length / PORTRAITS_PER_COLUMN))}
+    {@const images = animals.map(animal => animal.UpdateImage ?? animal.Portrait).filter(image => !!image)}
+    {@const span = Math.max(1, Math.ceil(images.length / IMAGES_PER_COLUMN))}
     <a
       href={getAnimalLink(animals[0], allAnimalsByArticle)}
       class="update-entry"
@@ -43,9 +43,9 @@
       style={`--span: ${span}`}
     >
       <div class="update-portraits">
-        {#each portraits as animal (animal.ID)}
+        {#each images as image, i (i)}
           <div class="update-portrait">
-            <Image img={animal.Portrait} size={portraits.length > 1 ? 'small' : 'medium'}/>
+            <Image img={image} size={images.length > 1 ? 'small' : 'medium'}/>
           </div>
         {:else}
           <div class="update-portrait"></div>

@@ -35,6 +35,8 @@ type Animal struct {
 	HomeFoundStatus  string
 	HomeFoundAt      sql.NullTime
 	HomeFoundText    string
+	// First image of the animal chapter in its article, shown by "animal-updates" sections. Not stored.
+	UpdateImage *MediaFile `gorm:"-"`
 }
 
 func (a *Animal) Validate() string {
