@@ -32,6 +32,7 @@
     </div>
 
     @for (section of article.Structure.Rows; track section) {
+      @if (!(hideAnimalChapters() && section.SectionType === 'animal-chapter')) {
       <div
         class="section-preview themable article"
         [class.is-moved]="moved === section"
@@ -77,6 +78,7 @@
       >
         <ng-container *ngTemplateOutlet="pasteButton; context: { $implicit: $index + 1 }"/>
       </div>
+      }
     }
   }
   <span class="overscroll"></span>

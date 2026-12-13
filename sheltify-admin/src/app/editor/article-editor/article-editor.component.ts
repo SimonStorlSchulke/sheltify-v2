@@ -64,6 +64,7 @@ export class ArticleEditorComponent implements OnInit {
 
 
   showUpdateNote = input<boolean>(false);
+  hideAnimalChapters = input<boolean>(false);
 
   articleId = input.required<string>();
   saveArticle = input<Observable<ArticleSaveOptions | undefined>>();

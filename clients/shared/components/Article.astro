@@ -29,9 +29,11 @@ import SpecialSectionRenderer from './SpecialSectionRenderer.astro';
 interface Props {
   article: CmsArticle;
   title?: string,
+  /** For articles of a single animal, whose name the CV above already shows. */
+  hideAnimalChapters?: boolean,
 }
 
-let { article, title } = Astro.props;
+let { article, title, hideAnimalChapters } = Astro.props;
 
 
 article = await refetchCmsImagesDeep(article);
@@ -67,7 +69,7 @@ const tenantConfig = await cms.tenantConfig;
 await populateDynamicData();
 
 // a chapter of a deleted animal has no heading to show
-article.Structure.Rows = article.Structure.Rows.filter(section => section.SectionType !== 'animal-chapter' || section.TempAnimalName);
+article.Structure.Rows = article.Structure.Rows.filter(section => section.SectionType !== 'animal-chapter' || (section.TempAnimalName && !hideAnimalChapters));
 
 const titleLikeSections: SectionType[] = ['title', 'animal-chapter'];
 

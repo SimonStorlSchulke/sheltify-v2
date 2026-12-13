@@ -161,7 +161,7 @@
           <button data-testid="btn-remove-article" (click)="removeArticle(animal)" class="secondary small">Artikel entfernen</button>
         </div>
       }
-      <app-article-editor [showUpdateNote]="true" [articleId]="animal.ArticleID ?? ''" [saveArticle]="saveArticle$" class="sui flex-y grow-1 mt-2"/>
+      <app-article-editor [showUpdateNote]="true" [hideAnimalChapters]="!isGroupArticle(animal)" [articleId]="animal.ArticleID ?? ''" [saveArticle]="saveArticle$" class="sui flex-y grow-1 mt-2"/>
     } @else if (!isReadonly()) {
       <div class="sui flex-x wrap gap-2">
         <button data-testid="btn-create-article-for-animal" (click)="createArticle()" class="secondary">Artikel erstellen</button>

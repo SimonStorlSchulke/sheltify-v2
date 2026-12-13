@@ -161,6 +161,11 @@ export class AnimalEditorComponent implements OnInit {
     return (this.animalService.animalsByArticleID()[animal.ArticleID] ?? []).filter(a => a.ID !== animal.ID);
   });
 
+  /** Like the website: only articles with several animals that are not home found show their animal chapters. */
+  isGroupArticle(animal: CmsAnimal): boolean {
+    return [animal, ...this.otherAnimalsInArticle()].filter(a => a.HomeFoundStatus !== 'yes').length > 1;
+  }
+
   otherAnimalNamesInArticle = computed(() => this.otherAnimalsInArticle().map(a => a.Name).join(', '));
 
   async unlinkArticle() {

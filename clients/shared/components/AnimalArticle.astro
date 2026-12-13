@@ -45,7 +45,7 @@ const columns = visibleAnimals.length === 3 ? 3 : 2;
   ))}
 </div>
 
-<Article article={await cms.getArticle(animals[0].ArticleID ?? '')} />
+<Article article={await cms.getArticle(animals[0].ArticleID ?? '')} hideAnimalChapters={!isGroup} />
 
 <style>
   .cv-overview {
