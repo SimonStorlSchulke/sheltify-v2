@@ -24,6 +24,7 @@ esbuild
     entryPoints: ["./components"],
     bundle: true,
     outfile: "dist/web-components.js",
+    loader: { ".webp": "dataurl" },
     plugins: [
       rawPlugin,
       sveltePlugin({

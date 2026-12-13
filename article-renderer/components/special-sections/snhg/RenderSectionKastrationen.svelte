@@ -8,12 +8,16 @@
 <script lang="ts">
   import type { SectionSpecial } from "sheltify-lib/article-types";
   import { onMount } from 'svelte';
+  import backgroundImageImport from './kastrationen-background.webp';
 
   let { section }: { section: SectionSpecial } = $props();
 
   const monthNames = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 
   const format = (value: number) => value.toLocaleString('de-DE');
+
+  // Astro imports images as metadata objects, the esbuild bundle of the admin as data URLs.
+  const backgroundImage = typeof backgroundImageImport === 'string' ? backgroundImageImport : backgroundImageImport.src;
 
   // Property names are compared trimmed, the definitions may contain trailing spaces.
   function numberValue(propName: string): number {
@@ -63,27 +67,29 @@
   });
 </script>
 
-<div class="kastrationen">
-  <div class="kastrationen-summary">
-    <h3 class="kastrationen-title">Kastrationen {year || ''}</h3>
-    <div class="kastrationen-total" bind:this={totalElement}>{format(shownTotal)}</div>
-    {#if lastYear && lastYearTotal}
-      <div class="kastrationen-last-year">
-        <span>{lastYear}</span>
-        <b>{format(lastYearTotal)}</b>
-      </div>
-    {/if}
-  </div>
+<div class="kastrationen-container">
+  <div class="kastrationen">
+    <div class="kastrationen-summary" style:--kastrationen-background="url({backgroundImage})">
+      <h3 class="kastrationen-title">Kastrationen {year || ''}</h3>
+      <div class="kastrationen-total" bind:this={totalElement}>{format(shownTotal)}</div>
+      {#if lastYear && lastYearTotal}
+        <div class="kastrationen-last-year">
+          <span>{lastYear}</span>
+          <b>{format(lastYearTotal)}</b>
+        </div>
+      {/if}
+    </div>
 
-  <ul class="kastrationen-months">
-    {#each filledMonths as month}
-      <li>
-        <span class="month-name">{month.name}</span>
-        <b class="month-count">{format(month.dogs)}</b>
-        <span>{month.dogs === 1 ? 'Hund' : 'Hunde'}</span>
-        <b class="month-count">{format(month.cats)}</b>
-        <span>{month.cats === 1 ? 'Katze' : 'Katzen'}</span>
-      </li>
-    {/each}
-  </ul>
+    <ul class="kastrationen-months">
+      {#each filledMonths as month}
+        <li>
+          <span class="month-name">{month.name}</span>
+          <b class="month-count">{format(month.dogs)}</b>
+          <span>{month.dogs === 1 ? 'Hund' : 'Hunde'}</span>
+          <b class="month-count">{format(month.cats)}</b>
+          <span>{month.cats === 1 ? 'Katze' : 'Katzen'}</span>
+        </li>
+      {/each}
+    </ul>
+  </div>
 </div>
