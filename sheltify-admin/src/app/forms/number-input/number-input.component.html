@@ -5,19 +5,31 @@
   }
 </div>
 
-
-<input
-  [id]="idName()"
-  [name]="idName()"
-  type="text"
-  [disabled]="locked()"
-  [attr.inputmode]="integer() && min() >= 0 ? 'numeric' : 'decimal'"
-  [class.invalid]="!!error()"
-  [attr.aria-invalid]="!!error()"
-  [attr.aria-describedby]="error() ? idName() + '-error' : null"
-  [value]="displayValue()"
-  (input)="onInput($event)"
-  [placeholder]="placeholder() ?? (zeroMeansUnknown() ? 'unbekannt' : '')">
+<div class="stepper">
+  <button class="unstyled step-button minus" type="button" tabindex="-1" aria-label="Verringern"
+          [disabled]="locked() || !canStep(-1)" (click)="step(-1)">
+    <app-bt-icon name="DashLg" size="s"/>
+  </button>
+  <input
+    #inputElement
+    [id]="idName()"
+    [name]="idName()"
+    type="text"
+    [disabled]="locked()"
+    [attr.inputmode]="integer() && min() >= 0 ? 'numeric' : 'decimal'"
+    [class.invalid]="!!error()"
+    [attr.aria-invalid]="!!error()"
+    [attr.aria-describedby]="error() ? idName() + '-error' : null"
+    [value]="displayValue()"
+    (input)="onInput($event)"
+    (keydown.arrowup)="$event.preventDefault(); step(1)"
+    (keydown.arrowdown)="$event.preventDefault(); step(-1)"
+    [placeholder]="placeholder() ?? (zeroMeansUnknown() ? 'unbekannt' : '')">
+  <button class="unstyled step-button plus" type="button" tabindex="-1" aria-label="Erhöhen"
+          [disabled]="locked() || !canStep(1)" (click)="step(1)">
+    <app-bt-icon name="Plus" size="s"/>
+  </button>
+</div>
 @if (error(); as error) {
   <small class="error" [id]="idName() + '-error'">{{ error }}</small>
 }

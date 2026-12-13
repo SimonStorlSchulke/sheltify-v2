@@ -18,7 +18,15 @@ Monorepo for a CMS for animal shelters. UI texts are German.
 - `clients/`: Astro websites, one per tenant in `sites/<tenant>` (snhg, mft, hhg, test). Shared code is in `clients/shared`, e.g. `components/Article.astro` and `SectionRendererColumns.astro`.
   - Tenant themes live in `sites/<tenant>/theme/*.scss`. The website imports them directly.
   - The admin preview loads `/provided-article-theme.css` from the site instead. `shared/article-theme-integration.mjs` compiles it from `theme/article.scss`: on every request in dev, and into the output directory on build. In dev the admin reloads it when its tab regains focus.
-- `sheltify-backend/`: Go API on port 3000. Section contents are stored as JSON and not validated per field, so new section fields need no backend change.
+  - Scripts in `clients/package.json`: `npm run snhg` (dev data), `npm run snhg-prod` (production API), `npm run build:<tenant>`.
+- `sheltify-backend/`: Go API on port 3000 (`go run *`), GORM with Postgres.
+  - Layers: `routes.go` → `handlers/` (public and CMS handlers are separate files, e.g. `page-handlers-public.go` / `page-handlers-cms.go`) → `services/` → `repository/`. Shared Go types are in `shtypes/`, schema migration in `migrations/migrate.go`.
+  - Section contents are stored as JSON and not validated per field, so new section fields need no backend change.
+- Other folders:
+  - `uitests/`: Playwright UI tests for the admin.
+  - `rest-usebruno/`: Bruno request collections for the API.
+  - `architekturdokumentation/arc42.md`: architecture documentation (German).
+  - `apps/`: Turborepo template leftovers, not part of the product.
 
 # Local dev
 
@@ -43,6 +51,15 @@ Monorepo for a CMS for animal shelters. UI texts are German.
    - Sections show data in `Temp*` fields, e.g. `TempBlogs` and `TempAnimalsByArticle`.
    - The website fills them in `Article.astro`.
    - The admin preview fills them in `editor/article-editor/section-temp-data.ts`. Both should load the same data.
+
+# Tenant-specific special sections
+
+Section type `special` holds sections that exist for one tenant only. `Content.Type` names the special section.
+
+1. Field definition in `clients/sites/<tenant>/public/provided-special-sections.json`. The admin loads it in `services/tenant-configuration.service.ts` and builds the form in `section-editor-special`.
+2. Renderer in `article-renderer/components/special-sections/<tenant>/`, exported in `components/index.js`, styles in `_index.scss`.
+3. Website: add it to `clients/shared/components/SpecialSectionRenderer.astro`.
+4. Admin preview: add a `@case` in the `special` block of `section-renderer.component.html`.
 
 # Styling notes
 

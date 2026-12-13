@@ -1,2 +1,23 @@
 {
+    "Kastrationen": [
+        {"Name": "Aktuelles Jahr", "Type": "number", "Explainer": "z.B. 2026" },
+        {"Type": "br" },
+        {"Name": "Januar", "Type": "number" },
+        {"Name": "Februar", "Type": "number" },
+        {"Name": "März", "Type": "number" },
+        {"Name": "April", "Type": "number" },
+        {"Type": "br" },
+        {"Name": "Mai", "Type": "number" },
+        {"Name": "Juni", "Type": "number" },
+        {"Name": "Juli", "Type": "number" },
+        {"Name": "August", "Type": "number" },
+        {"Type": "br" },
+        {"Name": "September", "Type": "number" },
+        {"Name": "Oktober", "Type": "number" },
+        {"Name": "November", "Type": "number" },
+        {"Name": "Dezember", "Type": "number"},
+        {"Type": "br" },
+        {"Name": "Letztes Jahr", "Type": "number" },
+        {"Name": "Kastrationen letztes Jahr", "Type": "number" }
+    ]
 }

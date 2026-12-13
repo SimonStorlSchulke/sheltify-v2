@@ -1,9 +1,10 @@
-import { Component, input, model, ChangeDetectionStrategy, computed, OnDestroy, signal } from '@angular/core';
+import { Component, input, model, ChangeDetectionStrategy, computed, OnDestroy, signal, viewChild, ElementRef } from '@angular/core';
 import { InputBaseComponent } from '@app/forms/input-base.component';
+import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 
 @Component({
   selector: 'app-number-input',
-  imports: [],
+  imports: [BtIconComponent],
   templateUrl: './number-input.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../form-base.component.scss', './number-input.component.scss']
@@ -44,6 +45,32 @@ export class NumberInputComponent extends InputBaseComponent implements OnDestro
     const error = this.validate(value);
     this.setError(error);
     if (!error) this.twoWayModel.set(value);
+  }
+
+  private inputElement = viewChild.required<ElementRef<HTMLInputElement>>('inputElement');
+
+  canStep(direction: 1 | -1): boolean {
+    const value = this.twoWayModel() ?? 0;
+    return direction > 0 ? value < this.max() : value > this.min();
+  }
+
+  step(direction: 1 | -1) {
+    if (this.locked()) return;
+    const current = this.twoWayModel() ?? 0;
+    const decimals = Math.max(this.decimals(this.stepSize()), this.decimals(current));
+    const next = Number((current + direction * this.stepSize()).toFixed(decimals));
+    const clamped = Math.min(this.max(), Math.max(this.min(), next));
+    if (clamped === current && !this.error()) return;
+
+    this.markDirty();
+    this.setError(undefined);
+    this.twoWayModel.set(clamped);
+    // The input may still show invalid text while the model kept its last valid value.
+    this.inputElement().nativeElement.value = this.displayValue();
+  }
+
+  private decimals(value: number): number {
+    return String(value).split('.')[1]?.length ?? 0;
   }
 
   ngOnDestroy() {

@@ -3,40 +3,11 @@
   import SvgIcon from 'article-renderer/components/shared/SvgIcon.svelte';
   import { getImageSrc } from '@shared/cms/cms-image.ts';
   import type { CmsAnimal } from 'sheltify-lib/cms-types.ts';
-  import { hasStatus, isLookingForPatrons } from 'sheltify-lib/animal-util.ts';
-  import { onMount } from 'svelte';
+  import { animalChapterAnchor, hasStatus, isLookingForPatrons } from 'sheltify-lib/animal-util.ts';
 
   let {animal, compact = false}: { animal: CmsAnimal, compact?: boolean } = $props();
 
   let lightBox: LightBox;
-  let cvElement: HTMLElement;
-  let nameHeading: HTMLElement | undefined = $state();
-
-  onMount(() => {
-    if (compact) {
-      nameHeading = findNextHeadingStartingWithName();
-    }
-  });
-
-  function findNextHeadingStartingWithName(): HTMLElement | undefined {
-    const name = animal.Name.trim().toLocaleLowerCase('de');
-    if (!name) return undefined;
-    const article = document.querySelector('.article');
-    const headings = document.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6, p');
-    return Array.from(headings).find(heading => {
-      if (heading.closest('.cv')) return false;
-      if (!(cvElement.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
-      const text = (heading.textContent ?? '').trim().toLocaleLowerCase('de');
-      return text.startsWith(name) && !/^[\p{L}\p{N}]/u.test(text.slice(name.length));
-    });
-  }
-
-  function scrollToNameHeading() {
-    if (!nameHeading) return;
-    const top = nameHeading.getBoundingClientRect().top + window.scrollY - 120;
-    window.scrollTo({top, behavior: 'smooth'});
-  }
-
   function getAgeString(animal: CmsAnimal): string {
     if (!animal.Birthday?.Valid) return 'Unbekannt';
     const birthDate = new Date(animal.Birthday.Time!);
@@ -81,7 +52,7 @@
   ].filter(d => d.value));
 </script>
 
-<article class="themable cv" class:compact id="tier-{animal.ID}" bind:this={cvElement}>
+<article class="themable cv" class:compact id="tier-{animal.ID}">
   {#if animal.Portrait}
     <img onclick={() =>  lightBox.open(0)} class="cv-img" loading="lazy" alt={animal.Name} src={getImageSrc(animal.Portrait, 'medium')}>
   {/if}
@@ -135,8 +106,8 @@
       {/if}
 
       <div class="cv-actions">
-        {#if nameHeading}
-          <button class="secondary" onclick={scrollToNameHeading}>Mehr über {animal.Name}</button>
+        {#if compact}
+          <a href="#{animalChapterAnchor(animal.Name)}"><button class="secondary">Mehr über {animal.Name}</button></a>
         {/if}
         {#if !animal.NoAdoption}
           <a href="/Vermittlung/Bewerbung"><button class="primary">Jetzt bewerben</button></a>

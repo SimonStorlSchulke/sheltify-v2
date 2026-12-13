@@ -17,3 +17,4 @@ export { default as RenderSectionAnimalUpdates } from './RenderSectionAnimalUpda
 export { default as RenderSectionBlogs } from './RenderSectionBlogs.svelte';
 export { default as RenderSectionSponsor } from './special-sections/mft/RenderSectionSponsor.svelte';
 export { default as RenderSectionTierlisteAuswahl } from './special-sections/mft/RenderSectionTierlisteAuswahl.svelte';
+export { default as RenderSectionKastrationen } from './special-sections/snhg/RenderSectionKastrationen.svelte';

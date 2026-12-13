@@ -110,6 +110,10 @@
           <!--suppress AngularUndefinedBinding -->
           <section-special-mft-tierliste-auswahl [section]="sectionVal"/>
         }
+        @case ('Kastrationen') {
+          <!--suppress AngularUndefinedBinding -->
+          <section-special-snhg-kastrationen [section]="sectionVal"/>
+        }
         @default {
           <span class="sui text-secondary">Spezlaisektion <b>'{{ sectionVal.Content.Type }}'</b>. Diese Sektion ist speziell auf die Webseite einer bestimmten Organisation zugeschnitten und hat hier daher keine Vorschau.</span>
         }

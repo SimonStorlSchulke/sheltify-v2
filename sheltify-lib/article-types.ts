@@ -207,7 +207,7 @@ export type SectionSpecial = {
   BackgroundColor: string,
   Content: {
     Type: string,
-    Properties: [string, string][],
+    Properties: [string, string, string?][],
     PropertyValues: any[], //yeah, yeah I know...
   },
   TempData: any,

@@ -12,10 +12,19 @@ const { animals } = Astro.props;
 
 const visibleAnimals = animals.filter(animal => animal.HomeFoundStatus != 'yes');
 const isGroup = visibleAnimals.length > 1;
-const groupTitle = isGroup
-  ? `${visibleAnimals.slice(0, -1).map(a => a.Name).join(', ')} & ${visibleAnimals.at(-1)!.Name}`
-  : '';
+
+function joinNames(list: CmsAnimal[], lastSeparator = '&'): string {
+  if (list.length <= 1) return list[0]?.Name ?? '';
+  return `${list.slice(0, -1).map(a => a.Name).join(', ')} ${lastSeparator} ${list.at(-1)!.Name}`;
+}
+
+const groupTitle = isGroup ? joinNames(visibleAnimals) : '';
 const columns = visibleAnimals.length === 3 ? 3 : 2;
+
+const adoptableAnimals = visibleAnimals.filter(animal => !animal.NoAdoption);
+const applyQuestion = adoptableAnimals.length > 1
+  ? `Haben ${joinNames(adoptableAnimals, 'oder')} dein Interesse geweckt?`
+  : `Hat ${joinNames(adoptableAnimals)} dein Interesse geweckt?`;
 ---
 
 <div class="sui wrapper themable article pt-4">
@@ -47,7 +56,27 @@ const columns = visibleAnimals.length === 3 ? 3 : 2;
 
 <Article article={await cms.getArticle(animals[0].ArticleID ?? '')} hideAnimalChapters={!isGroup} />
 
+{adoptableAnimals.length > 0 && (
+  <div class="sui wrapper themable article apply-cta">
+    <h3>{applyQuestion}</h3>
+    <a href="/Vermittlung/Bewerbung"><button class="primary">Jetzt bewerben</button></a>
+  </div>
+)}
+
 <style>
+  .apply-cta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 2rem 4rem;
+    text-align: center;
+  }
+
+  .apply-cta h3 {
+    margin: 0;
+  }
+
   .cv-overview {
     display: flex;
     flex-direction: column;
@@ -125,7 +154,8 @@ const columns = visibleAnimals.length === 3 ? 3 : 2;
   }
 
   @media print {
-    .cv-overview-list {
+    .cv-overview-list,
+    .apply-cta {
       display: none;
     }
   }

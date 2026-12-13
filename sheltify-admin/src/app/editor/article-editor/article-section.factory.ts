@@ -261,11 +261,11 @@ export function newAnimalChapterSection(animalId: string): SectionAnimalChapter 
   return section;
 }
 
-export function newSpecialSection(Name: string, SpecialArticleSections: Record<string, {Name: string, Type: "string" | "number" | "boolean" | "image" }[]>): SectionSpecial {
+export function newSpecialSection(Name: string, SpecialArticleSections: Record<string, {Name: string, Type: "string" | "number" | "boolean" | "image", Explainer?: string }[]>): SectionSpecial {
   const section = createEmptySection('special') as SectionSpecial;
   section.Content.Type = Name;
   section.Content.Properties = SpecialArticleSections[Name].map(property => (
-    [property.Name, property.Type]
+    [property.Name, property.Type, property.Explainer]
   ));
   section.Content.PropertyValues = section.Content.Properties.map(property => {
     const propertyType = property[1];

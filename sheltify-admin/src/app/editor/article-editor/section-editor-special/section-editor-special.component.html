@@ -6,13 +6,24 @@
     @for (property of section().Content.Properties; track $index) {
       @let propertyName = property[0];
       @let propertyType = property[1];
+      @let propertyExplainer = property[2];
+      @let label = propertyName + (propertyExplainer ? ' (' + propertyExplainer + ')' : '');
       @if (section().Content.PropertyValues) {
         @switch (propertyType) {
           @case ('string') {
-            <app-text-input class="sui grow-1" idName="text" [long]="true" [label]="propertyName" [(twoWayModel)]="section().Content.PropertyValues[$index]"/>
+            <app-text-input class="sui grow-1" idName="text" [label]="label" [(twoWayModel)]="section().Content.PropertyValues[$index]"/>
+          }
+          @case ('string-long') {
+            <app-text-input class="sui grow-1" idName="text" [long]="true" [label]="label" [(twoWayModel)]="section().Content.PropertyValues[$index]"/>
+          }
+          @case ('number') {
+            <app-number-input [zeroMeansUnknown]="true" class="sui grow-1" idName="text" [label]="label" [(twoWayModel)]="section().Content.PropertyValues[$index]" [max]="10000"/>
           }
           @case ('image') {
-            <app-image-picker-single class="sui" idName="text" [label]="propertyName" [(twoWayModel)]="section().Content.PropertyValues[$index]"/>
+            <app-image-picker-single class="sui" idName="text" [label]="label" [(twoWayModel)]="section().Content.PropertyValues[$index]"/>
+          }
+          @case ('br') {
+            <div class="sui grow-1 w-100"></div>
           }
         }
       } @else {

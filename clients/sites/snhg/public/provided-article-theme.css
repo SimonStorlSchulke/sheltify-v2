@@ -1,17 +1,17 @@
 :root {
-  --c-primary: #ff9f10;
+  --c-primary: #FFAB47;
   --c-primary-desaturated: #cfa170;
   --c-primary-h: #ffdbb3;
-  --c-accent: #e4ded8;
+  --c-accent: #E6DED3;
   --c-cto: #9C4A10;
   --c-titles: #282521;
   --c-text: #59534c;
   --padding-article: 64px;
   --hover-effect: 0 0 16px color-mix(in oklab, var(--c-primary) 65%, #0003);
-  --card-bg: #fff;
+  --card-bg: #ecebe9;
   --card-radius: 6px;
   --card-shadow: 0 0 16px #0000004a;
-  --card-gap: 20px;
+  --card-gap: 32px;
   --card-padding: 14px 18px;
   --card-title-size: 1.15rem;
   --themable-bg-accent-1: #e4ded8;
@@ -28,12 +28,11 @@
 .themable.animal-card {
   transition: transform 0.23s, box-shadow 0.4s;
   background: var(--card-bg);
-  border-radius: var(--card-radius);
   outline: none;
-  box-shadow: var(--card-shadow);
+  border-radius: var(--card-radius);
 }
 .themable.animal-card:hover {
-  box-shadow: var(--hover-effect);
+  box-shadow: var(--card-shadow);
   outline: none;
 }
 .themable.animal-card .name-row {
@@ -297,7 +296,7 @@
   position: absolute;
   width: 100%;
   left: 0;
-  background: linear-gradient(rgba(175, 175, 175, 0.2509803922), rgba(167, 167, 167, 0.031372549), transparent);
+  background: linear-gradient(rgba(203, 199, 195, 0.25), rgba(209, 209, 209, 0.03), transparent);
 }
 .themable.article a.link {
   text-decoration: underline;
@@ -319,9 +318,9 @@
 }
 .themable.article h3 {
   font-family: manrope, system-ui;
-  font-size: 2rem;
+  font-size: 2.6rem;
   font-weight: 600;
-  color: var(--c-text);
+  color: var(--c-titles);
 }
 .themable.article h4 {
   font-family: manrope, system-ui;
@@ -347,7 +346,7 @@
   z-index: 1;
   width: 100%;
   transform: skew(0deg, -2deg);
-  top: 600px;
+  bottom: -50px;
 }
 .themable.article .section-hero h1 {
   font-weight: 800;
@@ -365,13 +364,13 @@
 }
 .themable.article .section-animal-updates .update-entry {
   transition: box-shadow 0.4s;
-  box-shadow: var(--card-shadow);
+  box-shadow: none;
   background: var(--card-bg);
   border-radius: var(--card-radius);
   overflow: hidden;
 }
 .themable.article .section-animal-updates .update-entry:hover {
-  box-shadow: var(--hover-effect);
+  box-shadow: var(--card-shadow);
 }
 .themable.article .section-animal-updates .update-text {
   padding: var(--card-padding);
@@ -388,10 +387,10 @@
   opacity: 0.5;
 }
 .themable.article .section-home-found {
-  --home-found-portrait-size: 165px;
+  --home-found-portrait-size: 220px;
 }
 .themable.article .section-home-found .home-found-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(230px, 50% - var(--card-gap) / 2), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(max((100% - 5 * var(--card-gap)) / 6, min(150px, 50% - var(--card-gap) / 2)), 1fr));
   gap: var(--card-gap);
 }
 .themable.article .section-home-found .home-found-card {
@@ -413,24 +412,62 @@
   color: #fff;
   pointer-events: none;
 }
+.themable.article .section-blogs {
+  --blog-preview-height: 340px;
+  --blog-image-hover-growth: 24px;
+}
 .themable.article .section-blogs .blog-list {
   gap: var(--card-gap);
 }
 .themable.article .section-blogs .blogtile {
+  height: auto;
+  min-height: var(--blog-preview-height);
   transition: box-shadow 0.4s;
   background: var(--card-bg);
   border-radius: var(--card-radius);
-  box-shadow: var(--card-shadow);
+  box-shadow: none;
 }
 .themable.article .section-blogs .blogtile:hover {
-  box-shadow: var(--hover-effect);
+  box-shadow: var(--card-shadow);
+}
+.themable.article .section-blogs .blogtile .blogtile-image {
+  height: auto;
+  position: relative;
+  z-index: 1;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 35px) 100%, 0 100%);
+  transition: flex-basis 0.3s, margin-right 0.3s;
+}
+.themable.article .section-blogs .blogtile .blogtile-image img {
+  position: absolute;
+  inset: 0;
+}
+.themable.article .section-blogs .blogtile:hover .blogtile-image {
+  flex-basis: calc(var(--blog-preview-height) + var(--blog-image-hover-growth));
+  margin-right: calc(-1 * var(--blog-image-hover-growth));
 }
 .themable.article .section-blogs .blogtile .tile-content {
-  padding: var(--card-padding);
+  padding: 40px 48px;
 }
 .themable.article .section-blogs .blogtile h3 {
   margin: 0 0 4px;
   font-size: var(--card-title-size);
+}
+@media (max-width: 800px) {
+  .themable.article .section-blogs .blogtile {
+    flex-direction: column;
+    height: auto;
+  }
+  .themable.article .section-blogs .blogtile .blogtile-image, .themable.article .section-blogs .blogtile:hover .blogtile-image {
+    flex: none;
+    width: 100%;
+    max-width: none;
+    height: 220px;
+    margin-right: 0;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 35px));
+  }
+  .themable.article .section-blogs .blogtile .tile-content {
+    padding: 8px 24px 24px;
+  }
 }
 .themable.article .section-home-found-feedback {
   --feedback-image-size: 185px;

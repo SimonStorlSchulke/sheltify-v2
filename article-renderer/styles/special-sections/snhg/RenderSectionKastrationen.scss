@@ -1,0 +1,91 @@
+.kastrationen {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  background: var(--card-bg, #eee);
+  border-radius: var(--card-radius, 6px);
+  box-shadow: var(--card-shadow, 0 0 16px #0003);
+  overflow: hidden;
+  color: var(--c-text, #333);
+
+  .kastrationen-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 40px 32px;
+    text-align: center;
+    background: color-mix(in oklab, var(--c-primary, #fa4) 22%, transparent);
+  }
+
+  .kastrationen-title {
+    margin: 0;
+    color: var(--c-titles, #222);
+  }
+
+  .kastrationen-total {
+    font-size: clamp(4rem, 10vw, 6.5rem);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--c-cto, var(--c-titles, #222));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kastrationen-last-year {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    margin-top: 16px;
+    padding: 6px 20px;
+    border-radius: 999px;
+    background: #fff8;
+    font-size: 1.25rem;
+
+    b {
+      font-size: 1.6rem;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .kastrationen-months {
+    list-style: none;
+    margin: 0;
+    padding: 28px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      min-width: 200px;
+
+      &.pending {
+        opacity: .4;
+      }
+    }
+
+    .month-count {
+      text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+@media (max-width: 700px) {
+  .kastrationen {
+    grid-template-columns: 1fr;
+
+    .kastrationen-summary {
+      padding: 28px 20px;
+    }
+
+    .kastrationen-months {
+      padding: 20px;
+    }
+  }
+}

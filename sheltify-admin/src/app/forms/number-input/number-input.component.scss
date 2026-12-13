@@ -1,10 +1,49 @@
 @use "colors" as *;
 
+.stepper {
+  position: relative;
+  display: flex;
+  max-width: 128px;
+}
+
 input {
-  max-width: 96px;
+  width: 100%;
+  padding-left: 30px;
+  padding-right: 30px;
+  text-align: center;
 
   &.invalid {
     outline: 2px solid $error;
+  }
+}
+
+.step-button {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: $neutral500;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+
+  &:hover {
+    background-color: $neutral100;
+    color: $primary;
+  }
+
+  &.minus {
+    left: 3px;
+  }
+
+  &.plus {
+    right: 3px;
   }
 }
 
