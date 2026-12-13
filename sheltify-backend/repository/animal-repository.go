@@ -145,13 +145,25 @@ func GetAnimalsByArticleContentUpdatedAt(updatedAt time.Time, tenant string) (*[
 		return nil, err
 	}
 
+	animalCountByArticle := make(map[string]int)
+	for _, animal := range animals {
+		animalCountByArticle[*animal.ArticleID]++
+	}
+
 	updatedAnimals := make([]shtypes.Animal, 0, len(animals))
 	imageIDs := make(map[string]string)
 	for _, animal := range animals {
 		if !animal.Article.IsContentUpdateAbout(animal.ID) {
 			continue
 		}
-		if imageID, ok := animal.Article.Structure.FirstImageIDOfAnimalChapter(animal.ID); ok {
+		var imageID string
+		var ok bool
+		if animalCountByArticle[*animal.ArticleID] == 1 {
+			imageID, ok = animal.Article.Structure.FirstImageID()
+		} else {
+			imageID, ok = animal.Article.Structure.FirstImageIDOfAnimalChapter(animal.ID)
+		}
+		if ok {
 			imageIDs[animal.ID] = imageID
 		}
 		updatedAnimals = append(updatedAnimals, animal)

@@ -50,6 +50,22 @@ func TestFirstImageIDOfAnimalChapter(t *testing.T) {
 	}
 }
 
+func TestFirstImageID(t *testing.T) {
+	structure := structureFromJSON(t, `[
+		{"SectionType": "text", "Content": {"Html": ""}},
+		{"SectionType": "columns", "Content": {"Columns": [
+			{"Sections": [{"SectionType": "image", "Content": {"MediaFiles": [{"ID": "first"}]}}]}
+		]}},
+		{"SectionType": "image", "Content": {"MediaFiles": [{"ID": "second"}]}}
+	]`)
+	if got, ok := structure.FirstImageID(); got != "first" || !ok {
+		t.Errorf("got (%q, %v), want (%q, true)", got, ok, "first")
+	}
+	if _, ok := structureFromJSON(t, `[]`).FirstImageID(); ok {
+		t.Error("an article without images should have no first image")
+	}
+}
+
 func TestIsContentUpdateAbout(t *testing.T) {
 	if !(&Article{}).IsContentUpdateAbout("a") {
 		t.Error("an update without animals should be about every animal")

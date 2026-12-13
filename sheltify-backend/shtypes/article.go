@@ -55,6 +55,19 @@ func (s ArticleStructure) FirstImageIDOfAnimalChapter(animalID string) (string, 
 	return "", false
 }
 
+// FirstImageID returns the ID of the first image of the first image section in the article, including those in columns.
+func (s ArticleStructure) FirstImageID() (string, bool) {
+	for _, row := range s.Rows {
+		if row == nil {
+			continue
+		}
+		if id, ok := firstImageID(row); ok {
+			return id, true
+		}
+	}
+	return "", false
+}
+
 func firstImageID(section *ArticleSection) (string, bool) {
 	content, ok := section.Content.(map[string]interface{})
 	if !ok {
