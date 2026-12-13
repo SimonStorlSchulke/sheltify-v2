@@ -192,7 +192,7 @@
       height: var(--home-found-portrait-size);
       background: var(--card-bg);
       border-radius: var(--card-radius);
-      box-shadow: var(--card-shadow);
+      box-shadow: none;
 
       .home-found-image {
         width: 100%;
@@ -295,7 +295,7 @@
 
     .feedback-card {
       border-radius: var(--card-radius);
-      box-shadow: var(--card-shadow);
+      box-shadow: none;
     }
 
     // fills the card height, also when the text is taller than the image
