@@ -10,3 +10,6 @@ design:
   - Kastrationszentrum -> Sektion
   - Patenschaftsbutton
     - "Paten gesucht" option raus. Einfach immer wenns keinen paten gibt (außer bei < 12m Alter)
+
+
+- Hundesortierung -> reservierte zueltzt

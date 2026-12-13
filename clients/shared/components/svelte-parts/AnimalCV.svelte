@@ -1,5 +1,4 @@
 <script lang="ts">
-  import Image from 'article-renderer/components/shared/Image.svelte';
   import LightBox from 'article-renderer/components/shared/LightBox.svelte';
   import SvgIcon from 'article-renderer/components/shared/SvgIcon.svelte';
   import { getImageSrc } from '@shared/cms/cms-image.ts';
@@ -22,7 +21,8 @@
   function findNextHeadingStartingWithName(): HTMLElement | undefined {
     const name = animal.Name.trim().toLocaleLowerCase('de');
     if (!name) return undefined;
-    const headings = document.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6');
+    const article = document.querySelector('.article');
+    const headings = document.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6, p');
     return Array.from(headings).find(heading => {
       if (heading.closest('.cv')) return false;
       if (!(cvElement.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
@@ -135,11 +135,11 @@
       {/if}
 
       <div class="cv-actions">
-        {#if !animal.NoAdoption}
-          <a href="/Vermittlung/Bewerbung"><button class="primary">Jetzt bewerben</button></a>
-        {/if}
         {#if nameHeading}
           <button class="secondary" onclick={scrollToNameHeading}>Mehr über {animal.Name}</button>
+        {/if}
+        {#if !animal.NoAdoption}
+          <a href="/Vermittlung/Bewerbung"><button class="primary">Jetzt bewerben</button></a>
         {/if}
         {#if isLookingForPatrons(animal)}
           <a href="/Helfen%20und%20Spenden/Patenschaftsantrag"><button class="primary">Pate werden</button></a>
@@ -156,33 +156,25 @@
 
 <style>
   .cv {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
     scroll-margin-top: 120px;
   }
 
   .cv-body {
-    display: grid;
-    grid-template-columns: minmax(260px, 380px) 1fr;
-    gap: 2rem;
-    align-items: start;
-    height: 100%;
-  }
-
-  .cv-body:not(:has(.cv-img)) {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
   }
 
   .compact {
     height: 100%;
   }
 
-  .compact .cv-body {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-    gap: 1.25rem;
-  }
-
   .cv-content {
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: 1rem;
     align-self: stretch;
@@ -224,7 +216,6 @@
 
   .cv-chips .cv-where {
     background: var(--c-primary, #f90);
-    color: #fff;
   }
 
   .cv-chips .cv-urgent {
@@ -290,13 +281,15 @@
     aspect-ratio: 4 / 3;
   }
 
-  @media (max-width: 900px) {
-    .cv-body {
-      grid-template-columns: 1fr;
+  @media (min-width: 901px) {
+    .cv:not(.compact):has(.cv-img) {
+      display: grid;
+      grid-template-columns: minmax(260px, 420px) 1fr;
+      gap: 2rem;
     }
 
-    .cv-img {
-      max-width: 500px;
+    .cv:not(.compact) .cv-img {
+      align-self: stretch;
     }
   }
 </style>

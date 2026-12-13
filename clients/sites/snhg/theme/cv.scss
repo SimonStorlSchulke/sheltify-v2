@@ -1,6 +1,7 @@
 .themable.cv {
-    border-radius: var(--card-radius);
-    background: var(--card-bg);
+  gap: 0;
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
 
   .cv-body {
     padding: 24px;
@@ -15,5 +16,21 @@
   &.compact .cv-name {
     font-size: 30px;
     color: var(--c-primary);
+  }
+
+  @media (min-width: 901px) {
+    &:not(.compact):has(.cv-img) {
+      gap: 0;
+
+      .cv-body {
+        padding: 32px;
+        padding-left: 32px;
+      }
+
+      .cv-img {
+        clip-path: polygon(0 0, 100% 0, calc(100% - 35px) 100%, 0 100%);
+        border-radius: var(--card-radius) 0 0 var(--card-radius);
+      }
+    }
   }
 }

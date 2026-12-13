@@ -3,7 +3,7 @@
 
   .animal-updates-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
     gap: 16px;
     width: 100%;
 
@@ -76,8 +76,8 @@
   .update-note {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
     overflow: hidden;
     font-size: var(--fontsize-small, 0.95rem);
     overflow-wrap: anywhere;
