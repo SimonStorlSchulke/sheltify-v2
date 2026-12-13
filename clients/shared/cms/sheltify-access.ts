@@ -114,7 +114,7 @@ export class SheltifyAccess {
 
   async getMediaFilesByIds(ids: string[]): Promise<CmsImage[]> {
     if (!ids.length) return [];
-    return (await this.get<CmsImage[] | null>('media?ids=' + ids.join(','))) ?? [];
+    return (await this.post<CmsImage[] | null>('media/by-ids', { IDs: ids })) ?? [];
   }
 
   get animals(): Promise<CmsAnimal[]> {

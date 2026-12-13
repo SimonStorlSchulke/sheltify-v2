@@ -38,7 +38,7 @@ func publicRoutes(r *chi.Mux) {
 	r.Get("/home-found-entries", handlers.GetHomeFoundEntries)
 	r.Get("/home-found-entries/{id}", handlers.GetHomeFoundEntryById)
 
-	r.Get("/media", handlers.GetMediaByIds)
+	r.Post("/media/by-ids", handlers.GetMediaByIds)
 	r.Get("/media-by-tags", handlers.GetMediaByTags)
 	r.Get("/media-by-animals", handlers.GetMediaByAnimalIDs)
 	r.Get("/tags", handlers.GetAllTags)

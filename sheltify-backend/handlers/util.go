@@ -110,22 +110,6 @@ func DefaultGetById[T any](w http.ResponseWriter, r *http.Request, out *T, prelo
 	okResponse(w, out)
 }
 
-func DefaultGetByIds[T any](w http.ResponseWriter, r *http.Request, out *[]T, preloads ...string) {
-	tenant, err := tenantFromParameter(w, r)
-	if err != nil {
-		return
-	}
-	ids, err := idsFromQuery(w, r)
-	if err != nil {
-		return
-	}
-	if err := repository.DefaultGetByIDs(ids, tenant, out, preloads...); err != nil {
-		http.NotFound(w, r)
-		return
-	}
-	okResponse(w, out)
-}
-
 func DefaultGetLastModified[T any](w http.ResponseWriter, r *http.Request, out *[]T, preloads ...string) {
 	tenant, err := tenantFromParameter(w, r)
 	if err != nil {

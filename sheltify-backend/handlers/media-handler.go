@@ -39,9 +39,34 @@ func GetMediaByTags(w http.ResponseWriter, r *http.Request) {
 	okResponse(w, medias)
 }
 
+type mediaByIdsRequest struct {
+	IDs []string
+}
+
 func GetMediaByIds(w http.ResponseWriter, r *http.Request) {
+	tenant, err := tenantFromParameter(w, r)
+	if err != nil {
+		return
+	}
+
+	var req mediaByIdsRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		badRequestResponse(w, r, "Invalid request payload: "+err.Error())
+		return
+	}
+	for _, id := range req.IDs {
+		if _, err := uuid.Parse(id); err != nil {
+			badRequestResponse(w, r, "Invalid media id: "+id)
+			return
+		}
+	}
+
 	var medias []shtypes.MediaFile
-	DefaultGetByIds(w, r, &medias)
+	if err := repository.DefaultGetByIDs(req.IDs, tenant, &medias); err != nil {
+		internalServerErrorResponse(w, r, err.Error())
+		return
+	}
+	okResponse(w, medias)
 }
 
 func GetMediaByAnimalIDs(w http.ResponseWriter, r *http.Request) {

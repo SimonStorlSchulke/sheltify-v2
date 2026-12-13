@@ -231,7 +231,9 @@ export class CmsRequestService {
   }
 
   getMediaByIds(ids: string[], tenantId: string): Observable<CmsImage[]> {
-    return this.get<CmsImage[]>(`${this.publicTenantsUrl}/media?ids=` + ids.join(','));
+    const url = `${this.publicTenantsUrl}/media/by-ids`;
+    return this.httpClient.post<CmsImage[] | null>(url, { IDs: ids }, this.options())
+      .pipe(this.handleRequest(url), map(media => media ?? []));
   }
 
   getMediaByTags(tags: string[], tenantId: string): Observable<CmsImage[]> {
