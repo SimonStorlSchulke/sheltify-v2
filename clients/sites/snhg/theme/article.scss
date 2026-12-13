@@ -146,13 +146,13 @@
 
     .update-entry {
       transition: box-shadow 0.4s;
-      box-shadow: var(--card-shadow);
+      box-shadow: none;
       background: var(--card-bg);
       border-radius: var(--card-radius);
       overflow: hidden;
 
       &:hover {
-        box-shadow: var(--hover-effect);
+        box-shadow: var(--card-shadow);
       }
     }
 
@@ -178,11 +178,11 @@
   }
 
   .section-home-found {
-    --home-found-portrait-size: 165px;
+    --home-found-portrait-size: 220px;
 
-    // at least two columns, also on small screens
+    // up to six columns, at least two also on small screens
     .home-found-grid {
-      grid-template-columns: repeat(auto-fill, minmax(min(230px, calc(50% - var(--card-gap) / 2)), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(max(calc((100% - 5 * var(--card-gap)) / 6), min(150px, calc(50% - var(--card-gap) / 2))), 1fr));
       gap: var(--card-gap);
     }
 
@@ -210,27 +210,72 @@
   }
 
   .section-blogs {
+    --blog-preview-height: 340px;
+    --blog-image-hover-growth: 24px;
+
     .blog-list {
       gap: var(--card-gap);
     }
 
     .blogtile {
+      height: auto;
+      min-height: var(--blog-preview-height);
       transition: box-shadow 0.4s;
       background: var(--card-bg);
       border-radius: var(--card-radius);
-      box-shadow: var(--card-shadow);
+      box-shadow: none;
 
       &:hover {
-        box-shadow: var(--hover-effect);
+        box-shadow: var(--card-shadow);
+      }
+
+      // on hover the image grows into the text padding, so the text does not reflow
+      .blogtile-image {
+        height: auto;
+        position: relative;
+        z-index: 1;
+        clip-path: polygon(0 0, 100% 0, calc(100% - 35px) 100%, 0 100%);
+        transition: flex-basis 0.3s, margin-right 0.3s;
+
+        img {
+          position: absolute;
+          inset: 0;
+        }
+      }
+
+      &:hover .blogtile-image {
+        flex-basis: calc(var(--blog-preview-height) + var(--blog-image-hover-growth));
+        margin-right: calc(-1 * var(--blog-image-hover-growth));
       }
 
       .tile-content {
-        padding: var(--card-padding);
+        padding: 40px 48px;
       }
 
       h3 {
         margin: 0 0 4px;
         font-size: var(--card-title-size);
+      }
+    }
+
+    @media (max-width: 800px) {
+      .blogtile {
+        flex-direction: column;
+        height: auto;
+
+        .blogtile-image,
+        &:hover .blogtile-image {
+          flex: none;
+          width: 100%;
+          max-width: none;
+          height: 220px;
+          margin-right: 0;
+          clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 35px));
+        }
+
+        .tile-content {
+          padding: 8px 24px 24px;
+        }
       }
     }
   }

@@ -2,9 +2,10 @@
   transition: transform 0.23s, box-shadow 0.4s;
   background: var(--card-bg);
   outline: none;
+  border-radius: var(--card-radius);
 
   &:hover {
-    box-shadow: var(--hover-effect);
+    box-shadow: var(--card-shadow);
     outline: none;
   }
 

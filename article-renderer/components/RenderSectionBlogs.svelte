@@ -55,6 +55,12 @@
     history.pushState({}, '', url);
   }
 
+  const dateFormat = new Intl.DateTimeFormat('de-DE', {day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin'});
+
+  function formatDate(date: string | Date | undefined): string {
+    return date ? dateFormat.format(new Date(date)) : '';
+  }
+
 
 </script>
 
@@ -93,10 +99,11 @@
           <Image img={entry.Thumbnail} size={"medium"}/>
         </div>
         <div class="tile-content sui flex-y pb-2 pt-3 pl-3 pr-3">
+          <p class="sui pb-2">{formatDate(entry.CreatedAt)}</p>
           <h3>{entry.Title}</h3>
           <span>{entry.Description}</span>
           <div class="sui grow-1"></div>
-          <div class="sui flex-x space-between end-items w-100">
+          <div class="sui pt-2 flex-x space-between end-items w-100">
             <button class="secondary">Mehr erfahren</button>
           </div>
           <span class="date"></span>
