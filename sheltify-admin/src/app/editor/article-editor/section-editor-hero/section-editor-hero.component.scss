@@ -1,0 +1,12 @@
+.slide-buttons button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.add-slide {
+  align-self: flex-start;
+}

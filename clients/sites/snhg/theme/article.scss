@@ -5,10 +5,9 @@
 
 :root {
   --section-gap-x: min(50px, 5dvw);
-  --section-gap-y: 100px;
+  --section-gap-y: 80px;
   --hero-height: 650px;
   --hero-top-height: 650px;
-
 }
 
 .themable.article {
@@ -70,7 +69,7 @@
 
   h1, h2 {
     font-family: manrope, system-ui;
-    font-size: 52px;
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
     color: var(--c-titles);
     text-wrap: balance;
     line-height: 1.25;
@@ -84,7 +83,7 @@
 
   h3 {
     font-family: manrope, system-ui;
-    font-size: 2.6rem;
+    font-size: clamp(1.6rem, 3.1vw, 2.3rem);
     font-weight: 600;
     color: var(--c-titles);
   }
@@ -109,6 +108,19 @@
   .section-hero {
     .hero-container {
 
+      &.has-slide-content::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(90deg, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, .6) 35%, rgba(255, 255, 255, 0) 70%);
+
+        @media (max-width: 700px) {
+          background: linear-gradient(0deg, rgba(255, 255, 255, .9) 0%, rgba(255, 255, 255, .6) 45%, rgba(255, 255, 255, 0) 80%);
+        }
+        pointer-events: none;
+      }
+
       &.top-hero::after {
         content: "";
         display: block;
@@ -124,8 +136,21 @@
 
     h1 {
       font-weight: 800;
-      left: 20px;
-      font-size: 60px;
+      color: var(--c-titles);
+    }
+
+    .hero-subtitle {
+      color: var(--c-cto);
+      font-weight: 700;
+    }
+
+    .hero-text {
+      color: var(--c-titles);
+      font-weight: 500;
+    }
+
+    .hero-indicators {
+      color: var(--c-titles);
     }
   }
 

@@ -40,12 +40,170 @@
       }
     }
 
-    h1 {
+    .hero-content {
       position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 11%;
       z-index: 1;
-      bottom: 20%;
-      width: 100%;
-      padding-left: 20%;
+      padding: 0 var(--section-gap-x);
+      pointer-events: none;
     }
+
+    .hero-content-inner {
+      width: var(--wrapper-width, 1250px);
+      max-width: 100%;
+      margin: 0 auto;
+      pointer-events: auto;
+    }
+
+    // all slides share one grid cell, so the height does not jump when they change
+    .hero-slides {
+      display: grid;
+      max-width: min(44rem, 100%);
+    }
+
+    .hero-slide {
+      grid-area: 1 / 1;
+      visibility: hidden;
+      transition: visibility .6s;
+
+      > * {
+        opacity: 0;
+        transform: translateY(1.5rem);
+        transition: opacity .5s ease, transform .5s ease;
+      }
+
+      &.active {
+        visibility: visible;
+        transition: none;
+
+        > * {
+          opacity: 1;
+          transform: none;
+          transition: opacity .8s ease, transform .8s cubic-bezier(.2, .7, .2, 1);
+        }
+
+        @for $i from 1 through 4 {
+          > :nth-child(#{$i}) {
+            transition-delay: #{.3s + ($i - 1) * .12s};
+          }
+        }
+      }
+    }
+
+    h1 {
+      margin: 0;
+      letter-spacing: -.02em;
+    }
+
+    h2 {
+      letter-spacing: -.01em;
+    }
+
+    h1, h2 {
+      line-height: 1 !important;
+      margin: -10 !important;
+    }
+
+    .hero-text {
+      margin: 1rem 0 0;
+      font-size: clamp(1rem, 1.4vw, 1.2rem);
+      line-height: 1.55;
+      max-width: 34rem;
+    }
+
+    // .hero-slide raises the specificity above the themes' .article-button margins
+    .hero-slide .hero-cto {
+      margin-top: 1.8rem;
+      text-decoration: none;
+      white-space: nowrap;
+
+      .hero-cto-arrow {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        margin-left: .5em;
+        vertical-align: -.12em;
+        transition: transform .25s ease;
+      }
+
+      &:hover .hero-cto-arrow {
+        transform: translateX(4px);
+      }
+    }
+
+    .hero-indicators {
+      display: flex;
+      gap: .5rem;
+      margin-top: 2.5rem;
+    }
+
+    .hero-indicator {
+      all: unset;
+      cursor: pointer;
+      padding: .6rem 0;
+
+      span {
+        display: block;
+        position: relative;
+        width: 2.5rem;
+        height: 3px;
+        border-radius: 3px;
+        background: color-mix(in srgb, currentColor 25%, transparent);
+        overflow: hidden;
+
+        &::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: currentColor;
+          transform: scaleX(0);
+          transform-origin: left;
+        }
+      }
+
+      &.active span::after {
+        animation: hero-indicator-progress var(--hero-duration, 5s) linear forwards;
+      }
+
+      &:focus-visible span {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-slide > *,
+      .hero-slide.active > * {
+        transform: none;
+        transition: opacity .3s;
+      }
+
+      .hero-indicator.active span::after {
+        animation: none;
+        transform: none;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .hero-content {
+        bottom: 3rem;
+      }
+
+      .hero-slide .hero-cto {
+        margin-top: 1.2rem;
+      }
+
+      .hero-indicators {
+        margin-top: 1.5rem;
+      }
+    }
+  }
+}
+
+@keyframes hero-indicator-progress {
+  to {
+    transform: scaleX(1);
   }
 }

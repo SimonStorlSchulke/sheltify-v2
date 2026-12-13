@@ -7,43 +7,47 @@
 
 <script lang="ts">
   import Image from './shared/Image.svelte';
-  import type { SectionHero } from "sheltify-lib/article-types";
+  import type { HeroSlide, SectionHero } from "sheltify-lib/article-types";
 
   let {section}: { section: SectionHero } = $props();
 
-  const duration = $derived(() => section.Content.DurationSeconds ?? 5);
-  const effectiveImageCount = $derived(
-    () => section.Content.MediaFiles.length + 1,
+  const TRANSITION_MS = 1000;
+
+  const imageCount = $derived(section.Content.MediaFiles.length);
+  const durationMs = $derived((section.Content.DurationSeconds || 5) * 1000);
+
+  const slides = $derived(
+    section.Content.MediaFiles.map((image): HeroSlide | undefined => {
+      const slide = section.Content.Slides?.[image.ID];
+      const title = slide?.Title ?? section.Content.Text;
+      if (!title && !slide?.Subtitle && !slide?.Text && !slide?.CtoText) return undefined;
+      return {Subtitle: '', Text: '', CtoText: '', CtoLink: '', ...slide, Title: title};
+    }),
   );
+  const hasSlides = $derived(slides.some(slide => slide));
+  const hasSlideContent = $derived(slides.some(slide => slide && (slide.Title || slide.Subtitle || slide.Text || slide.CtoText)));
 
+  let currentSlide = $state(0);
   let scroller: HTMLDivElement;
+  let nextTimer: ReturnType<typeof setTimeout> | undefined;
+  let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
-  function initCarousel() {
-    if (effectiveImageCount() > 2) {
-      let index = 1;
+  function setPosition(position: number, animate: boolean) {
+    scroller.style.transition = animate ? `transform ${TRANSITION_MS}ms ease-in-out` : "none";
+    scroller.style.transform = `translateX(${-position * 100}%)`;
+  }
 
-      const interval = setInterval(() => {
-        if (!scroller) {
-          clearInterval(interval);
-          return;
-        }
-        scroller.style.transition = "transform 1s";
-        scroller.style.transform = `translateX(${-index * 100}%)`;
-        index++;
-        if (index === effectiveImageCount()) {
-          // After the animation finishes, jump back without transition
-          const timeout = setTimeout(() => {
-            if (!scroller) {
-              clearTimeout(timeout);
-              return;
-            }
-            scroller.style.transition = "none";
-            scroller.style.transform = "translateX(0%)";
-            index = 1;
-          }, 1000);
-        }
-      }, duration() * 1000);
+  /** Position `imageCount` is the copy of the first image, so the carousel always moves forward. */
+  function goTo(position: number) {
+    if (!scroller) return;
+    clearTimeout(nextTimer);
+    clearTimeout(resetTimer);
+    setPosition(position, true);
+    currentSlide = position % imageCount;
+    if (position === imageCount) {
+      resetTimer = setTimeout(() => scroller && setPosition(0, false), TRANSITION_MS);
     }
+    nextTimer = setTimeout(() => goTo(currentSlide + 1), durationMs);
   }
 
   let isTopHero = $state<boolean>(false);
@@ -51,11 +55,34 @@
   $effect(() => {
     const firstScroller = document.querySelector('.hero-scroller');
     isTopHero = scroller == firstScroller;
-    initCarousel();
+    if (imageCount < 2) return;
+    nextTimer = setTimeout(() => goTo(1), durationMs);
+    return () => {
+      clearTimeout(nextTimer);
+      clearTimeout(resetTimer);
+    };
   });
 </script>
 
-<div class={"hero-container sui grow-1" + (isTopHero ? " top-hero" : "") + (section.Content.ShowFullImage ? " full-image" : "")}>
+{#snippet slideContent(slide: HeroSlide)}
+  {#if slide.Title}
+    <h1>{slide.Title}</h1>
+  {/if}
+  {#if slide.Subtitle}
+    <h2 class="hero-subtitle">{slide.Subtitle}</h2>
+  {/if}
+  {#if slide.Text}
+    <p class="hero-text">{slide.Text}</p>
+  {/if}
+  {#if slide.CtoText}
+    <a class="article-button primary hero-cto" href={slide.CtoLink || undefined}>
+      {slide.CtoText}
+      <svg class="hero-cto-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  {/if}
+{/snippet}
+
+<div class={"hero-container sui grow-1" + (isTopHero ? " top-hero" : "") + (section.Content.ShowFullImage ? " full-image" : "") + (hasSlideContent ? " has-slide-content" : "")}>
   <div class="hero-scroller" bind:this={scroller}>
     {#each section.Content.MediaFiles as image, index}
       <Image
@@ -78,7 +105,35 @@
       cssStyle={`transform: translateX(${section.Content.MediaFiles.length * 100}%)`}
     />
   </div>
-  {#if section.Content.Text}
-    <h1><span>{section.Content.Text}</span></h1>
+  {#if hasSlides || imageCount > 1}
+    <div class="hero-content">
+      <div class="hero-content-inner">
+        {#if hasSlides}
+          <div class="hero-slides">
+            {#each slides as slide, index}
+              {#if slide}
+                <div class="hero-slide" class:active={index === currentSlide} inert={index !== currentSlide}>
+                  {@render slideContent(slide)}
+                </div>
+              {/if}
+            {/each}
+          </div>
+        {/if}
+        {#if imageCount > 1}
+          <div class="hero-indicators" style={`--hero-duration: ${durationMs}ms`}>
+            {#each section.Content.MediaFiles as image, index}
+              <button
+                type="button"
+                class="hero-indicator"
+                class:active={index === currentSlide}
+                aria-label={`Bild ${index + 1} anzeigen`}
+                aria-current={index === currentSlide}
+                onclick={() => goTo(index)}
+              ><span></span></button>
+            {/each}
+          </div>
+        {/if}
+      </div>
+    </div>
   {/if}
 </div>

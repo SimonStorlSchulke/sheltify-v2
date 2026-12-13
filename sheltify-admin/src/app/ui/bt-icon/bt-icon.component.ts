@@ -21,6 +21,7 @@ import {
   bootstrapEnvelopeFill,
   bootstrapPaintBucket,
   bootstrapChevronDown,
+  bootstrapChevronUp,
   bootstrapChevronLeft,
   bootstrapChevronRight,
   bootstrapTable,
@@ -81,6 +82,7 @@ export type IconName =
   | 'EnvelopeFill'
   | 'PaintBucket'
   | 'ChevronDown'
+  | 'ChevronUp'
   | 'ChevronLeft'
   | 'ChevronRight'
   | 'Table'
@@ -145,6 +147,7 @@ export type IconName =
       bootstrapEnvelopeFill,
       bootstrapPaintBucket,
       bootstrapChevronDown,
+      bootstrapChevronUp,
       bootstrapChevronLeft,
       bootstrapChevronRight,
       bootstrapTable,

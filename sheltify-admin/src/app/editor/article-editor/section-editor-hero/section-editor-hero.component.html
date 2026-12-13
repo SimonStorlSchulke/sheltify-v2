@@ -1,17 +1,11 @@
 <div class="sui flex-y gap-2">
-  <app-image-picker-multi [idName]="'bilder'" [label]="'Bilder auswählen'" [(twoWayModel)]="section().Content!.MediaFiles"/>
-  <div class="sui flex-x gap-2">
-
-    <app-text-input class="sui grow-1" idName="text" label="Text" [(twoWayModel)]="section().Content.Text"/>
-
-    @if (section().Content.MediaFiles.length > 1) {
-      <app-number-input
-        idName="duration"
-        label="Anzeigedauer"
-        [(twoWayModel)]="section().Content.DurationSeconds"
-        explanation="Definiert in Sekunden, wie schnell zwischen den Bildern gewechselt wird"/>
-    }
-  </div>
+  @if (section().Content.MediaFiles.length > 1) {
+    <app-number-input
+      idName="duration"
+      label="Anzeigedauer"
+      [(twoWayModel)]="section().Content.DurationSeconds"
+      explanation="Definiert in Sekunden, wie schnell zwischen den Bildern gewechselt wird"/>
+  }
 
   <app-checkbox-input
     idName="showFullImage"
@@ -22,4 +16,54 @@
     (twoWayModelChange)="section().Content.ShowFullImage = $event"
   />
 
+  @for (image of section().Content.MediaFiles; track $index; let first = $first, last = $last) {
+    @let slide = slideOf(image);
+    <div class="slide card sui flex-x gap-2" data-testid="hero-slide">
+      @if (!locked()) {
+        <div class="slide-buttons sui flex-y gap-1">
+          <button type="button" class="small primary" title="Nach vorne" [disabled]="first" (click)="moveImage($index, -1)">
+            <app-bt-icon name="ChevronUp" size="s"/>
+          </button>
+          <button type="button" class="small primary" title="Nach hinten" [disabled]="last" (click)="moveImage($index, 1)">
+            <app-bt-icon name="ChevronDown" size="s"/>
+          </button>
+        </div>
+      }
+      <app-image-picker-single
+        [idName]="'image-' + $index"
+        label="Bild"
+        [cropped]="true"
+        [twoWayModel]="image"
+        (twoWayModelChange)="replaceImage($index, $event)"/>
+      <div class="sui flex-y gap-1 grow-1">
+        <app-text-input [idName]="'title-' + $index" label="Titel"
+                        [twoWayModel]="titleOf(image)" (twoWayModelChange)="setSlideField(image, 'Title', $event)"/>
+        <app-text-input [idName]="'subtitle-' + $index" label="Untertitel"
+                        [twoWayModel]="slide?.Subtitle ?? ''" (twoWayModelChange)="setSlideField(image, 'Subtitle', $event)"/>
+        <app-text-input [idName]="'slidetext-' + $index" label="Text" [long]="true" height="70px"
+                        [twoWayModel]="slide?.Text ?? ''" (twoWayModelChange)="setSlideField(image, 'Text', $event)"/>
+        <div class="sui flex-x gap-2">
+          <app-text-input class="sui grow-1" [idName]="'ctotext-' + $index" label="Button-Text"
+                          [twoWayModel]="slide?.CtoText ?? ''" (twoWayModelChange)="setSlideField(image, 'CtoText', $event)"/>
+          <app-text-input class="sui grow-1" [idName]="'ctolink-' + $index" label="Button-Link"
+                          [twoWayModel]="slide?.CtoLink ?? ''" (twoWayModelChange)="setSlideField(image, 'CtoLink', $event)">
+            <app-page-link-picker-button inputSuffix (picked)="setSlideField(image, 'CtoLink', $event.href)"/>
+          </app-text-input>
+        </div>
+      </div>
+      @if (!locked()) {
+        <div class="slide-buttons">
+          <button type="button" class="small alert" title="Bild entfernen" (click)="removeImage($index)">
+            <app-bt-icon name="X" size="s"/>
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (!locked()) {
+    <button type="button" class="secondary add-slide sui flex-x jc-center ai-center gap-1" (click)="addImages()">
+      <app-bt-icon name="Plus" size="ms"/>Bild hinzufügen
+    </button>
+  }
 </div>

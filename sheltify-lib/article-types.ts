@@ -115,11 +115,22 @@ export type SectionHero = {
   SectionType: 'hero',
   BackgroundColor: string,
   Content: {
+    /** Title of every image that has no own `HeroSlide.Title` */
     Text: string;
     MediaFiles: CmsImage[];
     DurationSeconds?: number;
     ShowFullImage?: boolean;
+    /** Texts shown while the image with this ID is visible, keyed by image ID */
+    Slides?: Record<string, HeroSlide>;
   },
+};
+
+export type HeroSlide = {
+  Title?: string;
+  Subtitle: string;
+  Text: string;
+  CtoText: string;
+  CtoLink: string;
 };
 
 /**

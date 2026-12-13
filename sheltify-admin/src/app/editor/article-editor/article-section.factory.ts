@@ -81,6 +81,7 @@ export function createEmptySection(SectionType: SectionType): Section {
           Text: '',
           DurationSeconds: 5,
           ShowFullImage: false,
+          Slides: {},
         }
       };
     case 'html':
