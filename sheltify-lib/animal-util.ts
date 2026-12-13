@@ -71,3 +71,8 @@ export function animalStatusGroups(animalStati: string | undefined): string[][] 
     .map(entry => entry.split('|').map(status => status.trim()).filter(status => status))
     .filter(group => group.length > 0);
 }
+
+/** Anchor of the animal chapter section (`SectionAnimalChapter`) of the animal with this name. */
+export function animalChapterAnchor(animalName: string): string {
+  return animalName.trim().toLowerCase().replace(/\s+/g, '-');
+}

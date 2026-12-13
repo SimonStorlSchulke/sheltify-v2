@@ -9,7 +9,7 @@ import { BtIconComponent, IconName } from '@app/ui/bt-icon/bt-icon.component';
 
 interface SectionGroup {
   label: string;
-  types: SectionType[];
+  types: Exclude<SectionType, 'animal-chapter'>[];
 }
 
 @Component({
@@ -27,7 +27,7 @@ export class PickNewSectionComponent extends FinishableDialog<SectionType | Sect
     { label: 'Sonstiges', types: ['form', 'blogs', 'team-member', 'tile-link', 'social-links'] },
   ];
 
-  readonly sectionIcons: Record<Exclude<SectionType, 'special'>, IconName> = {
+  readonly sectionIcons: Record<Exclude<SectionType, 'special' | 'animal-chapter'>, IconName> = {
     'title': 'TypeH1',
     'text': 'TextParagraph',
     'columns': 'LayoutThreeColumns',
@@ -72,7 +72,7 @@ export class PickNewSectionComponent extends FinishableDialog<SectionType | Sect
 
   tenantName = computed(() => this.tenantConfigurationService.config()?.Name)
 
-  iconFor(sectionType: SectionType): IconName {
+  iconFor(sectionType: Exclude<SectionType, 'animal-chapter'>): IconName {
     return sectionType === 'special' ? 'Stars' : this.sectionIcons[sectionType];
   }
 

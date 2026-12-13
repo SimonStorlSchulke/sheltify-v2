@@ -1,4 +1,4 @@
-import { Section, SectionSpecial, SectionType } from 'sheltify-lib/article-types';
+import { Section, SectionAnimalChapter, SectionSpecial, SectionType } from 'sheltify-lib/article-types';
 
 export function createEmptySection(SectionType: SectionType): Section {
   switch (SectionType) {
@@ -242,9 +242,23 @@ export function createEmptySection(SectionType: SectionType): Section {
             HiddenLinks: [],
           },
         };
+    case 'animal-chapter':
+        return {
+          SectionType,
+          BackgroundColor: '',
+          Content: {
+            AnimalID: '',
+          },
+        };
     default:
       assertUnreachable(SectionType);
   }
+}
+
+export function newAnimalChapterSection(animalId: string): SectionAnimalChapter {
+  const section = createEmptySection('animal-chapter') as SectionAnimalChapter;
+  section.Content.AnimalID = animalId;
+  return section;
 }
 
 export function newSpecialSection(Name: string, SpecialArticleSections: Record<string, {Name: string, Type: "string" | "number" | "boolean" | "image" }[]>): SectionSpecial {

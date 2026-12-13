@@ -23,6 +23,14 @@
       <!--suppress AngularUndefinedBinding -->
       <section-title [section]="sectionVal"/>
     }
+    @case ('animal-chapter') {
+      @if (sectionVal.TempAnimalName) {
+        <!--suppress AngularUndefinedBinding -->
+        <section-animal-chapter [section]="sectionVal"/>
+      } @else if (sectionVal.TempAnimalName === null) {
+        <span class="sui text-secondary">Tierabschnitt eines Tieres, das nicht mehr existiert. Wird auf der Webseite nicht angezeigt.</span>
+      }
+    }
     @case ('text') {
       <!--suppress AngularUndefinedBinding -->
       <section-text [section]="sectionVal" [tenantConfig]="tenantConfig()"/>

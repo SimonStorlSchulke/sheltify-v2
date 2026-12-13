@@ -1,6 +1,6 @@
 import { CmsAnimal, CmsBlogEntry, CmsHomeFoundEntry, CmsImage, CmsType, SqlNullTime } from './cms-types';
 
-export const SectionTypes = ['title', 'text', 'video', 'image', 'hero', 'animal-list', 'animal-list-dynamic', 'html', 'separator-x', 'home-found', 'home-found-feedback', 'columns', 'form', 'file', 'animal-updates', 'special', 'blogs', 'team-member', 'spacer', 'tile-link', 'social-links'] as const;
+export const SectionTypes = ['title', 'text', 'video', 'image', 'hero', 'animal-list', 'animal-list-dynamic', 'html', 'separator-x', 'home-found', 'home-found-feedback', 'columns', 'form', 'file', 'animal-updates', 'special', 'blogs', 'team-member', 'spacer', 'tile-link', 'social-links', 'animal-chapter'] as const;
 
 export type SectionType = (typeof SectionTypes)[number];
 
@@ -38,6 +38,7 @@ export type Section =
   | SectionTeamMember
   | SectionTileLink
   | SectionSocialLinks
+  | SectionAnimalChapter
 
 export type SectionColumns = {
   SectionType: 'columns',
@@ -117,6 +118,20 @@ export type SectionHero = {
     DurationSeconds?: number;
     ShowFullImage?: boolean;
   },
+};
+
+/**
+ * Heading of the part of an animal article about one of its animals, with an anchor.
+ * Every animal linked to the article has one; it is removed when the animal is unlinked.
+ */
+export type SectionAnimalChapter = {
+  SectionType: 'animal-chapter',
+  BackgroundColor: string,
+  Content: {
+    AnimalID: string,
+  },
+  /** Current name of the animal, null if it no longer exists. */
+  TempAnimalName?: string | null,
 };
 
 export type SectionTitle = {

@@ -12,9 +12,11 @@
       <app-bt-icon name="Scissors" size="s"/><span class="button-text">Ausschneiden</span>
     </button>
   }
-  <button class="icon-text" title="Sektion löschen" aria-label="Sektion löschen" data-testid="btn-section-delete" (click)="deletedSection.emit()"><span class="button-text">Löschen</span>
-    <app-bt-icon name="Trash" size="ms"/>
-  </button>
+  @if (deletable()) {
+    <button class="icon-text" title="Sektion löschen" aria-label="Sektion löschen" data-testid="btn-section-delete" (click)="deletedSection.emit()"><span class="button-text">Löschen</span>
+      <app-bt-icon name="Trash" size="ms"/>
+    </button>
+  }
   <span class="separator"></span>
   <button class="primary" title="Fertig (Esc)" data-testid="btn-section-done" (click)="done.emit()">Fertig</button>
 </header>

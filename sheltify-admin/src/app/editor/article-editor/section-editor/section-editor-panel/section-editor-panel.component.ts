@@ -13,6 +13,7 @@ export class SectionEditorPanelComponent {
   label = input.required<string>();
   /** Show "Kopieren" and "Ausschneiden". */
   clipboard = input(false);
+  deletable = input(true);
 
   deletedSection = output();
   done = output();

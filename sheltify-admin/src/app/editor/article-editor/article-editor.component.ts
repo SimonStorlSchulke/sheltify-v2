@@ -201,22 +201,43 @@ export class ArticleEditorComponent implements OnInit {
     }
   }
 
+  /** Animal chapters belong to the animals linked to the article: they can be moved, but not removed or duplicated. */
+  isLocked(section: Section): boolean {
+    return section.SectionType === 'animal-chapter' && section.TempAnimalName !== null;
+  }
+
+  /** Reloads the animal names shown by the animal chapters, e.g. after an animal was renamed. */
+  async refreshAnimalChapters() {
+    const chapters = this.articleEditorService.article()?.Structure.Rows.filter(section => section.SectionType === 'animal-chapter') ?? [];
+    await Promise.all(chapters.map(section => this.loadTempData(section)));
+  }
+
+  removeAnimalChapter(animalId: string) {
+    const rows = this.articleEditorService.article()?.Structure.Rows;
+    if (!rows) return;
+    const index = rows.findIndex(section => section.SectionType === 'animal-chapter' && section.Content.AnimalID === animalId);
+    if (index < 0) return;
+    if (this.editDialog.edited()?.section === rows[index]) this.editDialog.close();
+    rows.splice(index, 1);
+    this.cdRef.markForCheck();
+  }
+
   copySection(section: Section | undefined) {
-    if (!section) return;
+    if (!section || this.isLocked(section)) return;
     this.articleEditorService.setCopiedSection(section);
     if (this.editDialog.edited()?.section === section) this.editDialog.close();
     this.alertService.openToast(copiedToast, 'Kopiert');
   }
 
   cutSection(section: Section | undefined) {
-    if (!section) return;
+    if (!section || this.isLocked(section)) return;
     this.articleEditorService.setCopiedSection(section);
     this.removeSection(section);
     this.alertService.openToast(copiedToast, 'Ausgeschnitten');
   }
 
   async deleteSection(section: Section | undefined) {
-    if (!section) return;
+    if (!section || this.isLocked(section)) return;
     const answer = await this.alertService.openAlert('Sektion wirklich entfernen?', '', ['nein', 'ja']);
     if (answer !== 'ja') return;
     this.removeSection(section);

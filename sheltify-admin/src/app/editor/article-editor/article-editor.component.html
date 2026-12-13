@@ -48,6 +48,7 @@
             aria-label="Sektion verschieben"
             (mousedown)="startMove(section, $event)"
           ><app-bt-icon name="GripVertical" size="s"/></button>
+          @if (!isLocked(section)) {
           <button class="preview-button icon-button unstyled" title="Kopieren" aria-label="Sektion kopieren" (click)="copySection(section)">
             <app-bt-icon name="Copy" size="s"/>
           </button>
@@ -57,6 +58,7 @@
           <button class="preview-button danger icon-button unstyled" title="Löschen" aria-label="Sektion löschen" (click)="deleteSection(section)">
             <app-bt-icon name="Trash" size="s"/>
           </button>
+          }
           }
         </div>
         <!-- Recreated after editing, because web component renderers don't notice mutations. -->
@@ -128,7 +130,8 @@
     <app-section-editor-panel
       class="section-dialog"
       [label]="sectionLabel(edited.section)"
-      [clipboard]="true"
+      [clipboard]="!isLocked(edited.section)"
+      [deletable]="!isLocked(edited.section)"
       (done)="editDialog.close()"
       (move)="startMoveFromDialog()"
       (copySection)="copySection(edited.section)"

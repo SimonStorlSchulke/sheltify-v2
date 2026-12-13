@@ -4,6 +4,7 @@ import { Log } from '@app/services/log';
 import { firstValueFrom, lastValueFrom, Subject } from 'rxjs';
 import { CmsArticle } from 'sheltify-lib/article-types';
 import { createEmptyArticle } from '@app/cms-types/cms-type.factory';
+import { newAnimalChapterSection } from '@app/editor/article-editor/article-section.factory';
 import { CmsAnimal, SqlNullTimeNow, SqlNullTimeNull } from 'sheltify-lib/cms-types';
 import { SaveAnimalComponent } from '@app/editor/animal-editor/save-animal/save-animal.component';
 import { ArticleEditorComponent } from '@app/editor/article-editor/article-editor.component';
@@ -109,6 +110,7 @@ export class AnimalEditorComponent implements OnInit {
       const savedAnimal = await this.animalService.save(animal, pushUpdate);
       if (!savedAnimal) return false;
       await articleEditor?.save({updateNote, pushUpdate});
+      articleEditor?.refreshAnimalChapters();
       this.saved.emit(savedAnimal);
       return true;
     } catch {
@@ -140,6 +142,7 @@ export class AnimalEditorComponent implements OnInit {
 
   async createArticle() {
     const article: CmsArticle = createEmptyArticle();
+    article.Structure.Rows.push(newAnimalChapterSection(this.animal()!.ID));
     const savedArticle = await firstValueFrom(this.cmsRequestService.saveArticle(article));
     this.animal()!.ArticleID = savedArticle.ID;
     await this.save(this.animal()!, undefined);
@@ -168,7 +171,9 @@ export class AnimalEditorComponent implements OnInit {
     if (answer !== 'ja') return;
 
     // persist pending changes of the article before this editor loses it
-    this.saveArticle$.next({pushUpdate: false, updateNote: ''});
+    const articleEditor = this.articleEditor();
+    articleEditor?.removeAnimalChapter(animal.ID);
+    await articleEditor?.save({pushUpdate: false, updateNote: ''});
 
     const {ArticleID, Article, PublishedAt} = animal;
     animal.ArticleID = undefined;
@@ -191,14 +196,25 @@ export class AnimalEditorComponent implements OnInit {
       animals: selectableAnimals,
     });
 
-    if (selectedAnimal) {
-      this.animal()!.ArticleID = selectedAnimal.ArticleID;
-      await this.save(this.animal()!, undefined);
+    if (!selectedAnimal?.ArticleID) return;
+    const animal = this.animal()!;
+    const article = await firstValueFrom(this.cmsRequestService.getArticle(selectedAnimal.ArticleID));
+    const hasChapter = article.Structure.Rows.some(section => section.SectionType === 'animal-chapter' && section.Content.AnimalID === animal.ID);
+    if (!hasChapter) {
+      article.Structure.Rows.push(newAnimalChapterSection(animal.ID));
+      await firstValueFrom(this.cmsRequestService.saveArticle(article));
     }
+    animal.ArticleID = selectedAnimal.ArticleID;
+    await this.save(animal, undefined);
   }
 
   async delete() {
     if (!await this.alertService.confirmDelete(`Tier „${this.animal()!.Name}“`)) return;
+    const articleEditor = this.articleEditor();
+    if (articleEditor && this.otherAnimalsInArticle().length > 0) {
+      articleEditor.removeAnimalChapter(this.animal()!.ID);
+      await articleEditor.save({pushUpdate: false, updateNote: ''});
+    }
     await lastValueFrom(this.cmsRequestService.deleteAnimals([this.animal()!.ID]));
     this.deleted.emit();
   }

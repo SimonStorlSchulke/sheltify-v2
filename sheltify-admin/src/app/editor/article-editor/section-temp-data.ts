@@ -33,6 +33,11 @@ export async function loadSectionTempData(section: Section, cmsRequestService: C
     case 'blogs':
       section.TempBlogs = sortByPriorityAndPublishedAt(filterPublished(await firstValueFrom(cmsRequestService.getPaginatedBlogEntries(300, 1, ''))));
       return true;
+    case 'animal-chapter': {
+      const animals = (await firstValueFrom(cmsRequestService.getAnimals())).results ?? [];
+      section.TempAnimalName = animals.find(animal => animal.ID === section.Content.AnimalID)?.Name ?? null;
+      return true;
+    }
     case 'columns': {
       const loaded = await Promise.all(section.Content.Columns
         .flatMap(column => column.Sections)

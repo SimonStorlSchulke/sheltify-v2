@@ -1,0 +1,10 @@
+@let name = section().TempAnimalName;
+@if (name) {
+  <p>
+    Überschrift des Abschnitts über <b>{{ name }}</b>. Der Name wird automatisch aus dem Steckbrief übernommen,
+    der Abschnitt ist über den Anker <b>#{{ animalChapterAnchor(name) }}</b> verlinkbar.
+    Er wird entfernt, wenn {{ name }} vom Artikel getrennt wird.
+  </p>
+} @else if (name === null) {
+  <p>Das Tier dieses Abschnitts existiert nicht mehr. Der Abschnitt wird auf der Webseite nicht angezeigt und kann gelöscht werden.</p>
+}

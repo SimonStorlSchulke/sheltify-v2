@@ -24,6 +24,7 @@ export const sectionLabels = new Map<SectionType, string>([
   ['tile-link','Kachellink'],
   ['social-links','Social Media Links'],
   ['file', 'Datei'],
+  ['animal-chapter', 'Tierabschnitt'],
 ]);
 
 export function getImageFormatUrl(image: CmsImage, requestedSize: CmsImagesSize): string {

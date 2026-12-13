@@ -7,6 +7,7 @@ import RenderSectionAnimalListDynamic from 'article-renderer/components/RenderSe
 import RenderSectionFile from 'article-renderer/components/RenderSectionFile.svelte';
 import type { CmsArticle, SectionTitle, SectionType } from 'sheltify-lib/article-types.ts';
 import RenderSectionTitle from 'article-renderer/components/RenderSectionTitle.svelte';
+import RenderSectionAnimalChapter from 'article-renderer/components/RenderSectionAnimalChapter.svelte';
 import RenderSectionText from 'article-renderer/components/RenderSectionText.svelte';
 import RenderSectionImages from 'article-renderer/components/RenderSectionImages.svelte';
 import RenderSectionHero from 'article-renderer/components/RenderSectionHero.svelte';
@@ -65,6 +66,11 @@ const tenantConfig = await cms.tenantConfig;
 
 await populateDynamicData();
 
+// a chapter of a deleted animal has no heading to show
+article.Structure.Rows = article.Structure.Rows.filter(section => section.SectionType !== 'animal-chapter' || section.TempAnimalName);
+
+const titleLikeSections: SectionType[] = ['title', 'animal-chapter'];
+
 /** For interactive sections, which send their props to the browser: only the articles needed to link these animals. */
 function animalsByArticleOf(animals: CmsAnimal[]): Record<string, CmsAnimal[]> {
   return Object.fromEntries(animals.map(animal => [animal.ArticleID, allAnimalsByArticle[animal.ArticleID ?? '']]));
@@ -93,6 +99,10 @@ async function populateDynamicData() {
           break;
       case 'blogs':
           section.TempBlogs = await cms.getPaginatedBlogEntries(300, 1, '');
+          break;
+      case 'animal-chapter':
+          section.TempAnimalName = allAnimals.find(animal => animal.ID === section.Content.AnimalID)?.Name ?? null;
+          break;
     }
   }
 }
@@ -102,9 +112,11 @@ async function populateDynamicData() {
 {
   article.Structure.Rows.map((section, i) =>
     {
-      const useReducedTopPadding = i > 1 && article.Structure.Rows[i - 1].SectionType == 'title';
-      const useReducedBotPadding = section.SectionType == 'title';
-      const isTitleAfterTitle = i > 0 && section.SectionType == 'title' && article.Structure.Rows[i - 1].SectionType == 'title';
+      const isTitleLike = titleLikeSections.includes(section.SectionType);
+      const isAfterTitleLike = i > 0 && titleLikeSections.includes(article.Structure.Rows[i - 1].SectionType);
+      const useReducedTopPadding = i > 1 && isAfterTitleLike;
+      const useReducedBotPadding = isTitleLike;
+      const isTitleAfterTitle = isTitleLike && isAfterTitleLike;
       const isFullWidth = fullWidthSections.includes(section.SectionType);
       const isFullWidthAndPadding = section.SectionType == 'columns' && section.Content.FullWidth;
         let comp;
@@ -114,6 +126,9 @@ async function populateDynamicData() {
             break;
           case 'title':
             comp = <RenderSectionTitle section={section}/>
+            break;
+          case 'animal-chapter':
+            comp = <RenderSectionAnimalChapter section={section}/>
             break;
           case 'separator-x':
             comp = <hr/>;
