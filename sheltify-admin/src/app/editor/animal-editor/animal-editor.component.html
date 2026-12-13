@@ -150,6 +150,11 @@
           <button data-testid="btn-unlink-article" (click)="unlinkArticle()" class="secondary small">Vom Artikel trennen</button>
         </div>
       }
+      @if (isSuperAdmin()) {
+        <div class="sui flex-x ai-center gap-2 wrap mt-2">
+          <button data-testid="btn-delete-article" (click)="deleteArticle(animal)" class="secondary small">Artikel löschen</button>
+        </div>
+      }
       @if (allAnimalsInArticleHomeFound(animal) && !isReadonly()) {
         <div class="sui flex-x ai-center gap-2 wrap mt-2">
           <span>{{ otherAnimalsInArticle().length > 0 ? 'Alle Tiere des Artikels sind' : animal.Name + ' ist' }} vermittelt. Der Artikel wird nicht mehr auf der Webseite angezeigt und kann entfernt werden, um Speicherplatz auf dem Server zu sparen.</span>

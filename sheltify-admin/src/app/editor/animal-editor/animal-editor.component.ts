@@ -47,7 +47,9 @@ import { AuthService } from '@app/services/auth.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AnimalEditorComponent implements OnInit {
-  readonly isReadonly = inject(AuthService).isReadonly;
+  private authService = inject(AuthService);
+  readonly isReadonly = this.authService.isReadonly;
+  readonly isSuperAdmin = this.authService.isSuperAdmin;
   tenantConfigurationService = inject(TenantConfigurationService);
   private cmsRequestService = inject(CmsRequestService);
   private modalService = inject(ModalService);
@@ -253,6 +255,25 @@ export class AnimalEditorComponent implements OnInit {
       const prefix = this.otherAnimalsInArticle().length > 0 ? 'Alle Tiere des Artikels wurden' : `${animal.Name} wurde`;
       await this.removeArticle(animal, 'Darf der Artikel gelöscht werden?', `${prefix} auf 'vermittelt' gestellt. `);
     }
+  }
+
+  async deleteArticle(animal: CmsAnimal) {
+    const articleId = animal.ArticleID;
+    if (!articleId) return;
+
+    const others = this.otherAnimalNamesInArticle();
+    const answer = await this.alertService.openAlert(
+      'Artikel löschen?',
+      `Der Artikel wird endgültig gelöscht${others ? `, auch für ${others}` : ''}. Die Steckbriefinformationen bleiben bestehen.`,
+      ['löschen', 'abbrechen'],
+    );
+    if (answer !== 'löschen') return;
+
+    await lastValueFrom(this.cmsRequestService.deleteArticles([articleId]));
+    // the backend unlinks the article from all of its animals
+    animal.ArticleID = undefined;
+    animal.Article = undefined;
+    await this.animalService.reloadAnimals();
   }
 
   async removeArticle(animal: CmsAnimal, title = 'Artikel entfernen?', intro = '') {
