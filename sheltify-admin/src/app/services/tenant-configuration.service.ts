@@ -82,6 +82,7 @@ export class TenantConfigurationService {
 
     const url = await this.siteUrl() + 'provided-special-sections.json';
     const response = await fetch(url, {
+      cache: 'no-cache',
       headers: {
         Authorization:
           "Basic " + btoa(`snhg:bulgarien`),
