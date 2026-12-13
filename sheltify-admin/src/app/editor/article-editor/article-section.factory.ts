@@ -68,7 +68,7 @@ export function createEmptySection(SectionType: SectionType): Section {
         BackgroundColor: '',
         Content: {
           Size: 'medium',
-          Layout: 'vertical',
+          Layout: 'horizontal',
           MediaFiles: [],
         }
       };
