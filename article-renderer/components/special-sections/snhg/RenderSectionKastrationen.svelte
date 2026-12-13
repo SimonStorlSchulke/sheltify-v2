@@ -31,8 +31,7 @@
     return { name, dogs, cats, count: dogs + cats };
   }));
   const total = $derived(months.reduce((sum, month) => sum + month.count, 0));
-  // Months after the last one with data have not happened yet and are shown as pending.
-  const lastFilledIndex = $derived(months.findLastIndex(month => month.count > 0));
+  const filledMonths = $derived(months.filter(month => month.count > 0));
 
   const countUpDuration = 2000;
   let totalElement: HTMLElement;
@@ -77,17 +76,13 @@
   </div>
 
   <ul class="kastrationen-months">
-    {#each months as month, i}
-      <li class:pending={i > lastFilledIndex}>
+    {#each filledMonths as month}
+      <li>
         <span class="month-name">{month.name}</span>
-        {#if i > lastFilledIndex}
-          <span class="month-empty">–</span>
-        {:else}
-          <b class="month-count">{format(month.dogs)}</b>
-          <span>{month.dogs === 1 ? 'Hund' : 'Hunde'}</span>
-          <b class="month-count">{format(month.cats)}</b>
-          <span>{month.cats === 1 ? 'Katze' : 'Katzen'}</span>
-        {/if}
+        <b class="month-count">{format(month.dogs)}</b>
+        <span>{month.dogs === 1 ? 'Hund' : 'Hunde'}</span>
+        <b class="month-count">{format(month.cats)}</b>
+        <span>{month.cats === 1 ? 'Katze' : 'Katzen'}</span>
       </li>
     {/each}
   </ul>
