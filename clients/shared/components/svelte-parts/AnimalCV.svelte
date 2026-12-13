@@ -176,7 +176,7 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 1rem;
+    gap: 1.5rem;
     align-self: stretch;
     min-width: 0;
   }

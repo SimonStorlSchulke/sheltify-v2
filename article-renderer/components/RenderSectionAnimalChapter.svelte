@@ -14,8 +14,7 @@
 </script>
 
 {#if name}
-  <h2 id={anchor} class="title">
+  <h3 id={anchor} class="title">
     {name}
-    <a href={`#${anchor}`} class="anchor-link" aria-label="Link zum Abschnitt über {name}">#</a>
-  </h2>
+  </h3>
 {/if}
