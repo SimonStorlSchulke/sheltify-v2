@@ -4,10 +4,11 @@
 {
   outline: none;
   border: none;
-  border-radius: 32px;
+  border-radius: 8px;
   font-family: 'Quicksand', 'Helvetica', sans-serif;
-  font-weight: 200;
-  padding: 8px 16px;
+  font-weight: 600;
+  font-size: calc(var(--fontsize-default) - 1px);
+  padding: 12px 22px;
   transition: background-color 0.35s, color 0.35s;
   cursor: pointer;
   display: inline-block;
@@ -38,21 +39,22 @@
 
   &.primary, &.paypal {
     background: var(--c-primary);
-    color: #fff;
+    color: var(--c-titles);
 
     &:hover {
       background: var(--c-primary-h);
-      color: #000;
+      color: var(--c-titles);
     }
   }
 
   &.secondary {
-    background: #aaa096;
-    color: #fff;
+    background: transparent;
+    color: var(--c-text);
+    border: 1px solid var(--c-text);
 
     &:hover {
       background: #ffdb7e;
-      color: #000;
+      color: var(--c-titles);
     }
   }
 
@@ -62,7 +64,7 @@
 
     &:hover {
       background-color: color-mix(in lab, var(--c-cto) 80%, #fff);
-      color: #000;
+      color: var(--c-titles);
     }
   }
 
@@ -125,4 +127,8 @@
       border-radius: 32px;
     }
   }
+}
+
+.article-button {
+  margin-right: 12px;
 }

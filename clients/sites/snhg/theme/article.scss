@@ -5,9 +5,9 @@
 
 :root {
   --section-gap-x: min(50px, 5dvw);
-  --section-gap-y: 50px;
+  --section-gap-y: 100px;
   --hero-height: 650px;
-  --hero-top-height: 450px;
+  --hero-top-height: 650px;
 
 }
 
@@ -68,25 +68,42 @@
     }
   }
 
-  h1 {
-    font-family: Poppins, system-ui;
-    font-size: 40px;
-    color: var(--c-primary);
-    font-weight: 500;
+  h1, h2 {
+    font-family: manrope, system-ui;
+    font-size: 52px;
+    color: var(--c-titles);
+    text-wrap: balance;
+    line-height: 1.25;
+    font-weight: bolder;
   }
 
   h2 {
-    font-family: Poppins, system-ui;
-    font-size: 24px;
-    font-weight: normal;
-    color: var(--c-text);
+    font-family: manrope, system-ui;
+    color: var(--c-cto);
   }
 
   h3 {
-    font-family: Poppins, system-ui;
-    font-size: 1.3rem;
-    font-weight: 500;
+    font-family: manrope, system-ui;
+    font-size: 2rem;
+    font-weight: 600;
     color: var(--c-text);
+  }
+
+  h4 {
+    font-family: manrope, system-ui;
+    font-size: var(--fontsize-default);
+    font-weight: 600;
+    color: var(--c-cto);
+
+    &::before {
+      content: '';
+      display: inline-block;
+      width: 24px;
+      height: 3px;
+      background-color: var(--c-cto);
+      transform: translateY(-6px);
+      margin-right: 12px;
+    }
   }
 
   .section-hero {
@@ -101,7 +118,7 @@
         z-index: 1;
         width: 100%;
         transform: skew(0deg, -2deg);
-        top: 400px;
+        top: 600px;
       }
     }
 

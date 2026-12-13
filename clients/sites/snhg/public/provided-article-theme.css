@@ -13,8 +13,8 @@
   --card-gap: 20px;
   --card-padding: 14px 18px;
   --card-title-size: 1.15rem;
-  --themable-bg-accent-1: #e4ded8;
-  --themable-bg-accent-2: #ffdbb3;
+  --themable-bg-accent-1: #ae9681;
+  --themable-bg-accent-2: #776f67;
   --themable-bg-accent-3: #ff8a80;
 }
 
@@ -62,9 +62,9 @@
     padding: 2px;
   }
   .themable.animal-card .bubbles {
-    top: 10px;
+    top: 5px;
     bottom: auto;
-    left: 10px;
+    left: 5px;
   }
 }
 .themable.article button,
@@ -209,9 +209,9 @@
 
 @font-face {
   font-display: swap;
-  font-family: "Poppins";
+  font-family: "manrope";
   font-weight: 400;
-  src: url("/poppins-v24-latin-regular.woff2") format("woff2"); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+  src: url("/manrope-v24-latin-regular.woff2") format("woff2"); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
 }
 /* quicksand-regular - latin */
 @font-face {
@@ -299,19 +299,19 @@
   color: var(--c-primary);
 }
 .themable.article h1 {
-  font-family: Poppins, system-ui;
+  font-family: manrope, system-ui;
   font-size: 40px;
   color: var(--c-primary);
   font-weight: 500;
 }
 .themable.article h2 {
-  font-family: Poppins, system-ui;
+  font-family: manrope, system-ui;
   font-size: 24px;
   font-weight: normal;
   color: var(--c-text);
 }
 .themable.article h3 {
-  font-family: Poppins, system-ui;
+  font-family: manrope, system-ui;
   font-size: 1.3rem;
   font-weight: 500;
   color: var(--c-text);
