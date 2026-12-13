@@ -50,6 +50,14 @@
             <app-page-link-picker-button inputSuffix (picked)="setSlideField(image, 'CtoLink', $event.href)"/>
           </app-text-input>
         </div>
+        <div class="sui flex-x gap-2">
+          <app-text-input class="sui grow-1" [idName]="'secondaryctotext-' + $index" label="Zweiter Button-Text"
+                          [twoWayModel]="slide?.SecondaryCtoText ?? ''" (twoWayModelChange)="setSlideField(image, 'SecondaryCtoText', $event)"/>
+          <app-text-input class="sui grow-1" [idName]="'secondaryctolink-' + $index" label="Zweiter Button-Link"
+                          [twoWayModel]="slide?.SecondaryCtoLink ?? ''" (twoWayModelChange)="setSlideField(image, 'SecondaryCtoLink', $event)">
+            <app-page-link-picker-button inputSuffix (picked)="setSlideField(image, 'SecondaryCtoLink', $event.href)"/>
+          </app-text-input>
+        </div>
       </div>
       @if (!locked()) {
         <div class="slide-buttons">

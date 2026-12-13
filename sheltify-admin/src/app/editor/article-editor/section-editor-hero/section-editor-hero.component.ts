@@ -11,7 +11,7 @@ import { MediaLibraryComponent } from '@app/media-library/media-library.componen
 import { ModalService } from '@app/services/modal.service';
 import { AuthService } from '@app/services/auth.service';
 
-const emptySlide = (title: string): HeroSlide => ({Title: title, Subtitle: '', Text: '', CtoText: '', CtoLink: ''});
+const emptySlide = (title: string): HeroSlide => ({Title: title, Subtitle: '', Text: '', CtoText: '', CtoLink: '', SecondaryCtoText: '', SecondaryCtoLink: ''});
 
 @Component({
   selector: 'app-section-editor-hero',

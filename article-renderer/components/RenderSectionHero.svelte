@@ -20,12 +20,12 @@
     section.Content.MediaFiles.map((image): HeroSlide | undefined => {
       const slide = section.Content.Slides?.[image.ID];
       const title = slide?.Title ?? section.Content.Text;
-      if (!title && !slide?.Subtitle && !slide?.Text && !slide?.CtoText) return undefined;
+      if (!title && !slide?.Subtitle && !slide?.Text && !slide?.CtoText && !slide?.SecondaryCtoText) return undefined;
       return {Subtitle: '', Text: '', CtoText: '', CtoLink: '', ...slide, Title: title};
     }),
   );
   const hasSlides = $derived(slides.some(slide => slide));
-  const hasSlideContent = $derived(slides.some(slide => slide && (slide.Title || slide.Subtitle || slide.Text || slide.CtoText)));
+  const hasSlideContent = $derived(slides.some(slide => slide && (slide.Title || slide.Subtitle || slide.Text || slide.CtoText || slide.SecondaryCtoText)));
 
   let currentSlide = $state(0);
   let scroller: HTMLDivElement;
@@ -74,11 +74,18 @@
   {#if slide.Text}
     <p class="hero-text">{slide.Text}</p>
   {/if}
-  {#if slide.CtoText}
-    <a class="article-button primary hero-cto" href={slide.CtoLink || undefined}>
-      {slide.CtoText}
-      <svg class="hero-cto-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </a>
+  {#if slide.CtoText || slide.SecondaryCtoText}
+    <div class="hero-ctos">
+      {#if slide.CtoText}
+        <a class="article-button primary hero-cto" href={slide.CtoLink || undefined}>
+          {slide.CtoText}
+          <svg class="hero-cto-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      {/if}
+      {#if slide.SecondaryCtoText}
+        <a class="article-button secondary hero-cto" href={slide.SecondaryCtoLink || undefined}>{slide.SecondaryCtoText}</a>
+      {/if}
+    </div>
   {/if}
 {/snippet}
 

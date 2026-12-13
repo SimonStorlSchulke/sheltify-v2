@@ -131,6 +131,8 @@ export type HeroSlide = {
   Text: string;
   CtoText: string;
   CtoLink: string;
+  SecondaryCtoText?: string;
+  SecondaryCtoLink?: string;
 };
 
 /**

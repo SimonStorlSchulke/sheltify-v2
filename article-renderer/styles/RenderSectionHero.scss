@@ -114,8 +114,15 @@
     }
 
     // .hero-slide raises the specificity above the themes' .article-button margins
-    .hero-slide .hero-cto {
+    .hero-ctos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
       margin-top: 1.8rem;
+    }
+
+    .hero-slide .hero-cto {
+      margin: 0;
       text-decoration: none;
       white-space: nowrap;
 
@@ -191,7 +198,7 @@
         bottom: 3rem;
       }
 
-      .hero-slide .hero-cto {
+      .hero-ctos {
         margin-top: 1.2rem;
       }
 
