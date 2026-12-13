@@ -80,8 +80,14 @@ export function sortOrderedAnimalList(order: AnimalListOrder, animals: CmsAnimal
   const middleAnimals = animals.filter(a => !order.AnimalIdsFront?.includes(a.ID) && !order.AnimalIdsBack?.includes(a.ID));
 
   sortByPriorityAndUpdatedAt(middleAnimals);
+  const isReserved = (animal: CmsAnimal) => animal.HomeFoundStatus === 'reserved';
 
-  return [...frontAnimals, ...middleAnimals, ...backAnimals];
+  return [
+    ...frontAnimals,
+    ...middleAnimals.filter(animal => !isReserved(animal)),
+    ...middleAnimals.filter(isReserved),
+    ...backAnimals,
+  ];
 }
 
 /** The animals of a dynamic animal list, before the website visitor filters them. Animals that can't be adopted are never listed. */

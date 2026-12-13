@@ -13,9 +13,12 @@
     border-radius: var(--card-radius) var(--card-radius) 0 0;
   }
 
+  .cv-name {
+    color: var(--c-cto);
+  }
+
   &.compact .cv-name {
     font-size: 30px;
-    color: var(--c-primary);
   }
 
   @media (min-width: 901px) {

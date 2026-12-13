@@ -8,6 +8,7 @@
   function getBubbles() {
     const labels: {text: string, color: string}[] = [];
 
+    if(animal.HomeFoundStatus === 'reserved') labels.push({text: 'Reserviert', color: '#6b7280'});
     if(hasStatus(animal, 'Dringend')) labels.push({text: 'Dringend', color: '#d7262f'});
     if(isLookingForPatrons(animal)) labels.push({text: 'Paten gesucht!', color: 'var(--c-cto)'});
     if(animal.Where) labels.push({text: animal.Where, color: 'var(--c-primary)'});

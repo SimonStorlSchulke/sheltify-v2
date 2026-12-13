@@ -44,6 +44,7 @@
   ].filter(Boolean));
 
   let urgent = $derived(hasStatus(animal, 'Dringend'));
+  let reserved = $derived(animal.HomeFoundStatus === 'reserved');
 
   let details = $derived([
     {label: 'Gesundheit', value: animal.Health},
@@ -70,8 +71,11 @@
         <p class="cv-subtitle">{animal.SubTitle}</p>
       {/if}
 
-      {#if chips.length || animal.Where || urgent}
+      {#if chips.length || animal.Where || urgent || reserved}
         <ul class="cv-chips">
+          {#if reserved}
+            <li class="cv-reserved">Reserviert</li>
+          {/if}
           {#if urgent}
             <li class="cv-urgent">Dringend</li>
           {/if}
@@ -109,10 +113,10 @@
         {#if compact}
           <a href="#{animalChapterAnchor(animal.Name)}"><button class="secondary">Mehr über {animal.Name}</button></a>
         {/if}
-        {#if !animal.NoAdoption}
+        {#if !animal.NoAdoption && !reserved}
           <a href="/Vermittlung/Bewerbung"><button class="primary">Jetzt bewerben</button></a>
         {/if}
-        {#if isLookingForPatrons(animal)}
+        {#if isLookingForPatrons(animal) && !reserved}
           <a href="/Helfen%20und%20Spenden/Patenschaftsantrag"><button class="primary">Pate werden</button></a>
         {/if}
       </div>
@@ -191,6 +195,11 @@
 
   .cv-chips .cv-urgent {
     background: #d7262f;
+    color: #fff;
+  }
+
+  .cv-chips .cv-reserved {
+    background: #6b7280;
     color: #fff;
   }
 
