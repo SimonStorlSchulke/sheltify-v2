@@ -51,27 +51,42 @@
     list-style: none;
     margin: 0;
     padding: 28px 48px;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(5, auto);
     justify-content: center;
-    align-items: center;
-    gap: 6px;
+    align-content: center;
+    column-gap: 6px;
+    row-gap: 6px;
 
+    // Each row spans all columns of the list, so the counts of all months line up.
     li {
-      display: flex;
-      justify-content: space-between;
-      gap: 24px;
-      min-width: 200px;
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      align-items: baseline;
+      white-space: nowrap;
 
       &.pending {
         opacity: .4;
       }
     }
 
+    .month-name {
+      margin-right: 18px;
+    }
+
     .month-count {
-      text-align: right;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
+
+      &:nth-of-type(2) {
+        margin-left: 14px;
+      }
+    }
+
+    .month-empty {
+      grid-column: 2 / -1;
+      text-align: right;
     }
   }
 }

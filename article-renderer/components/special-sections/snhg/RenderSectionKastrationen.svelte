@@ -8,20 +8,28 @@
 <script lang="ts">
   import type { SectionSpecial } from "sheltify-lib/article-types";
   import { onMount } from 'svelte';
-  import { getPropValue } from '../special-section-utils';
 
   let { section }: { section: SectionSpecial } = $props();
 
   const monthNames = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 
-  const toNumber = (value: unknown) => Number(value) || 0;
   const format = (value: number) => value.toLocaleString('de-DE');
 
-  const year = $derived(toNumber(getPropValue<number>(section, 'Aktuelles Jahr')));
-  const lastYear = $derived(toNumber(getPropValue<number>(section, 'Letztes Jahr')));
-  const lastYearTotal = $derived(toNumber(getPropValue<number>(section, 'Kastrationen letztes Jahr')));
+  // Property names are compared trimmed, the definitions may contain trailing spaces.
+  function numberValue(propName: string): number {
+    const index = section.Content.Properties.findIndex(prop => prop[0]?.trim() === propName);
+    return Number(section.Content.PropertyValues[index]) || 0;
+  }
 
-  const months = $derived(monthNames.map(name => ({ name, count: toNumber(getPropValue<number>(section, name)) })));
+  const year = $derived(numberValue('Aktuelles Jahr'));
+  const lastYear = $derived(numberValue('Letztes Jahr'));
+  const lastYearTotal = $derived(numberValue('Kastrationen letztes Jahr'));
+
+  const months = $derived(monthNames.map(name => {
+    const dogs = numberValue(`${name} Hunde`);
+    const cats = numberValue(`${name} Katzen`);
+    return { name, dogs, cats, count: dogs + cats };
+  }));
   const total = $derived(months.reduce((sum, month) => sum + month.count, 0));
   // Months after the last one with data have not happened yet and are shown as pending.
   const lastFilledIndex = $derived(months.findLastIndex(month => month.count > 0));
@@ -72,7 +80,14 @@
     {#each months as month, i}
       <li class:pending={i > lastFilledIndex}>
         <span class="month-name">{month.name}</span>
-        <span class="month-count">{i > lastFilledIndex ? '–' : format(month.count)}</span>
+        {#if i > lastFilledIndex}
+          <span class="month-empty">–</span>
+        {:else}
+          <b class="month-count">{format(month.dogs)}</b>
+          <span>{month.dogs === 1 ? 'Hund' : 'Hunde'}</span>
+          <b class="month-count">{format(month.cats)}</b>
+          <span>{month.cats === 1 ? 'Katze' : 'Katzen'}</span>
+        {/if}
       </li>
     {/each}
   </ul>
