@@ -22,6 +22,7 @@
   const images = $derived(() => section.Content.MediaFiles);
   const size = $derived(() => section.Content.Size);
   const layout = $derived(() => section.Content.Layout);
+  const showCaptions = $derived(!!section.Content.ShowCaptions);
   const imageSize = $derived<CmsImagesSize>(size() === 'full' ? 'xlarge' : size());
 
   /**
@@ -189,16 +190,24 @@
   }
 </script>
 
+{#snippet caption(image: CmsImage)}
+  {#if showCaptions && image.Description}
+    <figcaption class="image-caption"><span>{image.Description}</span></figcaption>
+  {/if}
+{/snippet}
+
 {#snippet flowImage(item: FlowItem)}
-  <img
-    role="none"
-    onclick={() => openLightBox(item.index)}
-    loading="lazy"
-    src={getImageSrc(item.image, imageSize)}
-    alt={item.image.Description || item.image.Title}
-    style={`--ratio: ${item.ratio};`}
-    use:measureRatio={item.image.ID}
-  />
+  <figure class="image-item" style={`--ratio: ${item.ratio};`}>
+    <img
+      role="none"
+      onclick={() => openLightBox(item.index)}
+      loading="lazy"
+      src={getImageSrc(item.image, imageSize)}
+      alt={item.image.Description || item.image.Title}
+      use:measureRatio={item.image.ID}
+    />
+    {@render caption(item.image)}
+  </figure>
 {/snippet}
 
 
@@ -210,12 +219,15 @@
         style={`transform: translateX(-${shownId * 100}%);`}
       >
         {#each images() as image, index}
-          <img
-            role="none"
-            alt={image.Description || image.Title}
-            loading={galleryLoading(index)}
-            src={getImageSrc(image, 'large')} onclick={() => openLightBox(index)}
-          />
+          <figure class="image-item">
+            <img
+              role="none"
+              alt={image.Description || image.Title}
+              loading={galleryLoading(index)}
+              src={getImageSrc(image, 'large')} onclick={() => openLightBox(index)}
+            />
+            {@render caption(image)}
+          </figure>
         {/each}
       </div>
     </div>
@@ -252,13 +264,16 @@
       style={gridLayout ? `--grid-tile-width: ${gridLayout.tileWidth}px; max-width: ${gridLayout.rowWidth}px;` : undefined}
     >
       {#each images() as image, index}
-        <img
-          role="none"
-          onclick={() => openLightBox(index)}
-          loading="lazy"
-          src={getImageSrc(image, imageSize)}
-          alt={image.Description || image.Title}
-        />
+        <figure class="image-item">
+          <img
+            role="none"
+            onclick={() => openLightBox(index)}
+            loading="lazy"
+            src={getImageSrc(image, imageSize)}
+            alt={image.Description || image.Title}
+          />
+          {@render caption(image)}
+        </figure>
       {/each}
     </div>
   </div>
@@ -286,36 +301,42 @@
       {/each}
     {:else}
       {#each images() as image, index}
-        <img
-          role="none"
-          onclick={() => openLightBox(index)}
-          loading="lazy"
-          src={getImageSrc(image, imageSize)}
-          alt={image.Description || image.Title}
-          use:measureRatio={image.ID}
-        />
+        <figure class="image-item">
+          <img
+            role="none"
+            onclick={() => openLightBox(index)}
+            loading="lazy"
+            src={getImageSrc(image, imageSize)}
+            alt={image.Description || image.Title}
+            use:measureRatio={image.ID}
+          />
+          {@render caption(image)}
+        </figure>
       {/each}
     {/if}
   </div>
 {:else}
   <div class={`image-single count-${images().length} ${layout()} ${size()}`}>
-    {#if section.Content.Link}
-      <a href={section.Content.Link} rel="noopener noreferrer">
+    <figure class="image-item">
+      {#if section.Content.Link}
+        <a href={section.Content.Link} rel="noopener noreferrer">
+          <img
+            loading="lazy"
+            src={getImageSrc(images()[0], imageSize)}
+            alt={images()[0].Description || images()[0].Title}
+          />
+        </a>
+      {:else}
         <img
+          role="none"
+          onclick={() => openLightBox(0)}
           loading="lazy"
           src={getImageSrc(images()[0], imageSize)}
           alt={images()[0].Description || images()[0].Title}
         />
-      </a>
-    {:else}
-      <img
-        role="none"
-        onclick={() => openLightBox(0)}
-        loading="lazy"
-        src={getImageSrc(images()[0], imageSize)}
-        alt={images()[0].Description || images()[0].Title}
-      />
-    {/if}
+      {/if}
+      {@render caption(images()[0])}
+    </figure>
   </div>
 {/if}
 

@@ -4,13 +4,15 @@ import { SectionImages } from 'sheltify-lib/article-types';
 import { CmsImage } from 'sheltify-lib/cms-types';
 import { ImagePickerMultiComponent } from '@app/forms/image-picker-multi/image-picker-multi.component';
 import { RadioButtonsInputComponent } from '@app/forms/radio-buttons-input/radio-buttons-input.component';
+import { CheckboxInputComponent } from '@app/forms/checkbox-input/checkbox-input.component';
 
 @Component({
   selector: 'app-section-editor-images',
   imports: [
     ImagePickerMultiComponent,
     RadioButtonsInputComponent,
-    TextInputComponent
+    TextInputComponent,
+    CheckboxInputComponent
   ],
   templateUrl: './section-editor-images.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

@@ -14,6 +14,14 @@
     [options]="['small', 'medium', 'large', 'full']"
     [optionTranslations]="['klein', 'mittel', 'groß', 'ganze Breite']"
   />
+  <app-checkbox-input
+    idName="showCaptions"
+    label="Bildbeschreibungen im Bild anzeigen"
+    explanation="Zeigt die Beschreibung aus der Medienbibliothek unten links im Bild an. Bilder ohne Beschreibung bleiben unbeschriftet."
+    [showYesNo]="false"
+    [twoWayModel]="!!section().Content.ShowCaptions"
+    (twoWayModelChange)="section().Content.ShowCaptions = $event"
+  />
   @if(section().Content.Layout == 'single') {
     <app-text-input [(twoWayModel)]="section().Content.Link" label="Link" idName="Link" />
   }

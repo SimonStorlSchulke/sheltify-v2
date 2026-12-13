@@ -103,6 +103,8 @@ export type SectionImages = {
     Layout: 'vertical' | 'horizontal' | 'grid' | 'gallery' | 'single',
     MediaFiles: CmsImage[],
     Link?: string,
+    /** Shows the image descriptions as captions inside the images. */
+    ShowCaptions?: boolean,
   },
 };
 
