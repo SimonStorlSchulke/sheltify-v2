@@ -112,8 +112,9 @@ export class SheltifyAccess {
     return this.get<CmsTenantConfiguration>('configuration');
   }
 
-  getMediaFilesByIds(ids: string[]): Promise<CmsImage[]> {
-    return this.get<CmsImage[]>('media?ids=' + ids.join(','));
+  async getMediaFilesByIds(ids: string[]): Promise<CmsImage[]> {
+    if (!ids.length) return [];
+    return (await this.get<CmsImage[] | null>('media?ids=' + ids.join(','))) ?? [];
   }
 
   get animals(): Promise<CmsAnimal[]> {

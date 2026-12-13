@@ -95,7 +95,7 @@ async function populateDynamicData() {
         section.TempAnimalsByArticle = animalsByArticleId(await cms.getAnimalUpdates(section.Content.days));
         break;
       case 'image':
-          section.Content.MediaFiles = await cms.getMediaFilesByIds(section.Content.MediaFiles.map(i => i.ID));
+          section.Content.MediaFiles = await cms.getMediaFilesByIds((section.Content.MediaFiles ?? []).map(i => i.ID));
           break;
       case 'blogs':
           section.TempBlogs = await cms.getPaginatedBlogEntries(300, 1, '');

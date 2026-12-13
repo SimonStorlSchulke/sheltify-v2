@@ -19,7 +19,7 @@
 
   let lightBox: LightBox;
 
-  const images = $derived(() => section.Content.MediaFiles);
+  const images = $derived(() => section.Content.MediaFiles ?? []);
   const size = $derived(() => section.Content.Size);
   const layout = $derived(() => section.Content.Layout);
   const showCaptions = $derived(!!section.Content.ShowCaptions);
@@ -211,7 +211,8 @@
 {/snippet}
 
 
-{#if layout() === "gallery"}
+{#if !images().length}
+{:else if layout() === "gallery"}
   <div class="image-carousel" bind:this={gallery}>
     <div class="viewport">
       <div
@@ -340,4 +341,6 @@
   </div>
 {/if}
 
-<LightBox images={images()} previewSize={layout() === 'gallery' ? 'large' : imageSize} bind:this={lightBox} />
+{#if images().length}
+  <LightBox images={images()} previewSize={layout() === 'gallery' ? 'large' : imageSize} bind:this={lightBox} />
+{/if}
