@@ -1,9 +1,7 @@
 .themable.animal-card {
   transition: transform 0.23s, box-shadow 0.4s;
   background: var(--card-bg);
-  border-radius: var(--card-radius);
   outline: none;
-  box-shadow: var(--card-shadow);
 
   &:hover {
     box-shadow: var(--hover-effect);

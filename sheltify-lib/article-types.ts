@@ -115,6 +115,7 @@ export type SectionHero = {
     Text: string;
     MediaFiles: CmsImage[];
     DurationSeconds?: number;
+    ShowFullImage?: boolean;
   },
 };
 

@@ -84,9 +84,9 @@
 
   h3 {
     font-family: manrope, system-ui;
-    font-size: 2rem;
+    font-size: 2.6rem;
     font-weight: 600;
-    color: var(--c-text);
+    color: var(--c-titles);
   }
 
   h4 {
@@ -118,7 +118,7 @@
         z-index: 1;
         width: 100%;
         transform: skew(0deg, -2deg);
-        top: 600px;
+        bottom: -50px;
       }
     }
 

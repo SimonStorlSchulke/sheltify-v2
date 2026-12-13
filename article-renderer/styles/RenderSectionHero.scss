@@ -25,6 +25,21 @@
       position: absolute;
     }
 
+    &.full-image {
+      height: auto;
+
+      .hero-scroller {
+        display: grid;
+      }
+
+      .hero-img {
+        position: static;
+        grid-area: 1 / 1;
+        height: 100%;
+        max-height: none;
+      }
+    }
+
     h1 {
       position: absolute;
       z-index: 1;

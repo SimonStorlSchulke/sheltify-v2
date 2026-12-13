@@ -80,6 +80,7 @@ export function createEmptySection(SectionType: SectionType): Section {
           MediaFiles: [],
           Text: '',
           DurationSeconds: 5,
+          ShowFullImage: false,
         }
       };
     case 'html':

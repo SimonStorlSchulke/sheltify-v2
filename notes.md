@@ -6,4 +6,7 @@ design:
   - Absände bei Spaltenlayout fehlen
   - ![img.png](img.png)
   - Heroes an Breite anpassen
-  - h3 raus
+  - auf CV Button mit "weiter lesen" -> scrollt zu nächster Überschrift mit Name des Hundes (" > weiterlesen")
+  - Kastrationszentrum -> Sektion
+  - Patenschaftsbutton
+    - "Paten gesucht" option raus. Einfach immer wenns keinen paten gibt (außer bei < 12m Alter)

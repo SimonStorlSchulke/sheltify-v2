@@ -104,6 +104,7 @@ async function populateDynamicData() {
     {
       const useReducedTopPadding = i > 1 && article.Structure.Rows[i - 1].SectionType == 'title';
       const useReducedBotPadding = section.SectionType == 'title';
+      const isTitleAfterTitle = i > 0 && section.SectionType == 'title' && article.Structure.Rows[i - 1].SectionType == 'title';
       const isFullWidth = fullWidthSections.includes(section.SectionType);
       const isFullWidthAndPadding = section.SectionType == 'columns' && section.Content.FullWidth;
         let comp;
@@ -181,6 +182,7 @@ async function populateDynamicData() {
         + (section.BackgroundColor ? ' themable themable-bg-' + section.BackgroundColor : '')
         + (useReducedTopPadding ? ' reduced-top-padding' : '')
         + (useReducedBotPadding ? ' reduced-bot-padding' : '')
+        + (isTitleAfterTitle ? ' title-after-title' : '')
 
       return <div class={`row section-${section.SectionType}` + rowClasses}><div class={`row-wrapper` + rowClasses}>{comp}</div></div>
       }
@@ -205,6 +207,10 @@ async function populateDynamicData() {
 
       &.reduced-top-padding {
         padding-top: calc(var(--section-gap-y) / 5);
+      }
+
+      &.title-after-title {
+        padding-top: 0;
       }
 
       &:first-of-type {

@@ -13,4 +13,13 @@
     }
   </div>
 
+  <app-checkbox-input
+    idName="showFullImage"
+    label="Ganzes Bild anzeigen"
+    explanation="Die Höhe richtet sich nach dem Seitenverhältnis des Bildes statt nach der festen Hero-Höhe, sodass nichts abgeschnitten wird. Bei mehreren Bildern bestimmt das höchste Bild die Höhe."
+    [showYesNo]="false"
+    [twoWayModel]="!!section().Content.ShowFullImage"
+    (twoWayModelChange)="section().Content.ShowFullImage = $event"
+  />
+
 </div>

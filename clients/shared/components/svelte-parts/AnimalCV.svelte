@@ -5,10 +5,37 @@
   import { getImageSrc } from '@shared/cms/cms-image.ts';
   import type { CmsAnimal } from 'sheltify-lib/cms-types.ts';
   import { hasStatus, isLookingForPatrons } from 'sheltify-lib/animal-util.ts';
+  import { onMount } from 'svelte';
 
   let {animal, compact = false}: { animal: CmsAnimal, compact?: boolean } = $props();
 
   let lightBox: LightBox;
+  let cvElement: HTMLElement;
+  let nameHeading: HTMLElement | undefined = $state();
+
+  onMount(() => {
+    if (compact) {
+      nameHeading = findNextHeadingStartingWithName();
+    }
+  });
+
+  function findNextHeadingStartingWithName(): HTMLElement | undefined {
+    const name = animal.Name.trim().toLocaleLowerCase('de');
+    if (!name) return undefined;
+    const headings = document.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6');
+    return Array.from(headings).find(heading => {
+      if (heading.closest('.cv')) return false;
+      if (!(cvElement.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
+      const text = (heading.textContent ?? '').trim().toLocaleLowerCase('de');
+      return text.startsWith(name) && !/^[\p{L}\p{N}]/u.test(text.slice(name.length));
+    });
+  }
+
+  function scrollToNameHeading() {
+    if (!nameHeading) return;
+    const top = nameHeading.getBoundingClientRect().top + window.scrollY - 120;
+    window.scrollTo({top, behavior: 'smooth'});
+  }
 
   function getAgeString(animal: CmsAnimal): string {
     if (!animal.Birthday?.Valid) return 'Unbekannt';
@@ -54,11 +81,11 @@
   ].filter(d => d.value));
 </script>
 
-<article class="themable cv" class:compact id="tier-{animal.ID}">
+<article class="themable cv" class:compact id="tier-{animal.ID}" bind:this={cvElement}>
+  {#if animal.Portrait}
+    <img onclick={() =>  lightBox.open(0)} class="cv-img" loading="lazy" alt={animal.Name} src={getImageSrc(animal.Portrait, 'medium')}>
+  {/if}
   <div class="cv-body">
-    {#if animal.Portrait}
-      <img onclick={() =>  lightBox.open(0)} class="cv-img" loading="lazy" alt={animal.Name} src={getImageSrc(animal.Portrait, 'medium')}>
-    {/if}
     <div class="cv-content">
       <svelte:element this={compact ? 'h2' : 'h1'} class="cv-name">
         <span>{animal.Name}</span>
@@ -111,6 +138,9 @@
         {#if !animal.NoAdoption}
           <a href="/Vermittlung/Bewerbung"><button class="primary">Jetzt bewerben</button></a>
         {/if}
+        {#if nameHeading}
+          <button class="secondary" onclick={scrollToNameHeading}>Mehr über {animal.Name}</button>
+        {/if}
         {#if isLookingForPatrons(animal)}
           <a href="/Helfen%20und%20Spenden/Patenschaftsantrag"><button class="primary">Pate werden</button></a>
         {/if}
@@ -135,7 +165,6 @@
     gap: 2rem;
     align-items: start;
     height: 100%;
-    box-shadow: 0 0 12px #0000001f;
   }
 
   .cv-body:not(:has(.cv-img)) {
@@ -255,7 +284,6 @@
     width: 100%;
     aspect-ratio: 1;
     object-fit: cover;
-    border-radius: 12px;
   }
 
   .compact .cv-img {
