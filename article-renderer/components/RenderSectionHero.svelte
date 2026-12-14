@@ -9,7 +9,8 @@
   import Image from './shared/Image.svelte';
   import type { HeroSlide, SectionHero } from "sheltify-lib/article-types";
 
-  let {section}: { section: SectionHero } = $props();
+  /** isTopHero: the hero is the first section of the page */
+  let {section, isTopHero = false}: { section: SectionHero, isTopHero?: boolean } = $props();
 
   const TRANSITION_MS = 1000;
 
@@ -50,11 +51,7 @@
     nextTimer = setTimeout(() => goTo(currentSlide + 1), durationMs);
   }
 
-  let isTopHero = $state<boolean>(false);
-
   $effect(() => {
-    const firstScroller = document.querySelector('.hero-scroller');
-    isTopHero = scroller == firstScroller;
     if (imageCount < 2) return;
     nextTimer = setTimeout(() => goTo(1), durationMs);
     return () => {

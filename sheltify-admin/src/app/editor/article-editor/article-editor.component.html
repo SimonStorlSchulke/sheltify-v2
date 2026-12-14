@@ -64,7 +64,7 @@
         </div>
         <!-- Recreated after editing, because web component renderers don't notice mutations. -->
         @for (version of [previewVersion(section)]; track version) {
-          <app-section-renderer [section]="section"/>
+          <app-section-renderer [section]="section" [isFirstSection]="$first"/>
         }
       </div>
 

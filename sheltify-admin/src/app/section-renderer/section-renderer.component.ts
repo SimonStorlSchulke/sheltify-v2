@@ -15,6 +15,7 @@ import { TenantConfigurationService } from '@app/services/tenant-configuration.s
 })
 export class SectionRendererComponent {
   section = input.required<Section>();
+  isFirstSection = input(false);
   uploadsUrl = CmsRequestService.publicApiUrl + 'uploads/';
   /** used by the text section to show the values of placeholders like "{{Address}}" */
   tenantConfig = inject(TenantConfigurationService).config;

@@ -135,7 +135,7 @@ async function populateDynamicData() {
             comp = <div style={`height: ${section.Content.Height}px`}/>;
             break;
           case 'hero':
-            comp = <RenderSectionHero section={section} client:visible/>;
+            comp = <RenderSectionHero section={section} isTopHero={i === 0} client:visible/>;
             break;
           case 'video':
             comp = <RenderSectionVideo section={section} client:visible/>;

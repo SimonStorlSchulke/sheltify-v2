@@ -41,7 +41,7 @@
     }
     @case ('hero') {
       <!--suppress AngularUndefinedBinding -->
-      <section-hero [section]="sectionVal" [uploadsUrl]="uploadsUrl"/>
+      <section-hero [section]="sectionVal" [uploadsUrl]="uploadsUrl" [isTopHero]="isFirstSection()"/>
     }
     @case ('video') {
       <!--suppress AngularUndefinedBinding -->
