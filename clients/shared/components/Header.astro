@@ -16,6 +16,33 @@ const startPage = menu.find((item) => item.link == "/");
 const tenantConfig = await cms.tenantConfig;
 const logo = tenantConfig.LogoHeader;
 const logoMobile = tenantConfig.LogoSmall ?? logo;
+
+interface Props {
+  /** average width of one menu character in px, depends on the tenant's header font */
+  charWidth?: number;
+  /** width reserved for the desktop logo in px, including its left padding */
+  logoWidth?: number;
+}
+const { charWidth = 10, logoWidth = 240 } = Astro.props;
+
+// Below the width the entries need on one line, the mobile header replaces the desktop one.
+// The text width can only be estimated here, so charWidth should rather be too large than too small.
+const entryTitles = menu.map((item) =>
+  item.children.length ? item.title : item.title.replaceAll(" und ", " & ") || "Home"
+);
+const navPaddingAndGaps = 2 * 16 + 2 * 24;
+const searchWidth = 52;
+const entryPadding = 32;
+const entryGap = 8;
+const scrollbarWidth = 16;
+const menuWidth = entryTitles.reduce((sum, title) => sum + title.length * charWidth + entryPadding, 0)
+  + entryGap * Math.max(entryTitles.length - 1, 0);
+const mobileBreakpoint = Math.max(
+  768,
+  Math.ceil(navPaddingAndGaps + logoWidth + searchWidth + menuWidth + scrollbarWidth)
+);
+const mobileBreakpointCss =
+  `@media (max-width: ${mobileBreakpoint}px) { nav.mobile { display: flex; } nav.desktop { display: none; } }`;
 ---
 
 <nav class="themable header desktop">
@@ -71,6 +98,10 @@ const logoMobile = tenantConfig.LogoSmall ?? logo;
       pointer-events: none;
     }
 
+    > :not(.menu) {
+      flex-shrink: 0;
+    }
+
     .logo {
       padding-left: 42px;
       height: 100%;
@@ -85,7 +116,12 @@ const logoMobile = tenantConfig.LogoSmall ?? logo;
       display: flex;
       align-items: center;
       justify-content: space-evenly;
+      column-gap: 8px;
       height: 100%;
+
+      > * {
+        white-space: nowrap;
+      }
     }
   }
 
@@ -200,17 +236,9 @@ const logoMobile = tenantConfig.LogoSmall ?? logo;
     }
   }
 
-  @media (max-width: 1000px) {
-    nav.mobile {
-      display: flex;
-    }
-    nav.desktop {
-      display: none;
-    }
-  }
-
-
 </style>
+
+<Fragment set:html={`<style>${mobileBreakpointCss}</style>`} />
 
 <script>
   const links = document.querySelectorAll<HTMLAnchorElement>(".header a")!;
@@ -249,9 +277,10 @@ const logoMobile = tenantConfig.LogoSmall ?? logo;
   });
 
   // switching to the desktop layout with the menu open must not leave the page scroll-locked
-  window.matchMedia("(min-width: 1001px)").addEventListener("change", (e) => {
-    if (e.matches) setMobileMenuOpen(false);
-  });
+  function closeMenuIfDesktop() {
+    if (getComputedStyle(mobileNav).display === "none") setMobileMenuOpen(false);
+  }
+  window.addEventListener("resize", closeMenuIfDesktop);
 
   // submenus open like an accordion
   mobileNav.querySelectorAll<HTMLElement>(".mobile-group").forEach((group) => {
