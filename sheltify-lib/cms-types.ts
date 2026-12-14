@@ -134,6 +134,8 @@ export type CmsImage = CmsType & {
   MediaTags: CmsTag[];
   TaggedAnimals: CmsAnimal[];
   RotationSteps: 0 | 1 | 2 | 3; // each step is 90 degrees clockwise
+  /** Excluded from the search for unused media files. */
+  KeepUnused?: boolean;
 };
 
 export type CmsTag = CmsType & {

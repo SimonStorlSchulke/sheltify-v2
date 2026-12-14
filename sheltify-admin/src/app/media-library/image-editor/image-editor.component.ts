@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, model, 
 import { FormsModule } from '@angular/forms';
 import { TagsManagerComponent } from '@app/editor/tags-manager/tags-manager.component';
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
+import { CheckboxInputComponent } from '@app/forms/checkbox-input/checkbox-input.component';
 import { LoaderService } from '@app/layout/loader/loader.service';
 import { pickFiles } from '@app/media-library/pick-files';
 import { AlertService } from '@app/services/alert.service';
@@ -30,6 +31,7 @@ import { AuthService } from '@app/services/auth.service';
     DatePipe,
     TagComponent,
     TextInputComponent,
+    CheckboxInputComponent,
     NgOptionComponent,
     NgSelectComponent,
     FormsModule,

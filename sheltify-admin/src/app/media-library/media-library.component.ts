@@ -580,13 +580,18 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
     const now = Date.now();
     if (lastCheck && now - lastCheck <= ONE_WEEK_MS) return;
 
-    const unused = await this.cmsRequestSv.getUnlinkedMediaFiles();
+    const unused = await this.findUnusedMediaFiles();
     this.unusedImages.set(unused.filter(image => now - new Date(image.CreatedAt as any).getTime() > ONE_WEEK_MS));
     localStorage.setItem('unusedMediaLastCheck', String(now));
   }
 
+  private async findUnusedMediaFiles() {
+    const unused = await this.cmsRequestSv.getUnlinkedMediaFiles();
+    return unused.filter(image => !image.KeepUnused);
+  }
+
   async searchUnusedMediaFiles() {
-    this.unusedImages.set(await this.cmsRequestSv.getUnlinkedMediaFiles());
+    this.unusedImages.set(await this.findUnusedMediaFiles());
     if (this.unusedImages().length > 0) {
       await this.openUnusedMediaDeleter();
     } else {

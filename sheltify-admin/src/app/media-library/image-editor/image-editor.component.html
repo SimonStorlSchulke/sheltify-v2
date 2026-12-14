@@ -102,6 +102,16 @@
     (twoWayModelChange)="image().Description = $event ?? ''; markDirty()"
   />
 
+  <app-checkbox-input
+    idName="keep-unused"
+    label="Behalten, auch wenn ungenutzt"
+    explanation="Die Funktion „Unverwendete Bilder suchen“ schlägt diese Datei nicht zum Löschen vor, auch wenn sie nirgends verwendet wird."
+    [showYesNo]="false"
+    [editedId]="isModal ? undefined : image().ID"
+    [twoWayModel]="!!image().KeepUnused"
+    (twoWayModelChange)="image().KeepUnused = $event; markDirty()"
+  />
+
   <div class="sui flex-x gap-2">
     <span class="tags-label">Tags</span>
     @if (!readonly) {
