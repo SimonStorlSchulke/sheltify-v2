@@ -1,5 +1,6 @@
 import { CmsAnimal, CmsBlogEntry, CmsFormSubmission } from 'sheltify-lib/cms-types';
 import { filterPublished } from 'sheltify-lib/cms-utils';
+import { isLookingForPatrons } from 'sheltify-lib/animal-util';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -66,7 +67,7 @@ export function computeAnimalStats(animals: CmsAnimal[], now = new Date()): Anim
     reserved: animals.filter(a => a.HomeFoundStatus === 'reserved').length,
     homeFoundThisYear: animals.filter(a => homeFoundYear(a) === year).length,
     homeFoundLastYear: animals.filter(a => homeFoundYear(a) === year - 1).length,
-    patronsNeeded: notHomeFound.filter(a => a.PatronsNeeded).length,
+    patronsNeeded: animals.filter(a => isLookingForPatrons(a, now)).length,
   };
 }
 

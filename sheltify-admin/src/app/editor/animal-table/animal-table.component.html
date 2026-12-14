@@ -171,9 +171,6 @@
                   @case ('noAdoption') {
                     <app-checkbox-input [editedId]="animal.ID" [idName]="animal.ID + '-noadoption'" label="" [(twoWayModel)]="animal.NoAdoption"/>
                   }
-                  @case ('patronsNeeded') {
-                    <app-checkbox-input [editedId]="animal.ID" [idName]="animal.ID + '-patronsneeded'" label="" [(twoWayModel)]="animal.PatronsNeeded"/>
-                  }
                   @case ('patrons') {
                     <app-text-input [editedId]="animal.ID" [idName]="animal.ID + '-patrons'" label="" [(twoWayModel)]="animal.Patrons"/>
                   }

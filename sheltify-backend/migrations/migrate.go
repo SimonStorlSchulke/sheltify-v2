@@ -21,4 +21,8 @@ func Migrate(db *gorm.DB) {
 		&shtypes.HomeFoundEntry{},
 		&shtypes.FormSubmission{},
 	)
+
+	if db.Migrator().HasColumn(&shtypes.Animal{}, "patrons_needed") {
+		db.Migrator().DropColumn(&shtypes.Animal{}, "patrons_needed")
+	}
 }

@@ -94,7 +94,6 @@ export type CmsAnimal = Publishable & {
   UpdateImage?: CmsImage;
   MediaFiles: CmsImage[];
   NoAdoption: boolean;
-  PatronsNeeded: boolean;
   FreeRoamer: SqlNullBool;
   HomeFoundStatus: 'no' | 'reserved' | 'yes';
   HomeFoundAt: SqlNullTime;

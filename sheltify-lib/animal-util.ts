@@ -14,9 +14,19 @@ export function hasAnimalArticlePage(animalsInArticle: CmsAnimal[]): boolean {
   return animalsInArticle.some(animal => animal.HomeFoundStatus !== 'yes');
 }
 
-/** Animals that already have patrons entered are no longer looking for more. */
-export function isLookingForPatrons(animal: CmsAnimal): boolean {
-  return animal.PatronsNeeded && !animal.Patrons;
+const statiWithoutPatronSearch = ['in deutschland', 'bald in deutschland'];
+
+/** Animals without a known birthday are never looking for patrons. */
+export function isLookingForPatrons(animal: CmsAnimal, now = new Date()): boolean {
+  if (animal.Patrons.trim() || animal.HomeFoundStatus !== 'no') return false;
+  if (!animal.Birthday?.Valid || !animal.Birthday.Time) return false;
+
+  const oneYearAgo = new Date(now);
+  oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+  if (new Date(animal.Birthday.Time) > oneYearAgo) return false;
+
+  const stati = animal.Status.split(',').map(status => status.trim().toLowerCase());
+  return !stati.some(status => statiWithoutPatronSearch.includes(status));
 }
 
 export function removeDuplicateAnimalsByArticleId(animals: CmsAnimal[]): CmsAnimal[] {

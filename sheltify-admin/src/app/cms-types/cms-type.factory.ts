@@ -24,7 +24,6 @@ export function createNewAnimal(name: string, animalKind?: string): CmsAnimal {
     Description: '',
     MediaFiles: [],
     NoAdoption: false,
-    PatronsNeeded: false,
     FreeRoamer: SqlNullBoolNull(),
     HomeFoundStatus: 'no',
     Race: '',

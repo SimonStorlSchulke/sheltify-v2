@@ -25,7 +25,7 @@ import { AuthService } from '@app/services/auth.service';
 type ColumnKey =
   | 'portrait' | 'animalKind' | 'race' | 'subTitle' | 'gender' | 'birthday' | 'weight' | 'shoulderHeight'
   | 'castrated' | 'freeRoamer' | 'description' | 'health' | 'homeFoundStatus' | 'homeFoundAt' | 'homeFoundText'
-  | 'status' | 'where' | 'noAdoption' | 'patronsNeeded' | 'patrons' | 'priority' | 'internalNote';
+  | 'status' | 'where' | 'noAdoption' | 'patrons' | 'priority' | 'internalNote';
 
 type SortKey = ColumnKey | 'name';
 type SortValue = string | number | null;
@@ -104,7 +104,6 @@ export class AnimalTableComponent implements OnInit {
     { key: 'status', label: 'Status', defaultVisible: true, sortValue: a => a.Status },
     { key: 'where', label: 'Wo in Deutschland?', defaultVisible: false, sortValue: a => a.Where },
     { key: 'noAdoption', label: 'Keine Adoption', defaultVisible: false, sortValue: a => Number(a.NoAdoption) },
-    { key: 'patronsNeeded', label: 'Paten gesucht', defaultVisible: false, sortValue: a => Number(a.PatronsNeeded) },
     { key: 'patrons', label: 'Paten', defaultVisible: false, sortValue: a => a.Patrons },
     { key: 'priority', label: 'Priorität', defaultVisible: false, sortValue: a => a.Priority },
     { key: 'internalNote', label: 'Kommentar (intern)', defaultVisible: false },
@@ -119,7 +118,6 @@ export class AnimalTableComponent implements OnInit {
         case 'animalKind': return hasAnimalKinds;
         case 'race': return !!config?.AnimalFeatureRace;
         case 'noAdoption': return !!config?.AnimalFeatureNoAdoption;
-        case 'patronsNeeded':
         case 'patrons': return !!config?.AnimalFeaturePatrons;
         case 'status': return this.animalStatusGroups().length > 0;
         default: return true;

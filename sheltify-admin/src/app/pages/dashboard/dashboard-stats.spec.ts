@@ -37,7 +37,6 @@ function animal(overrides: Partial<CmsAnimal> = {}): CmsAnimal {
     PortraitID: 'portrait',
     MediaFiles: [],
     NoAdoption: false,
-    PatronsNeeded: false,
     FreeRoamer: {Bool: false, Valid: false},
     HomeFoundStatus: 'no',
     HomeFoundAt: {Time: null, Valid: false},
@@ -53,10 +52,10 @@ const homeFound = (time: string) => animal({HomeFoundStatus: 'yes', HomeFoundAt:
 describe('computeAnimalStats', () => {
   it('counts animals by state', () => {
     const stats = computeAnimalStats([
-      animal(),
+      animal({Birthday: {Time: '2020-01-01T00:00:00Z', Valid: true}}),
       animal({PublishedAt: {Time: null, Valid: false}}),
       animal({ArticleID: 'NoArticle'}),
-      animal({HomeFoundStatus: 'reserved', PatronsNeeded: true}),
+      animal({HomeFoundStatus: 'reserved', Birthday: {Time: '2020-01-01T00:00:00Z', Valid: true}}),
       homeFound('2026-03-01T00:00:00Z'),
       homeFound('2025-03-01T00:00:00Z'),
       homeFound('2024-03-01T00:00:00Z'),
