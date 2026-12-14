@@ -19,10 +19,10 @@
       </details>
       @if (animal.HomeFoundStatus !== 'yes') {
 
-        <div data-testid="form-animal-editor" class="sui flex-x gap-3 grow-1 wrap">
+        <div data-testid="form-animal-editor" class="animal-form">
           <app-image-picker-single label="Portrait" idName="portrait" [(twoWayModel)]="animal.Portrait" [cropped]="true"/>
 
-          <div class="animal-fields sui flex-y gap-2">
+          <div class="animal-head sui flex-y gap-2">
             <div [class]="rowClass">
               @if (animalKinds.length > 1) {
                 <app-select-input style="min-width: 200px;" idName="animalKind" label="Art" [(twoWayModel)]="animal.AnimalKind" [options]="animalKinds"/>
@@ -37,7 +37,10 @@
               <app-radio-buttons-input idName="gender" label="Geschlecht" [options]="['male', 'female']" [optionTranslations]="['Männlich', 'Weiblich']"
                                        [(twoWayModel)]="animal.Gender"/>
             </div>
-              <app-text-input class="sui grow-1" idName="animal-subtitle" label="Untertitel" [(twoWayModel)]="animal.SubTitle"/>
+            <app-text-input class="sui grow-1" idName="animal-subtitle" label="Untertitel" [(twoWayModel)]="animal.SubTitle"/>
+          </div>
+
+          <div class="animal-body sui flex-y gap-2">
             <app-text-input
               class="description" idName="description" label="Beschreibung" [long]="true"
               [(twoWayModel)]="animal.Description"
