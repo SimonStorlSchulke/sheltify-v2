@@ -64,6 +64,10 @@
   });
 </script>
 
+{#snippet ctoArrow()}
+  <svg class="hero-cto-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+{/snippet}
+
 {#snippet slideContent(slide: HeroSlide)}
   {#if slide.Title}
     <h1>{slide.Title}</h1>
@@ -78,12 +82,13 @@
     <div class="hero-ctos">
       {#if slide.CtoText}
         <a class="article-button primary hero-cto" href={slide.CtoLink || undefined}>
-          {slide.CtoText}
-          <svg class="hero-cto-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          {slide.CtoText}{@render ctoArrow()}
         </a>
       {/if}
       {#if slide.SecondaryCtoText}
-        <a class="article-button secondary hero-cto" href={slide.SecondaryCtoLink || undefined}>{slide.SecondaryCtoText}</a>
+        <a class="article-button secondary hero-cto" href={slide.SecondaryCtoLink || undefined}>
+          {slide.SecondaryCtoText}{@render ctoArrow()}
+        </a>
       {/if}
     </div>
   {/if}
