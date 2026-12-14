@@ -14,7 +14,7 @@ const hasDonation = !!config.IBAN?.trim() || !!config.LinkPaypal;
       Zertifiziert nach §11 Tierschutzgesetz
     </a>
     <div class="sui flex-x jc-center wrap gap-4">
-      <img class="logo" alt="snhg-logo" src="/logo-footer.png" loading="lazy">
+      <img class="logo" alt="snhg-logo" src="/Logo_rund.png" loading="lazy">
       <div>
         <h2>Kontakt</h2>
         {config.Name}
@@ -84,13 +84,13 @@ const hasDonation = !!config.IBAN?.trim() || !!config.LinkPaypal;
     }
 
     .logo {
-      height: 180px;
-      width: 180px;
+      height: 230px;
+      width: 230px;
       object-fit: contain;
     }
 
     .p11-link {
-      background: #8a8a8a;
+      background: var(--c-cto);
       padding: 6px 16px;
       border-radius: 32px;
       color: #fff;
