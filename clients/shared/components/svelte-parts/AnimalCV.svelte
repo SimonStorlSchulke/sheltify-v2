@@ -113,11 +113,11 @@
         {#if compact}
           <a href="#{animalChapterAnchor(animal.Name)}"><button class="secondary">Mehr über {animal.Name}</button></a>
         {/if}
-        {#if !animal.NoAdoption && !reserved}
-          <a href="/Vermittlung/Bewerbung"><button class="primary">Jetzt bewerben</button></a>
-        {/if}
         {#if isLookingForPatrons(animal)}
           <a href="/Helfen%20und%20Spenden/Patenschaftsantrag/"><button class="primary">Pate werden</button></a>
+        {/if}
+        {#if !animal.NoAdoption && !reserved}
+          <a href="/Vermittlung/Bewerbung"><button class="primary">Jetzt bewerben</button></a>
         {/if}
       </div>
     </div>
@@ -249,6 +249,12 @@
     justify-content: flex-end;
     gap: 0.5rem;
     margin-top: auto;
+  }
+
+  @media (min-width: 601px) {
+    .compact .cv-actions button {
+      padding-inline: 14px;
+    }
   }
 
   .cv-img {

@@ -1,7 +1,7 @@
 <script lang="ts">
   import Image from "./Image.svelte";
   import type { CmsAnimal } from "sheltify-lib/cms-types";
-  import { hasStatus, isLookingForPatrons } from "sheltify-lib/animal-util";
+  import { hasStatus } from "sheltify-lib/animal-util";
 
   let { animal, bubbles = [] }: { animal: CmsAnimal, bubbles?: {text: string, color: string}[] } = $props();
 
@@ -10,7 +10,6 @@
 
     if(animal.HomeFoundStatus === 'reserved') labels.push({text: 'Reserviert', color: '#6b7280'});
     if(hasStatus(animal, 'Dringend')) labels.push({text: 'Dringend', color: '#d7262f'});
-    if(isLookingForPatrons(animal)) labels.push({text: 'Paten gesucht!', color: 'var(--c-cto)'});
     if(animal.Where) labels.push({text: animal.Where, color: 'var(--c-primary)'});
     if(hasStatus(animal, 'Vermittlungshilfe')) labels.push({text: 'Vermittlungshilfe', color: 'var(--c-primary)'});
 

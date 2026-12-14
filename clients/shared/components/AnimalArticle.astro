@@ -2,6 +2,7 @@
 import { cms } from "@shared/cms/sheltify-access.ts";
 import { getImageSrc } from '@shared/cms/cms-image.ts';
 import type { CmsAnimal } from 'sheltify-lib/cms-types';
+import { isLookingForPatrons } from 'sheltify-lib/animal-util';
 import Article from "./Article.astro";
 import AnimalCV from './svelte-parts/AnimalCV.svelte'
 
@@ -22,9 +23,11 @@ const groupTitle = isGroup ? joinNames(visibleAnimals) : '';
 const columns = visibleAnimals.length === 3 ? 3 : 2;
 
 const adoptableAnimals = visibleAnimals.filter(animal => !animal.NoAdoption);
-const applyQuestion = adoptableAnimals.length > 1
-  ? `Haben ${joinNames(adoptableAnimals, 'oder')} dein Interesse geweckt?`
-  : `Hat ${joinNames(adoptableAnimals)} dein Interesse geweckt?`;
+const patronSeekingAnimals = visibleAnimals.filter(animal => isLookingForPatrons(animal));
+const ctaAnimals = visibleAnimals.filter(animal => adoptableAnimals.includes(animal) || patronSeekingAnimals.includes(animal));
+const applyQuestion = ctaAnimals.length > 1
+  ? `Haben ${joinNames(ctaAnimals, 'oder')} dein Interesse geweckt?`
+  : `Hat ${joinNames(ctaAnimals)} dein Interesse geweckt?`;
 ---
 
 <div class="sui wrapper themable article pt-4">
@@ -56,10 +59,17 @@ const applyQuestion = adoptableAnimals.length > 1
 
 <Article article={await cms.getArticle(animals[0].ArticleID ?? '')} hideAnimalChapters={!isGroup} />
 
-{adoptableAnimals.length > 0 && (
+{ctaAnimals.length > 0 && (
   <div class="sui wrapper themable article apply-cta">
     <h3>{applyQuestion}</h3>
-    <a href="/Vermittlung/Bewerbung"><button class="primary">Jetzt bewerben</button></a>
+    <div class="apply-cta-actions">
+      {patronSeekingAnimals.length > 0 && (
+        <a href="/Helfen%20und%20Spenden/Patenschaftsantrag/"><button class="primary">Pate werden</button></a>
+      )}
+      {adoptableAnimals.length > 0 && (
+        <a href="/Vermittlung/Bewerbung"><button class="primary">Jetzt bewerben</button></a>
+      )}
+    </div>
   </div>
 )}
 
@@ -75,6 +85,13 @@ const applyQuestion = adoptableAnimals.length > 1
 
   .apply-cta h3 {
     margin: 0;
+  }
+
+  .apply-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem;
   }
 
   .cv-overview {
