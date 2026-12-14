@@ -111,5 +111,6 @@ type ArticleStructure struct {
 type ArticleSection struct {
 	BackgroundColor string
 	SectionType     string
+	CssClass        string `json:",omitempty"`
 	Content         interface{}
 }
