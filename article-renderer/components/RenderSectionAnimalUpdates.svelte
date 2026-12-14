@@ -14,9 +14,9 @@
   let { section, allAnimalsByArticle }: { section: SectionAnimalUpdates; allAnimalsByArticle?: Record<string, CmsAnimal[]> } = $props();
 
   /** Cards with more images span several grid columns, so every image stays recognizable. */
-  const IMAGES_PER_COLUMN = 3;
+  const IMAGES_PER_COLUMN = 2;
   /** Wider cards take the full row, the grid always has at least this many columns on desktop. */
-  const MAX_SPAN = 2;
+  const MAX_SPAN = 3;
 
   function updatedAt(animals: CmsAnimal[]): number {
     const time = animals[0].Article?.ContentUpdateAt;

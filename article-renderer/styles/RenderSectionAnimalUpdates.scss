@@ -3,13 +3,13 @@
 
   .animal-updates-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
     gap: 16px;
     width: 100%;
 
     &.large {
       --update-portrait-height: 260px;
-      grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
       gap: 24px;
 
       .update-note {
