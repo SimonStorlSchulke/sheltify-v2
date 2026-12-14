@@ -16,33 +16,6 @@ const startPage = menu.find((item) => item.link == "/");
 const tenantConfig = await cms.tenantConfig;
 const logo = tenantConfig.LogoHeader;
 const logoMobile = tenantConfig.LogoSmall ?? logo;
-
-interface Props {
-  /** average width of one menu character in px, depends on the tenant's header font */
-  charWidth?: number;
-  /** width reserved for the desktop logo in px, including its left padding */
-  logoWidth?: number;
-}
-const { charWidth = 10, logoWidth = 240 } = Astro.props;
-
-// Below the width the entries need on one line, the mobile header replaces the desktop one.
-// The text width can only be estimated here, so charWidth should rather be too large than too small.
-const entryTitles = menu.map((item) =>
-  item.children.length ? item.title : item.title.replaceAll(" und ", " & ") || "Home"
-);
-const navPaddingAndGaps = 2 * 16 + 2 * 24;
-const searchWidth = 52;
-const entryPadding = 32;
-const entryGap = 8;
-const scrollbarWidth = 16;
-const menuWidth = entryTitles.reduce((sum, title) => sum + title.length * charWidth + entryPadding, 0)
-  + entryGap * Math.max(entryTitles.length - 1, 0);
-const mobileBreakpoint = Math.max(
-  768,
-  Math.ceil(navPaddingAndGaps + logoWidth + searchWidth + menuWidth + scrollbarWidth)
-);
-const mobileBreakpointCss =
-  `@media (max-width: ${mobileBreakpoint}px) { nav.mobile { display: flex; } nav.desktop { display: none; } }`;
 ---
 
 <nav class="themable header desktop">
@@ -84,8 +57,9 @@ const mobileBreakpointCss =
     top: 0;
     transition: opacity 0.3s;
     position: fixed;
+    left: 0;
     z-index: 22;
-    width: 100dvw;
+    width: 100%;
     box-shadow: 0 0 22px rgba(0, 0, 0, 0.22);
     padding: 0 16px;
     gap: 24px;
@@ -116,11 +90,14 @@ const mobileBreakpointCss =
       display: flex;
       align-items: center;
       justify-content: space-evenly;
-      column-gap: 8px;
+      min-width: 0;
       height: 100%;
 
+      // both are set by the script below, depending on the available width
       > * {
         white-space: nowrap;
+        padding-inline: var(--menu-entry-padding, 16px);
+        font-size: calc(var(--menu-font-scale, 1) * 1em);
       }
     }
   }
@@ -236,9 +213,66 @@ const mobileBreakpointCss =
     }
   }
 
+  html.header-mobile {
+    nav.mobile { display: flex; }
+    nav.desktop { display: none; }
+  }
+
+  @media (max-width: 768px) {
+    nav.mobile { display: flex; }
+    nav.desktop { display: none; }
+  }
+
 </style>
 
-<Fragment set:html={`<style>${mobileBreakpointCss}</style>`} />
+<!-- inline and right after the markup, so the page is never painted with an overflowing menu -->
+<script is:inline>
+  (() => {
+    // When space gets tight, the desktop menu first reduces the padding between its entries,
+    // then its font size. Only if that is not enough, the mobile header replaces it.
+    const maxPadding = 16;
+    const minPadding = 6;
+    const minFontScale = 0.8;
+    const safetyMargin = 4;
+
+    const root = document.documentElement;
+    const nav = document.querySelector("nav.desktop");
+    const menu = nav.querySelector(".menu");
+    const alwaysMobile = window.matchMedia("(max-width: 768px)");
+
+    function setMenuSize(padding, fontScale) {
+      nav.style.setProperty("--menu-entry-padding", `${padding}px`);
+      nav.style.setProperty("--menu-font-scale", String(fontScale));
+    }
+
+    function fitMenu() {
+      if (alwaysMobile.matches) return;
+      root.classList.remove("header-mobile");
+      setMenuSize(maxPadding, 1);
+
+      const entries = [...menu.children];
+      const paddingTotal = 2 * entries.length;
+      const textWidth = entries.reduce((sum, entry) => sum + entry.getBoundingClientRect().width, 0)
+        - paddingTotal * maxPadding;
+      const available = menu.clientWidth - safetyMargin;
+
+      const padding = (available - textWidth) / paddingTotal;
+      if (padding >= maxPadding) return;
+      if (padding >= minPadding) return setMenuSize(padding, 1);
+
+      const fontScale = (available - paddingTotal * minPadding) / textWidth;
+      if (fontScale >= minFontScale) return setMenuSize(minPadding, fontScale);
+
+      root.classList.add("header-mobile");
+    }
+
+    fitMenu();
+    window.addEventListener("resize", fitMenu);
+    nav.querySelector(".logo img")?.addEventListener("load", fitMenu);
+    document.fonts?.addEventListener("loadingdone", fitMenu);
+    document.fonts?.ready.then(fitMenu);
+  })();
+</script>
 
 <script>
   const links = document.querySelectorAll<HTMLAnchorElement>(".header a")!;

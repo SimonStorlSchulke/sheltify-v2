@@ -1,37 +1,8 @@
 @use "colors" as *;
+@use "mini-cards";
 
-.animal-mini-card {
-  width: 128px;
-  height: 128px;
-  background-color: $primary-h5;
-  text-align: center;
-  border-radius: 8px;
-  overflow: hidden;
-  position: relative;
-
-  img {
-    width: 100%;
-    height: calc(100% - 30px);
-    object-fit: contain;
-    margin-bottom: 4px;
-  }
-}
-
-[cdkDropList] {
-  min-height: 64px;
-  padding: 1rem;
-  gap: .75rem;
-  border: 1px solid #ddd;
-  border-radius: .5rem;
-  background: $primary-h10;
-
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-
-  transition:
-    background-color 200ms,
-    border-color 200ms;
+.droplist {
+  @include mini-cards.drop-list;
 }
 
 .cdk-drop-list-receiving {
@@ -39,49 +10,17 @@
   border-color: $primary;
 }
 
-.droplist {
-  display: flex;
-}
-
 .animal-mini-card {
-  cursor: grab;
-  user-select: none;
-  touch-action: none;
-
-}
-
-.animal-mini-card:active {
-  cursor: grabbing;
+  @include mini-cards.mini-card;
 }
 
 .open-animal {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  display: flex;
-  padding: 4px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, .85);
-  color: $primary;
-  cursor: pointer;
-  opacity: .7;
-  transition: opacity 150ms;
-
-  &:hover {
-    opacity: 1;
-  }
+  @include mini-cards.card-button-edit;
 }
 
-.cdk-drag-preview {
-  box-sizing: border-box;
-  border-radius: .5rem;
-  box-shadow:
-    0 10px 20px rgba(0,0,0,.15),
-    0 4px 6px rgba(0,0,0,.1);
-}
+@include mini-cards.drag-styles;
 
 .cdk-drag-placeholder {
-  opacity: .25;
   width: 128px;
   height: 128px;
 }

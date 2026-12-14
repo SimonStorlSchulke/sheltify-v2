@@ -1,57 +1,29 @@
 @use "colors" as *;
-@use "variables" as *;
+@use "mini-cards";
 
 .img-wrapper {
-  cursor: pointer;
-
-  .img-container {
-    position: relative;
-
-    .buttons {
-      position: absolute;
-      bottom: 0;
-      display: none;
-      opacity: 80%;
-      button {
-        font-size: 1.2rem;
-        border-radius: 0;
-      }
-    }
-
-    &:hover .buttons {
-      display: flex;
-    }
-  }
-
-  img {
-    height: 128px;
-    width: 128px;
-  }
-
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-
-  img {
-    max-height: 100%;
-    max-width: 100%;
-    object-fit: contain;
-  }
+  @include mini-cards.drop-list;
 }
 
-@media (hover: none) {
-  .img-wrapper .img-container .buttons {
-    display: flex;
-  }
+.image-mini-card {
+  @include mini-cards.mini-card;
+}
+
+.edit-image {
+  @include mini-cards.card-button-edit;
+}
+
+.remove-image {
+  @include mini-cards.card-button-remove;
 }
 
 .add-image {
-  height: 128px;
   width: 128px;
+  height: 128px;
 }
 
-.medialibrary-wrapper {
-  position: fixed;
-  background: #fff;
-
+.hint {
+  color: $neutral700;
 }
+
+@include mini-cards.drag-styles;

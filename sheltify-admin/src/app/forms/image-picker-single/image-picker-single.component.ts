@@ -36,6 +36,11 @@ export class ImagePickerSingleComponent extends InputBaseComponent {
     this.twoWayModel.set(portraits[0]);
   }
 
+  removeImage() {
+    this.markDirty();
+    this.twoWayModel.set(undefined);
+  }
+
   async editImage() {
     await this.modalService.openFinishable(ImageEditorComponent, {openedAsModalImage: this.twoWayModel()!});
   }

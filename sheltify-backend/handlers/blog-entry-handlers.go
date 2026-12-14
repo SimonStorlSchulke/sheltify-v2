@@ -75,6 +75,8 @@ func SaveBlogEntry(w http.ResponseWriter, r *http.Request) {
 
 	if blogEntry.Thumbnail != nil {
 		blogEntry.ThumbnailID = &blogEntry.Thumbnail.ID //TODO.. ugly
+	} else {
+		blogEntry.ThumbnailID = nil
 	}
 
 	if repository.SaveBlogEntry(blogEntry) != nil {

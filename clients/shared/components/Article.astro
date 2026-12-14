@@ -25,6 +25,7 @@ import { animalsByArticleId, isAnimalHomeFoundBetween } from 'sheltify-lib/anima
 import { animalListDynamicAnimals } from 'sheltify-lib/cms-utils.ts';
 import type { CmsAnimal } from 'sheltify-lib/cms-types.ts';
 import SpecialSectionRenderer from './SpecialSectionRenderer.astro';
+import { sectionSpacingClasses } from './sections/section-spacing.ts';
 
 interface Props {
   article: CmsArticle;
@@ -71,7 +72,7 @@ await populateDynamicData();
 // a chapter of a deleted animal has no heading to show
 article.Structure.Rows = article.Structure.Rows.filter(section => section.SectionType !== 'animal-chapter' || (section.TempAnimalName && !hideAnimalChapters));
 
-const titleLikeSections: SectionType[] = ['title', 'animal-chapter'];
+const rowTypes = article.Structure.Rows.map(section => section.SectionType);
 
 /** For interactive sections, which send their props to the browser: only the articles needed to link these animals. */
 function animalsByArticleOf(animals: CmsAnimal[]): Record<string, CmsAnimal[]> {
@@ -114,11 +115,6 @@ async function populateDynamicData() {
 {
   article.Structure.Rows.map((section, i) =>
     {
-      const isTitleLike = titleLikeSections.includes(section.SectionType);
-      const isAfterTitleLike = i > 0 && titleLikeSections.includes(article.Structure.Rows[i - 1].SectionType);
-      const useReducedTopPadding = i > 1 && isAfterTitleLike;
-      const useReducedBotPadding = isTitleLike;
-      const isTitleAfterTitle = isTitleLike && isAfterTitleLike;
       const isFullWidth = fullWidthSections.includes(section.SectionType);
       const isFullWidthAndPadding = section.SectionType == 'columns' && section.Content.FullWidth;
         let comp;
@@ -197,11 +193,9 @@ async function populateDynamicData() {
       const rowClasses = (isFullWidth ? ' full-width' : '')
         + (isFullWidthAndPadding ? ' full-width full-width-padding' : '')
         + (section.BackgroundColor ? ' themable themable-bg-' + section.BackgroundColor : '')
-        + (useReducedTopPadding ? ' reduced-top-padding' : '')
-        + (useReducedBotPadding ? ' reduced-bot-padding' : '')
-        + (isTitleAfterTitle ? ' title-after-title' : '')
+        + sectionSpacingClasses(rowTypes, i, 2)
 
-      return <div class={`row section-${section.SectionType}` + rowClasses}><div class={`row-wrapper` + rowClasses}>{comp}</div></div>
+      return <div class={`row section-${section.SectionType}` + rowClasses + (section.CssClass ? ' ' + section.CssClass : '')}><div class={`row-wrapper` + rowClasses}>{comp}</div></div>
       }
     )
   }
@@ -209,9 +203,10 @@ async function populateDynamicData() {
 
 <style is:global lang="scss">
   .article {
-    .row {
-        padding-top: calc(var(--section-gap-y) / 2);
-        padding-bottom: calc(var(--section-gap-y) / 2);
+    .row, .column-item {
+      --spacing-y: var(--section-gap-y);
+      padding-top: calc(var(--spacing-y) / 2);
+      padding-bottom: calc(var(--spacing-y) / 2);
 
       &.reduced-bot-padding {
         padding-bottom: 0
@@ -223,13 +218,29 @@ async function populateDynamicData() {
       }
 
       &.reduced-top-padding {
-        padding-top: calc(var(--section-gap-y) / 5);
+        padding-top: calc(var(--spacing-y) / 5);
       }
 
       &.title-after-title {
         padding-top: 0;
       }
+    }
 
+    .multi-column .column-item {
+      --spacing-y: calc(var(--section-gap-y) / 2);
+    }
+
+    .column-item {
+      &:first-child {
+        padding-top: 0;
+      }
+
+      &:last-child {
+        padding-bottom: 0;
+      }
+    }
+
+    .row {
       &:first-of-type {
         &.section-hero {
           padding-top: 0px;

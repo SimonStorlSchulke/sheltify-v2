@@ -55,7 +55,7 @@
 
 <article class="themable cv" class:compact id="tier-{animal.ID}">
   {#if animal.Portrait}
-    <img onclick={() =>  lightBox.open(0)} class="cv-img" loading="lazy" alt={animal.Name} src={getImageSrc(animal.Portrait, 'medium')}>
+    <img onclick={() =>  lightBox.open(0)} class="cv-img" loading="lazy" alt={animal.Name} src={getImageSrc(animal.Portrait, 'large')}>
   {/if}
   <div class="cv-body">
     <div class="cv-content">
@@ -269,7 +269,7 @@
     }
 
     .cv:not(.compact) .cv-img {
-      align-self: stretch;
+      height: 100%;
     }
   }
 </style>

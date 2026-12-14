@@ -1,5 +1,6 @@
 ---
 import type { SectionColumns } from 'sheltify-lib/article-types.ts';
+import { sectionSpacingClasses } from './section-spacing.ts';
 import type { CmsAnimal, CmsTenantConfiguration } from 'sheltify-lib/cms-types.ts';
 import RenderSectionTitle from 'article-renderer/components/RenderSectionTitle.svelte';
 import RenderSectionText from 'article-renderer/components/RenderSectionText.svelte';
@@ -21,11 +22,12 @@ interface Props {
 
 const {section, allAnimalsByArticle, tenantConfig} = Astro.props;
 ---
-<div class="column-row sui flex-x">
+<div class:list={['column-row sui flex-x', {'multi-column': section.Content.Columns.length > 1}]}>
 {
   section.Content.Columns.map(column => {
 
-    const sections = column.Sections.map(section => {
+    const sectionTypes = column.Sections.map(section => section.SectionType);
+    const sections = column.Sections.map((section, i) => {
       let comp;
       switch (section.SectionType) {
         case 'text':
@@ -74,7 +76,7 @@ const {section, allAnimalsByArticle, tenantConfig} = Astro.props;
 
       // text is rendered without a wrapping element, so a flex container would put its paragraphs side by side
       const layoutClasses = section.SectionType == 'text' ? '' : ' flex-x wrap';
-      return <div class={`section-${section.SectionType} sui${layoutClasses}`}>{comp}</div>;
+      return <div class={`column-item section-${section.SectionType} sui${layoutClasses}${sectionSpacingClasses(sectionTypes, i)}${section.CssClass ? ' ' + section.CssClass : ''}`}>{comp}</div>;
       })
     return <div style={`flex: ${column.Grow} 1 0px`}  class="column">{sections}</div>
     })
@@ -90,7 +92,6 @@ const {section, allAnimalsByArticle, tenantConfig} = Astro.props;
   }
 
   .column {
-    gap: var(--section-gap-y);
     // Spalten umbrechen, sobald sie schmaler als 220px würden (mobil untereinander)
     min-width: min(220px, 100%);
     max-width: 100%;

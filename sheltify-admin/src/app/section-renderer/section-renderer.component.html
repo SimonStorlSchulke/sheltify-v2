@@ -1,11 +1,11 @@
 @let sectionVal = section();
-<div [class]="'section-renderer section-' + sectionVal.SectionType + ' themable-bg-' + sectionVal.BackgroundColor">
+<div [class]="'section-renderer section-' + sectionVal.SectionType + ' themable-bg-' + sectionVal.BackgroundColor + ' ' + (sectionVal.CssClass ?? '')">
   @if (sectionVal.SectionType == 'columns') {
     <div class="column-row sui flex-x">
       @for (column of sectionVal.Content.Columns; track $index) {
         <div class="column" [style.flex]="`${column.Grow} 1 0px`">
           @for (col of column.Sections; track $index) {
-            <div [class]="'column-item sui section-' + col.SectionType">
+            <div [class]="'column-item sui section-' + col.SectionType + ' ' + (col.CssClass ?? '')">
               <ng-container *ngTemplateOutlet="singleSection; context: { $implicit: col }"></ng-container>
             </div>
           }

@@ -75,6 +75,17 @@
   padding: 12px;
   min-width: 0;
 
+  .advanced-settings {
+    margin-top: 16px;
+    padding-top: 8px;
+    border-top: 1px solid $neutral200;
+
+    summary {
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+  }
+
   // The section editors are laid out for the full article width. Inside the
   // narrower panel, let their rows wrap instead of overflowing horizontally.
   ::ng-deep {

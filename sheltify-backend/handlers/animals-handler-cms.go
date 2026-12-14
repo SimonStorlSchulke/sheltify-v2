@@ -17,6 +17,8 @@ func SaveAnimal(w http.ResponseWriter, r *http.Request) {
 
 	if animal.Portrait != nil {
 		animal.PortraitID = &animal.Portrait.ID //TODO.. ugly
+	} else {
+		animal.PortraitID = nil
 	}
 
 	if repository.SaveAnimal(animal, skipUpdateModicationDate) != nil {

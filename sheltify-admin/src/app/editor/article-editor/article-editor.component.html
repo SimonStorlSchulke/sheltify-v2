@@ -132,6 +132,7 @@
     <app-section-editor-panel
       class="section-dialog"
       [label]="sectionLabel(edited.section)"
+      [section]="edited.section"
       [clipboard]="!isLocked(edited.section)"
       [deletable]="!isLocked(edited.section)"
       (done)="editDialog.close()"

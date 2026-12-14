@@ -1,3 +1,4 @@
+import { CdkDrag, CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Component, inject, model, ChangeDetectionStrategy } from '@angular/core';
 import { ModalService } from '@app/services/modal.service';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -5,12 +6,13 @@ import { CmsImage } from 'sheltify-lib/cms-types';
 import { InputBaseComponent } from '@app/forms/input-base.component';
 import { ImageEditorComponent } from '@app/media-library/image-editor/image-editor.component';
 import { MediaLibraryComponent } from '@app/media-library/media-library.component';
+import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 import { CmsImageDirective } from '@app/ui/cms-image.directive';
 import { bootstrapCardImage, bootstrapPlus } from '@ng-icons/bootstrap-icons'
 
 @Component({
   selector: 'app-image-picker-multi',
-  imports: [CmsImageDirective, NgIcon],
+  imports: [CmsImageDirective, NgIcon, CdkDropList, CdkDrag, BtIconComponent],
   providers: [provideIcons({bootstrapCardImage, bootstrapPlus})],
   templateUrl: './image-picker-multi.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -37,19 +39,11 @@ export class ImagePickerMultiComponent extends InputBaseComponent {
     this.twoWayModel().splice(index, 1);
   }
 
-  moveImage(index: number, offset: number) {
+  dropImage(event: CdkDragDrop<unknown>) {
+    if (event.previousIndex === event.currentIndex) return;
     this.markDirty();
     const newArr = [...this.twoWayModel()];
-    if (offset < 0 && index <= 0) {
-      const item = newArr.shift();
-      newArr.push(item!);
-    } else if (offset > 0 && index >= newArr.length - 1) {
-      const item = newArr.pop();
-      newArr.unshift(item!);
-    } else {
-      [newArr[index + offset], newArr[index]] = [newArr[index], newArr[index + offset]];
-    }
-    console.log(newArr.map(i => i.Title));
+    moveItemInArray(newArr, event.previousIndex, event.currentIndex);
     this.twoWayModel.set(newArr);
   }
 

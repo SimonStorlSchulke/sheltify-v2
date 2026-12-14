@@ -90,9 +90,13 @@ func SaveTenantConfiguration(w http.ResponseWriter, r *http.Request) {
 
 	if config.LogoHeader != nil {
 		config.LogoHeaderID = &config.LogoHeader.ID //TODO.. ugly
+	} else {
+		config.LogoHeaderID = nil
 	}
 	if config.LogoSmall != nil {
 		config.LogoSmallID = &config.LogoSmall.ID
+	} else {
+		config.LogoSmallID = nil
 	}
 	if config.Favicon != nil {
 		config.FaviconID = &config.Favicon.ID

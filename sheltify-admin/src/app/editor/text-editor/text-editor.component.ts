@@ -110,7 +110,7 @@ export class TextEditorComponent implements OnInit {
   toolbar: Toolbar = [
     ['bold', 'italic'],
     ['underline', 'strike'],
-    ['ordered_list', 'bullet_list'],
+    // ['ordered_list', 'bullet_list'],
     [{ heading: ['h1', 'h2', 'h3'] }],
     ['link'],
     ['text_color'],

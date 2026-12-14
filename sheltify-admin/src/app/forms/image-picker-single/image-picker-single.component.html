@@ -17,4 +17,18 @@
       <ng-icon name="bootstrapCardImage" size="2rem" color="#888"/>
     </div>
   }
+  @if (twoWayModel(); as image) {
+    @if (!image.NonImage) {
+      <button type="button" class="edit-image unstyled" title="Bild bearbeiten" aria-label="Bild bearbeiten"
+              (click)="$event.stopPropagation(); editImage()">
+        <app-bt-icon name="PencilFill" size="s"/>
+      </button>
+    }
+    @if (!locked()) {
+      <button type="button" class="remove-image unstyled" title="Hier entfernen (bleibt in der Medienbibliothek)" aria-label="Hier entfernen"
+              (click)="$event.stopPropagation(); removeImage()">
+        <app-bt-icon name="X" size="s"/>
+      </button>
+    }
+  }
 </div>

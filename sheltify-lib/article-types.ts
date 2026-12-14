@@ -18,7 +18,12 @@ export type CmsArticle = CmsType & {
   }
 };
 
-export type Section =
+/** Fields every section type has. */
+export type SectionCommon = {
+  CssClass?: string,
+};
+
+export type Section = SectionCommon & (
   | SectionText
   | SectionImages
   | SectionTitle
@@ -41,6 +46,7 @@ export type Section =
   | SectionTileLink
   | SectionSocialLinks
   | SectionAnimalChapter
+);
 
 export type SectionColumns = {
   SectionType: 'columns',

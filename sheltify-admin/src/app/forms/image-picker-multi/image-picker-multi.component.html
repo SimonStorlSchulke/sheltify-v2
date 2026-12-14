@@ -4,24 +4,35 @@
     <button class="small secondary questionmark" type="button" (click)="showExplanation()"><span>?</span></button>
   }
 </div>
-<div class="img-wrapper">
+<div class="img-wrapper"
+     cdkDropList
+     cdkDropListOrientation="mixed"
+     [cdkDropListDisabled]="locked()"
+     (cdkDropListDropped)="dropImage($event)">
   @if (twoWayModel(); as images) {
     @for (image of images; track $index) {
-      <div class="img-container">
-        <img [alt]="image.Title" [cmsImage]="image" (click)="editImage(image)">
+      <div class="image-mini-card" cdkDrag [cdkDragStartDelay]="{touch: 300, mouse: 0}">
+        <img [alt]="image.Title" [cmsImage]="image" draggable="false">
+        <span [title]="image.Title">{{ image.Title }}</span>
+        <button type="button" class="card-button edit-image unstyled" title="Bild bearbeiten" aria-label="Bild bearbeiten"
+                (click)="editImage(image)" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
+          <app-bt-icon name="PencilFill" size="s"/>
+        </button>
         @if (!locked()) {
-          <div class="buttons sui flex-x jc-center w-100">
-            <button type="button" class="small primary sui grow-1" (click)="moveImage($index, -1)">‹</button>
-            <button type="button" class="small alert" (click)="removeImage($index)">x</button>
-            <button type="button" class="small primary sui grow-1" (click)="moveImage($index, 1)">›</button>
-          </div>
+          <button type="button" class="card-button remove-image unstyled" title="Bild hier entfernen (bleibt in der Medienbibliothek)" aria-label="Bild hier entfernen"
+                  (click)="removeImage($index)" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
+            <app-bt-icon name="X" size="s"/>
+          </button>
         }
       </div>
     }
   }
   @if (!locked()) {
-    <button type="button" (click)="addImage()" class="secondary sui flex-x jc-center ai-center h-100 add-image">
+    <button type="button" (click)="addImage()" class="secondary sui flex-x jc-center ai-center add-image" title="Bilder hinzufügen">
       <ng-icon name="bootstrapPlus" size="2rem" color="#888"/>
     </button>
   }
 </div>
+@if (!locked() && twoWayModel().length > 1) {
+  <small class="hint">Die Reihenfolge der Bilder kann per Drag & Drop geändert werden.</small>
+}

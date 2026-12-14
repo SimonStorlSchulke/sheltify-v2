@@ -1,0 +1,99 @@
+@use "colors" as *;
+
+/// Container in which mini cards can be sorted via drag & drop.
+@mixin drop-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: .75rem;
+  min-height: 64px;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: .5rem;
+  background: $primary-h10;
+  transition:
+    background-color 200ms,
+    border-color 200ms;
+}
+
+/// 128px card with an image and a one-line caption below it.
+@mixin mini-card {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: $primary-h5;
+  text-align: center;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &.cdk-drag-disabled {
+    cursor: default;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: calc(100% - 30px);
+    margin-bottom: 4px;
+    object-fit: contain;
+  }
+
+  span {
+    display: block;
+    padding: 0 4px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+/// Small icon button placed in a corner of a card.
+@mixin card-button {
+  position: absolute;
+  top: 4px;
+  display: flex;
+  padding: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .85);
+  color: $primary;
+  cursor: pointer;
+  opacity: .7;
+  transition: opacity 150ms;
+
+  &:hover {
+    opacity: 1;
+  }
+}
+
+@mixin card-button-edit {
+  @include card-button;
+  right: 4px;
+}
+
+@mixin card-button-remove {
+  @include card-button;
+  left: 4px;
+  color: $alert;
+}
+
+/// Preview and placeholder of dragged mini cards.
+@mixin drag-styles {
+  .cdk-drag-preview {
+    box-sizing: border-box;
+    border-radius: .5rem;
+    box-shadow:
+      0 10px 20px rgba(0,0,0,.15),
+      0 4px 6px rgba(0,0,0,.1);
+  }
+
+  .cdk-drag-placeholder {
+    opacity: .25;
+  }
+}

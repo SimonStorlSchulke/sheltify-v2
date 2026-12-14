@@ -80,6 +80,7 @@
     <app-section-editor-panel
       class="section-dialog"
       [label]="sectionLabels.get(editedVal.section.SectionType) ?? 'Sektion'"
+      [section]="editedVal.section"
       (done)="editDialog.close()"
       (move)="startMoveFromDialog()"
       (deletedSection)="deleteEditedSection()"
