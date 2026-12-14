@@ -67,20 +67,20 @@
           </span>
         {/if}
       </svelte:element>
+      {#if animal.Where}
+        <h3 class="cv-where">Auf Pflegestelle in {animal.Where}</h3>
+      {/if}
       {#if animal.SubTitle}
         <p class="cv-subtitle">{animal.SubTitle}</p>
       {/if}
 
-      {#if chips.length || animal.Where || urgent || reserved}
+      {#if chips.length || urgent || reserved}
         <ul class="cv-chips">
           {#if reserved}
             <li class="cv-reserved">Reserviert</li>
           {/if}
           {#if urgent}
             <li class="cv-urgent">Dringend</li>
-          {/if}
-          {#if animal.Where}
-            <li class="cv-where">{animal.Where}</li>
           {/if}
           {#each chips as chip}
             <li>{chip}</li>
@@ -169,6 +169,14 @@
     font-weight: 600;
   }
 
+  .cv-where {
+    margin: -1.25rem 0 0;
+  }
+
+  .cv-where + .cv-subtitle {
+    margin-top: -1.2rem;
+  }
+
   .cv-gender {
     display: inline-flex;
   }
@@ -187,10 +195,6 @@
     border-radius: 999px;
     background: var(--c-accent, #eee);
     font-size: 0.9em;
-  }
-
-  .cv-chips .cv-where {
-    background: var(--c-primary, #f90);
   }
 
   .cv-chips .cv-urgent {
