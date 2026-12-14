@@ -39,7 +39,7 @@
 
   &.primary, &.paypal {
     background: var(--c-primary);
-    color: var(--c-titles);
+    color: var(--c-text);
 
     &:hover {
       background: var(--c-primary-h);
@@ -69,12 +69,11 @@
   }
 
   &.paypal {
-    color: #fff;
     padding-left: 48px;
     background: url("/paypal.png") center, linear-gradient(100deg, #5656E9FF 44px, var(--c-primary) 44px);
     background-size: 32px, 100%;
     background-repeat: no-repeat, repeat;
-    background-position: 8px 4px, 0 0;
+    background-position: 6px 10px, 0 0;
 
     img {
       width: 2.2rem;
