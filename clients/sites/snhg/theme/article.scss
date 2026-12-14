@@ -7,7 +7,7 @@
   --section-gap-x: min(50px, 5dvw);
   --section-gap-y: 80px;
   --hero-height: 650px;
-  --hero-top-height: 650px;
+  --hero-top-height: clamp(650px, 88dvh, 950px);
 }
 
 .themable.article {
