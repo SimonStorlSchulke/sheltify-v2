@@ -7,6 +7,15 @@
   --sidebar-collapsed-width: 48px;
 }
 
+// In the app layout only inner containers scroll. The page itself must not move,
+// otherwise iOS lets the whole interface be dragged out of view.
+html:has(app-default-layout),
+html:has(app-default-layout) body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 body {
   color: $text;
   background: $neutral100;
