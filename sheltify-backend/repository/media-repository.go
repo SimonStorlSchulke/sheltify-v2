@@ -1,6 +1,8 @@
 package repository
 
 import (
+	"database/sql"
+	"encoding/json"
 	"fmt"
 	"sheltify-backend/shtypes"
 
@@ -240,31 +242,99 @@ func BulkUpdateMediaTags(mediaIds []string, addTagIds []string, removeTagIds []s
 	return mediaFiles, nil
 }
 
-// returns media files that are not hard-linked to any database entry. This does NOT yet mean they can safely be deleted,
-// as they might be used in articles (stored as JSON in the Database)
-func FindUnlinkedMediaFiles(tenant string) ([]shtypes.MediaFile, error) {
-	var mediaFiles []shtypes.MediaFile
-
-	// i hate this, but is there an alternativer?
-	err := db.
-		Joins("LEFT JOIN animals a ON a.portrait_id = media_files.id").
-		Joins("LEFT JOIN team_members t ON t.portrait_id = media_files.id").
-		Joins("LEFT JOIN tenant_configurations tc ON tc.logo_header_id = media_files.id OR tc.logo_small_id = media_files.id OR tc.favicon_id = media_files.id").
-		Joins("LEFT JOIN blog_entries be ON be.thumbnail_id = media_files.id").
-		Where("media_files.tenant_id = ?", tenant).
-		Where("a.portrait_id IS NULL").
-		Where("t.portrait_id IS NULL").
-		Where("tc.id IS NULL").
-		Where("be.thumbnail_id IS NULL").
-		Where(`NOT EXISTS (
-			SELECT 1 FROM home_found_entries h
-			WHERE h.tenant_id = media_files.tenant_id
-			AND jsonb_path_exists(h.content::jsonb, '$.MediaFiles[*].ID ? (@ == $id)', jsonb_build_object('id', media_files.id::text))
-		)`).
-		Find(&mediaFiles).Error
-
+// FindUnusedMediaFiles returns the media files of the tenant that are neither referenced by a database entry
+// nor used in an article or a home found entry.
+func FindUnusedMediaFiles(tenant string) ([]shtypes.MediaFile, error) {
+	usedIDs, err := findUsedMediaIDs(tenant)
 	if err != nil {
 		return nil, err
 	}
-	return mediaFiles, nil
+
+	var mediaFiles []shtypes.MediaFile
+	if err := db.Where("tenant_id = ?", tenant).Find(&mediaFiles).Error; err != nil {
+		return nil, err
+	}
+
+	unused := make([]shtypes.MediaFile, 0)
+	for _, mediaFile := range mediaFiles {
+		if _, used := usedIDs[mediaFile.ID]; !used {
+			unused = append(unused, mediaFile)
+		}
+	}
+	return unused, nil
+}
+
+func findUsedMediaIDs(tenant string) (map[string]struct{}, error) {
+	used := make(map[string]struct{})
+
+	var linkedIDs []string
+	err := db.Raw(`
+		SELECT id FROM (
+			SELECT portrait_id::text AS id FROM animals WHERE tenant_id = @tenant
+			UNION SELECT portrait_id::text FROM team_members
+			UNION SELECT unnest(ARRAY[logo_header_id::text, logo_small_id::text, favicon_id::text]) FROM tenant_configurations WHERE tenant_id = @tenant
+			UNION SELECT thumbnail_id::text FROM blog_entries WHERE tenant_id = @tenant
+		) linked WHERE id IS NOT NULL`, sql.Named("tenant", tenant)).
+		Scan(&linkedIDs).Error
+	if err != nil {
+		return nil, err
+	}
+	for _, id := range linkedIDs {
+		used[id] = struct{}{}
+	}
+
+	jsonQueries := []string{
+		"SELECT structure FROM articles WHERE tenant_id = ? AND deleted_at IS NULL",
+		"SELECT content FROM home_found_entries WHERE tenant_id = ? AND deleted_at IS NULL",
+	}
+	for _, query := range jsonQueries {
+		if err := collectMediaIDsFromJSONColumn(query, tenant, used); err != nil {
+			return nil, err
+		}
+	}
+	return used, nil
+}
+
+func collectMediaIDsFromJSONColumn(query string, tenant string, ids map[string]struct{}) error {
+	rows, err := db.Raw(query, tenant).Rows()
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var raw []byte
+		if err := rows.Scan(&raw); err != nil {
+			return err
+		}
+		if len(raw) == 0 {
+			continue
+		}
+		var value interface{}
+		if err := json.Unmarshal(raw, &value); err != nil {
+			return err
+		}
+		collectMediaIDs(value, ids)
+	}
+	return rows.Err()
+}
+
+// collectMediaIDs adds the IDs of all media files nested in the value. Media files are recognized by their LargestAvailableSize field.
+func collectMediaIDs(value interface{}, ids map[string]struct{}) {
+	switch v := value.(type) {
+	case map[string]interface{}:
+		if _, isMediaFile := v["LargestAvailableSize"]; isMediaFile {
+			if id, ok := v["ID"].(string); ok && id != "" {
+				ids[id] = struct{}{}
+			}
+			return
+		}
+		for _, child := range v {
+			collectMediaIDs(child, ids)
+		}
+	case []interface{}:
+		for _, child := range v {
+			collectMediaIDs(child, ids)
+		}
+	}
 }

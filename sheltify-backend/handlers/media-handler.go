@@ -533,12 +533,11 @@ func BulkUpdateMediaTags(w http.ResponseWriter, r *http.Request) {
 	okResponse(w, media)
 }
 
-// returns media files that are not hard-linked to any database entry. This does NOT yet mean they can safely be deleted,
-// as they might be used in articles (stored as JSON in the Database)
-func FindUnlinkedMediaFiles(w http.ResponseWriter, r *http.Request) {
+// FindUnusedMediaFiles returns the media files of the tenant that are not used anywhere and can be deleted.
+func FindUnusedMediaFiles(w http.ResponseWriter, r *http.Request) {
 	user := services.UserFromRequest(r)
 
-	mediaFiles, err := repository.FindUnlinkedMediaFiles(user.TenantID)
+	mediaFiles, err := repository.FindUnusedMediaFiles(user.TenantID)
 	if err != nil {
 		internalServerErrorResponse(w, r, "Could not retrieve media files")
 		return

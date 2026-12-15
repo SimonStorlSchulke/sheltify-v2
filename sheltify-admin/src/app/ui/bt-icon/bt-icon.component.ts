@@ -55,6 +55,7 @@ import {
   bootstrapThreeDots,
   bootstrapUpload,
   bootstrapCheckLg,
+  bootstrapEyeSlash,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 
@@ -116,6 +117,7 @@ export type IconName =
   | 'ThreeDots'
   | 'Upload'
   | 'CheckLg'
+  | 'EyeSlash'
 
 @Component({
   selector: 'app-bt-icon',
@@ -181,6 +183,7 @@ export type IconName =
       bootstrapThreeDots,
       bootstrapUpload,
       bootstrapCheckLg,
+      bootstrapEyeSlash,
     }
   )]
 })

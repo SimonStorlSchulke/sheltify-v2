@@ -5,6 +5,9 @@
     } @else {
       <img [class.svg]="isSvgImage(media)" loading="lazy" draggable="false" [cmsImage]="media" [cmsImageSize]="imageSize()" [useFocusPoint]="!isSvgImage(media)" [alt]="media.Title">
     }
+    @if (unused()) {
+      <span class="unused" title="Wird nirgends verwendet" aria-label="Wird nirgends verwendet"><app-bt-icon name="EyeSlash" size="s"/></span>
+    }
   </div>
   @if (selectable()) {
     <button

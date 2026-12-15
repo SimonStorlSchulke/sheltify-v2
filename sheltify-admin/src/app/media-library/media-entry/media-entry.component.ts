@@ -27,6 +27,8 @@ export class MediaEntryComponent {
   showTitle = input<boolean>(true);
 
   selected = input<boolean>(false);
+  /** Marks media that are used nowhere */
+  unused = input<boolean>(false);
   active = input<boolean>(false);
   /** Offers a checkbox to select the entry, visible on hover */
   selectable = input<boolean>(false);

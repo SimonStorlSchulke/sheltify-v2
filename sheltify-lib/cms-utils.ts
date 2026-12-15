@@ -1,5 +1,5 @@
 import { AnimalListOrder, SectionAnimalListDynamic } from './article-types';
-import { CmsAnimal, CmsImage, SqlNullTime } from './cms-types';
+import { CmsAnimal, SqlNullTime } from './cms-types';
 import { hasStatus } from './animal-util';
 
 type SortDate = string | Date | null | undefined;
@@ -30,36 +30,6 @@ export function filterPublished<T extends {PublishedAt?: { Valid: boolean }}>(li
 
 export function filterPublishedAndHasArticle<T extends {PublishedAt?: { Valid: boolean }, ArticleID?: string}>(list: T[]) {
   return list.filter(entry => !!entry.ArticleID && entry.PublishedAt?.Valid);
-}
-
-function isCmsImage(obj: any): obj is CmsImage {
-  return obj && typeof obj === 'object' && 'LargestAvailableSize' in obj;
-}
-
-export function collectCmsImageGuidsDeep<T>(input: T): string[] {
-  const ids: string[] = [];
-
-  function collect(obj: any) {
-    if (!obj) return;
-
-    if (isCmsImage(obj)) {
-      if (obj.ID) ids.push(obj.ID);
-      return;
-    }
-
-    if (Array.isArray(obj)) {
-      obj.forEach(collect);
-      return;
-    }
-
-    if (typeof obj === "object") {
-      Object.values(obj).forEach(collect);
-    }
-  }
-
-  collect(input);
-
-  return [...new Set(ids.filter(Boolean))];
 }
 
 

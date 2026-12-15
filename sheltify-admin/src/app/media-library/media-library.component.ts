@@ -127,6 +127,10 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
 
   private imagesById = computed(() => new Map(this.allImages().map(image => [image.ID, image])));
 
+  /** Media used nowhere, marked in the list */
+  private unusedMedia = signal<CmsImage[]>([]);
+  unusedMediaIds = computed(() => new Set(this.unusedMedia().map(image => image.ID)));
+
   // ---- filters ----
 
   searchQuery = signal('');
@@ -134,6 +138,7 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
   selectedAnimals = signal<CmsAnimal[]>([]);
   /** Show only media without tags and animals; excludes the tag and animal filters */
   onlyUnsorted = signal(false);
+  onlyUnused = signal(false);
 
   tagOptions = computed<CheckMenuOption[]>(() => this.tagsService.availableTags()
     .map(tag => ({ id: tag.ID, name: tag.Name, tag, checked: this.selectedTags().includes(tag.ID) })));
@@ -147,18 +152,20 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
   activeTags = computed(() => this.tagsService.availableTags().filter(tag => this.selectedTags().includes(tag.ID)));
 
   hasFilters = computed(() =>
-    this.selectedTags().length > 0 || this.selectedAnimals().length > 0 || this.onlyUnsorted() || !!this.searchQuery().trim());
+    this.selectedTags().length > 0 || this.selectedAnimals().length > 0 || this.onlyUnsorted() || this.onlyUnused() || !!this.searchQuery().trim());
 
   filteredImages = computed(() => {
     const tagIds = new Set(this.selectedTags());
     const animalIds = new Set(this.selectedAnimals().map(animal => animal.ID));
     const onlyUnsorted = this.onlyUnsorted();
+    const unusedIds = this.onlyUnused() ? this.unusedMediaIds() : undefined;
     const terms = this.searchQuery().trim().toLowerCase().split(/\s+/).filter(Boolean);
 
     return this.allImages().filter(image => {
       const tags = image.MediaTags ?? [];
       const animals = image.TaggedAnimals ?? [];
       if (onlyUnsorted && (tags.length > 0 || animals.length > 0)) return false;
+      if (unusedIds && !unusedIds.has(image.ID)) return false;
       if (tagIds.size > 0 && !tags.some(tag => tagIds.has(tag.ID))) return false;
       if (animalIds.size > 0 && !animals.some(animal => animalIds.has(animal.ID))) return false;
       if (terms.length === 0) return true;
@@ -222,6 +229,7 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
 
   filesHovered = signal(false);
   pendingUploads = signal(0);
+  /** Unused media offered for deletion */
   unusedImages = signal<CmsImage[]>([]);
 
   constructor() {
@@ -254,9 +262,14 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
       this.selectedAnimals.set([...this.preselectedAnimals]);
     }
     this.tagsService.updateAvailableTags();
+    const unusedMedia = this.loadUnusedMedia().catch(error => {
+      console.error(error);
+      return undefined;
+    });
     await this.loadImages();
     if (!this.isPicker && !this.isModal) await this.uploadSharedFiles();
-    if (!this.isPicker) await this.checkUnusedMediaFilesOnceAWeek();
+    const unused = await unusedMedia;
+    if (unused && !this.isPicker) this.offerUnusedMediaOnceAWeek(unused);
   }
 
   /** Uploads images shared to the installed admin app from another app, e.g. WhatsApp */
@@ -307,6 +320,11 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
     this.resetScroll();
   }
 
+  toggleUnused() {
+    this.onlyUnused.update(onlyUnused => !onlyUnused);
+    this.resetScroll();
+  }
+
   toggleTag(tagId: string) {
     this.onlyUnsorted.set(false);
     this.selectedTags.update(ids => ids.includes(tagId) ? ids.filter(id => id !== tagId) : [...ids, tagId]);
@@ -328,6 +346,7 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
     this.selectedTags.set([]);
     this.selectedAnimals.set([]);
     this.onlyUnsorted.set(false);
+    this.onlyUnused.set(false);
     this.resetScroll();
   }
 
@@ -523,6 +542,7 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
       ));
 
       await this.loadImages();
+      this.unusedMedia.update(unused => [...unused, ...uploadedImages]);
       const uploadedIds = uploadedImages.map(image => image.ID);
       const ids = this.isPicker && !this.pickMultiple ? uploadedIds.slice(0, 1) : uploadedIds;
       this.anchorId = ids[0];
@@ -570,7 +590,7 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
     if (this.selectedImageIds().size === 0 || !await this.leaveDetails()) return;
 
     const ids = [...this.selectedImageIds()];
-    const unusedIds = new Set((await this.cmsRequestSv.getUnlinkedMediaFiles()).map(image => image.ID));
+    const unusedIds = new Set((await this.loadUnusedMedia()).map(image => image.ID));
     const deletableIds = ids.filter(id => unusedIds.has(id));
 
     if (deletableIds.length < ids.length) {
@@ -596,34 +616,28 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
     const ids = new Set(this.selectedImageIds());
     deletedIds.forEach(id => ids.delete(id));
     this.setSelection(ids, this.detailsOpen() && ids.size > 0);
-    this.unusedImages.update(images => images.filter(image => !deletedIds.includes(image.ID)));
+    const isDeleted = (image: CmsImage) => deletedIds.includes(image.ID);
+    this.unusedImages.update(images => images.filter(image => !isDeleted(image)));
+    this.unusedMedia.update(images => images.filter(image => !isDeleted(image)));
   }
 
   // ---- unused media ----
 
-  private async checkUnusedMediaFilesOnceAWeek() {
+  private async loadUnusedMedia() {
+    const unused = await this.cmsRequestSv.getUnusedMediaFiles();
+    this.unusedMedia.set(unused);
+    return unused;
+  }
+
+  private offerUnusedMediaOnceAWeek(unused: CmsImage[]) {
     const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
     const lastCheck = Number(localStorage.getItem('unusedMediaLastCheck'));
     const now = Date.now();
     if (lastCheck && now - lastCheck <= ONE_WEEK_MS) return;
 
-    const unused = await this.findUnusedMediaFiles();
-    this.unusedImages.set(unused.filter(image => now - new Date(image.CreatedAt as any).getTime() > ONE_WEEK_MS));
+    this.unusedImages.set(unused.filter(image =>
+      !image.KeepUnused && now - new Date(image.CreatedAt as any).getTime() > ONE_WEEK_MS));
     localStorage.setItem('unusedMediaLastCheck', String(now));
-  }
-
-  private async findUnusedMediaFiles() {
-    const unused = await this.cmsRequestSv.getUnlinkedMediaFiles();
-    return unused.filter(image => !image.KeepUnused);
-  }
-
-  async searchUnusedMediaFiles() {
-    this.unusedImages.set(await this.findUnusedMediaFiles());
-    if (this.unusedImages().length > 0) {
-      await this.openUnusedMediaDeleter();
-    } else {
-      this.alertService.openToast('Keine unverwendeten Bilder gefunden', '', 'success');
-    }
   }
 
   async openUnusedMediaDeleter() {

@@ -11,7 +11,7 @@ import {
   CmsTeamMember,
   CmsTenantConfiguration,
 } from 'sheltify-lib/cms-types';
-import { collectCmsImageGuidsDeep, filterPublishedAndHasArticle, sortByPriorityAndUpdatedAt, sortOrderedAnimalList } from 'sheltify-lib/cms-utils';
+import { filterPublishedAndHasArticle, sortByPriorityAndUpdatedAt, sortOrderedAnimalList } from 'sheltify-lib/cms-utils';
 import { LoaderService } from '@app/layout/loader/loader.service';
 import { AlertService } from '@app/services/alert.service';
 import { AuthService, CmsUser } from './auth.service';
@@ -240,11 +240,9 @@ export class CmsRequestService {
     return this.get<CmsImage[]>(`${this.publicTenantsUrl}/media-by-tags?tags=` + tags.join(','));
   }
 
-  async getUnlinkedMediaFiles(): Promise<CmsImage[]> {
-    const unlinkedFiles = await firstValueFrom(this.get<CmsImage[]>(`${CmsRequestService.adminApiUrl}media/unlinked`));
-    const allTenantsArticles = await firstValueFrom(this.getArticles())
-    const imgageIdsInArticles = collectCmsImageGuidsDeep(allTenantsArticles);
-    return unlinkedFiles.filter(mediaFile => !imgageIdsInArticles.includes(mediaFile.ID))
+  /** Media files that are used nowhere: neither linked to an entry nor shown in an article or home found entry */
+  async getUnusedMediaFiles(): Promise<CmsImage[]> {
+    return await firstValueFrom(this.get<CmsImage[]>(`${CmsRequestService.adminApiUrl}media/unused`)) ?? [];
   }
 
   getMediaByAnimalIDs(animalIds: string[]): Observable<CmsImage[]> {

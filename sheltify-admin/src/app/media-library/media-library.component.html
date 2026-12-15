@@ -23,6 +23,8 @@
         <app-check-menu label="Tiere" [options]="animalOptions()" [showCount]="true" emptyText="Noch keine Tiere" (toggled)="toggleAnimal($event.id)"/>
         <button class="white toggle" data-testid="btn-unsorted" title="Medien ohne zugeordnete Tags oder Tiere"
                 [class.on]="onlyUnsorted()" [attr.aria-pressed]="onlyUnsorted()" (click)="toggleUnsorted()">Unsortiert</button>
+        <button class="white toggle" data-testid="btn-unused" title="Medien, die nirgends verwendet werden"
+                [class.on]="onlyUnused()" [attr.aria-pressed]="onlyUnused()" (click)="toggleUnused()">Ungenutzt</button>
       </div>
 
       <div class="actions">
@@ -43,7 +45,6 @@
             </div>
             @if (!isReadonly()) {
               <hr>
-              <button class="unstyled menu-item" data-testid="btn-update-unused-images" (click)="options.close(); searchUnusedMediaFiles()">Unverwendete Bilder suchen</button>
               <button class="unstyled menu-item" (click)="options.close(); openTagsManager()">Tags verwalten</button>
             }
           </div>
@@ -92,6 +93,7 @@
             [imageSize]="tileSize() === 'small' ? 'thumbnail' : 'small'"
             [showTitle]="tileSize() !== 'small'"
             [selected]="selectedImageIds().has(image.ID)"
+            [unused]="unusedMediaIds().has(image.ID)"
             [active]="detailImage()?.ID === image.ID"
             [selectable]="!isPicker || pickMultiple"
             [selectMode]="selectMode()"

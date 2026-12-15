@@ -84,7 +84,7 @@ func adminRoutes(r *chi.Mux) {
 	r.Post("/media", handlers.SaveMedia)
 	r.Patch("/media", handlers.SaveMedia)
 	r.Patch("/media/tags", handlers.BulkUpdateMediaTags)
-	r.Get("/media/unlinked", handlers.FindUnlinkedMediaFiles)
+	r.Get("/media/unused", handlers.FindUnusedMediaFiles)
 	r.Delete("/media", handlers.DeleteMedia)
 
 	r.Post("/tags", handlers.CreateTag)
