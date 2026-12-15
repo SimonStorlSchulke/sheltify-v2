@@ -10,3 +10,6 @@ if (isDevMode()) {
 
 bootstrapApplication(AppComponent, appConfig)
   .catch((err) => console.error(err));
+
+navigator.serviceWorker?.register('/sw.js')
+  .catch((err) => console.error('Service Worker konnte nicht registriert werden', err));

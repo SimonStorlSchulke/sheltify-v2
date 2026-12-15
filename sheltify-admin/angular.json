@@ -28,6 +28,11 @@
             "assets": [
               "src/assets",
               {
+                "glob": "**/*",
+                "input": "src/pwa",
+                "output": "/"
+              },
+              {
                 "glob": "webp_enc*.wasm",
                 "input": "node_modules/@jsquash/webp/codec/enc",
                 "output": "jsquash-webp"

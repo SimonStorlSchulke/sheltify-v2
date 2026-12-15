@@ -12,9 +12,10 @@ export class AuthGuard implements CanActivate {
   async canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Promise<GuardResult> {
       const isLoggedIn = await lastValueFrom(this.authService.reLogin().pipe(map(user => !!user?.ID)));
       if (!isLoggedIn) {
-        await this.router.navigate(["login"])
+        const queryParams = state.url === "/" ? {} : { returnUrl: state.url };
+        return this.router.createUrlTree(["login"], { queryParams });
       }
-      return isLoggedIn;
+      return true;
 
   }
 }

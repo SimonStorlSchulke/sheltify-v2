@@ -165,6 +165,22 @@ func SaveMedia(media *shtypes.MediaFile) error {
 	return nil
 }
 
+// Adds tags to a media file and keeps its existing tags and animals
+func AppendMediaTags(media *shtypes.MediaFile, tags []*shtypes.Tag) error {
+	if len(tags) == 0 {
+		return nil
+	}
+	return db.Model(media).Association("MediaTags").Append(tags)
+}
+
+// Adds animals to a media file and keeps its existing tags and animals
+func AppendMediaAnimals(media *shtypes.MediaFile, animals []*shtypes.Animal) error {
+	if len(animals) == 0 {
+		return nil
+	}
+	return db.Model(media).Association("TaggedAnimals").Append(animals)
+}
+
 // Adds and removes tags on multiple media files of a tenant in a single transaction and returns the updated media files
 func BulkUpdateMediaTags(mediaIds []string, addTagIds []string, removeTagIds []string, tenant string) ([]shtypes.MediaFile, error) {
 	var mediaFiles []shtypes.MediaFile

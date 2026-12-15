@@ -88,9 +88,7 @@ func AddTagToMedia(mediaID string, tagNames []string, tenant string) error {
 		}
 	}
 
-	mediaFile.MediaTags = append(mediaFile.MediaTags, tags...)
-
-	err = repository.SaveMedia(mediaFile)
+	err = repository.AppendMediaTags(mediaFile, tags)
 	if err != nil {
 		return errors.New("failed to update media file with new tag")
 	}
@@ -110,13 +108,14 @@ func AddAnimalsToMedia(mediaID string, animalIds []string, tenant string) error 
 		return err
 	}
 
+	animalPointers := make([]*shtypes.Animal, len(animals))
 	for i := range animals {
-		mediaFile.TaggedAnimals = append(mediaFile.TaggedAnimals, &animals[i])
+		animalPointers[i] = &animals[i]
 	}
 
-	err = repository.SaveMedia(mediaFile)
+	err = repository.AppendMediaAnimals(mediaFile, animalPointers)
 	if err != nil {
-		return errors.New("failed to update media file with new tag")
+		return errors.New("failed to update media file with new animals")
 	}
 
 	return nil

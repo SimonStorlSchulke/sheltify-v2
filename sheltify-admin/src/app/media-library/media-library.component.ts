@@ -18,6 +18,8 @@ import { FileDropDirective } from '@app/media-library/file-drop.directive';
 import { ImageEditorComponent } from '@app/media-library/image-editor/image-editor.component';
 import { MediaEntryComponent } from '@app/media-library/media-entry/media-entry.component';
 import { pickFiles } from '@app/media-library/pick-files';
+import { SHARED_FILES_PARAM, takeSharedFiles } from '@app/media-library/shared-files';
+import { UploadDialogComponent } from '@app/media-library/upload-dialog/upload-dialog.component';
 import { UnusedMediafilesComponent } from '@app/media-library/unused-mediafiles/unused-mediafiles.component';
 import { AlertService } from '@app/services/alert.service';
 import { AnimalService } from '@app/services/animal.service';
@@ -31,6 +33,7 @@ import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 import { CheckMenuComponent, CheckMenuOption } from '@app/ui/check-menu/check-menu.component';
 import { DropdownComponent } from '@app/ui/dropdown/dropdown.component';
 import { TagComponent } from '@app/ui/tag/tag.component';
+import { Router } from '@angular/router';
 import pLimit from 'p-limit';
 import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { CmsAnimal, CmsImage } from 'sheltify-lib/cms-types';
@@ -82,6 +85,7 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
   private askSaveService = inject(AskSaveService);
   private dialog = inject(Dialog);
   private injector = inject(Injector);
+  private router = inject(Router);
 
   /**
    * Animals the user is currently editing (set by the animal editor). Image pickers pass them as
@@ -251,7 +255,22 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
     }
     this.tagsService.updateAvailableTags();
     await this.loadImages();
+    if (!this.isPicker && !this.isModal) await this.uploadSharedFiles();
     if (!this.isPicker) await this.checkUnusedMediaFilesOnceAWeek();
+  }
+
+  /** Uploads images shared to the installed admin app from another app, e.g. WhatsApp */
+  private async uploadSharedFiles() {
+    if (!this.router.parseUrl(this.router.url).queryParamMap.has(SHARED_FILES_PARAM)) return;
+    await this.router.navigate([], { queryParams: { [SHARED_FILES_PARAM]: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    const files = await takeSharedFiles();
+    if (files.length === 0) return;
+    if (this.isReadonly()) {
+      this.alertService.openAlert('Keine Berechtigung', 'Mit diesem Zugang können keine Dateien hochgeladen werden.');
+      return;
+    }
+    // shared files are gone once the dialog is dismissed, so it only closes via its buttons
+    await this.onFilesDropped(files, true);
   }
 
   private async loadImages() {
@@ -472,16 +491,24 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
     this.filesHovered.set(hovered && !this.isReadonly());
   }
 
-  async onFilesDropped(files: FileList) {
+  /** Asks for the tags and animals of the files first, preselecting those the library is filtered by */
+  async onFilesDropped(files: FileList | File[], disableDialogClose = false) {
     // the list is emptied when the drop event is over
     const droppedFiles = Array.from(files);
-    if (this.isReadonly() || !await this.leaveDetails()) return;
+    if (this.isReadonly() || droppedFiles.length === 0 || !await this.leaveDetails()) return;
+
+    const assignment = await this.modalService.openFinishable(UploadDialogComponent, {
+      files: droppedFiles,
+      selectedTagIds: this.activeTags().map(tag => tag.ID),
+      selectedAnimalIds: this.selectedAnimals().map(animal => animal.ID),
+    }, 'modal-lg', disableDialogClose);
+    if (!assignment) return;
     this.pendingUploads.set(droppedFiles.length);
     this.loaderService.setLoading('Dateien hochladen...');
 
     try {
-      const tags = this.activeTags().map(tag => tag.Name).join(',');
-      const animalIds = this.selectedAnimals().map(animal => animal.ID).join(',');
+      const tags = assignment.tagNames.join(',');
+      const animalIds = assignment.animalIds.join(',');
       const limit = pLimit(4);
 
       const uploadedImages = await Promise.all(droppedFiles.map(file =>
