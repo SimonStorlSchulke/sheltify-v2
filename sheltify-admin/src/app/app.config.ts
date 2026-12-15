@@ -57,7 +57,6 @@ export const appConfig: ApplicationConfig = {
         // pupups, forms, others...
         url: 'Linkziel',
         text: 'Linktext',
-        openInNewTab: 'In neuem Tab öffnen',
         insert: 'Einfügen',
         altText: 'Alternativtext',
         title: 'Titel',

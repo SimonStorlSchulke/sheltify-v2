@@ -9,6 +9,7 @@
   import type { SectionText } from "sheltify-lib/article-types";
   import type { CmsAnimal, CmsTenantConfiguration } from "sheltify-lib/cms-types";
   import { resolveTenantPlaceholders } from "sheltify-lib/tenant-placeholders";
+  import { resolveLinkTargets } from "sheltify-lib/link-targets";
   import { resolveAnimalLinks } from "../util";
 
   let { section, allAnimalsByArticle, tenantConfig }: {
@@ -18,7 +19,7 @@
     tenantConfig?: CmsTenantConfiguration,
   } = $props();
 
-  const html = $derived(resolveTenantPlaceholders(resolveAnimalLinks(section.Content.Html, allAnimalsByArticle), tenantConfig));
+  const html = $derived(resolveLinkTargets(resolveTenantPlaceholders(resolveAnimalLinks(section.Content.Html, allAnimalsByArticle), tenantConfig)));
 </script>
 
 {@html html}

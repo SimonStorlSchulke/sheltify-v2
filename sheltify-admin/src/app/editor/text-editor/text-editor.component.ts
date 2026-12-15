@@ -112,7 +112,7 @@ export class TextEditorComponent implements OnInit {
     ['underline', 'strike'],
     // ['ordered_list', 'bullet_list'],
     [{ heading: ['h1', 'h2', 'h3'] }],
-    ['link'],
+    [{ link: { showOpenInNewTab: false } }],
     ['text_color'],
     ['align_left', 'align_center', 'align_right', 'align_justify'],
   ];
@@ -236,7 +236,6 @@ export class TextEditorComponent implements OnInit {
     toggleMark(view.state.schema.marks['link'], {
       href: data.url,
       class: `article-button ${data.buttonTye}`,
-      rel: "noopener noreferrer",
     })(view.state, view.dispatch);
 
     view.focus();
@@ -256,7 +255,6 @@ export class TextEditorComponent implements OnInit {
       href: '', // filled in by the article-renderer (resolveAnimalLinks)
       class: `link animal-link`,
       dataId: animal.ID,
-      rel: "noopener noreferrer",
       title: animal.Name,
     })(view.state, view.dispatch);
 

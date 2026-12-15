@@ -9,6 +9,7 @@
   import LightBox from './shared/LightBox.svelte';
   import type { SectionImages } from 'sheltify-lib/article-types';
   import type { CmsImage, CmsImagesSize } from 'sheltify-lib/cms-types';
+  import { linkTargetAttributes } from 'sheltify-lib/link-targets';
   import { getImageSrc } from '../util';
   import { onMount } from "svelte";
 
@@ -320,7 +321,7 @@
   <div class={`image-single count-${images().length} ${layout()} ${size()}`}>
     <figure class="image-item">
       {#if section.Content.Link}
-        <a href={section.Content.Link} rel="noopener noreferrer">
+        <a href={section.Content.Link} {...linkTargetAttributes(section.Content.Link)}>
           <img
             loading="lazy"
             src={getImageSrc(images()[0], imageSize)}

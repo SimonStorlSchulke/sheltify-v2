@@ -11,6 +11,7 @@
   import type { SectionHomeFoundFeedback } from "sheltify-lib/article-types";
   import type { CmsAnimal, CmsHomeFoundEntry } from "sheltify-lib/cms-types";
   import { isDateBetween } from "sheltify-lib/animal-util";
+  import { resolveLinkTargets } from "sheltify-lib/link-targets";
   import { resolveAnimalLinks } from "../util";
 
   let { section, allAnimalsByArticle }: {
@@ -79,7 +80,7 @@
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class="feedback-text" use:measureOverflow={entry.ID} onclick={() => toggle(entry)}>
         <h3>{entry.AnimalName}</h3>
-        {@html resolveAnimalLinks(entry.Content.Html, allAnimalsByArticle)}
+        {@html resolveLinkTargets(resolveAnimalLinks(entry.Content.Html, allAnimalsByArticle))}
       </div>
 
       {#if overflowing}

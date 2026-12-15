@@ -8,6 +8,7 @@
 <script lang="ts">
   import Image from './shared/Image.svelte';
   import type { HeroSlide, SectionHero } from "sheltify-lib/article-types";
+  import { linkTargetAttributes } from "sheltify-lib/link-targets";
 
   /** isTopHero: the hero is the first section of the page */
   let {section, isTopHero = false}: { section: SectionHero, isTopHero?: boolean } = $props();
@@ -78,12 +79,12 @@
   {#if slide.CtoText || slide.SecondaryCtoText}
     <div class="hero-ctos">
       {#if slide.CtoText}
-        <a class="article-button primary hero-cto" href={slide.CtoLink || undefined}>
+        <a class="article-button primary hero-cto" href={slide.CtoLink || undefined} {...linkTargetAttributes(slide.CtoLink)}>
           {slide.CtoText}{@render ctoArrow()}
         </a>
       {/if}
       {#if slide.SecondaryCtoText}
-        <a class="article-button secondary hero-cto" href={slide.SecondaryCtoLink || undefined}>
+        <a class="article-button secondary hero-cto" href={slide.SecondaryCtoLink || undefined} {...linkTargetAttributes(slide.SecondaryCtoLink)}>
           {slide.SecondaryCtoText}{@render ctoArrow()}
         </a>
       {/if}
