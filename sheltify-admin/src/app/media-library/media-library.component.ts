@@ -127,9 +127,13 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
 
   private imagesById = computed(() => new Map(this.allImages().map(image => [image.ID, image])));
 
-  /** Media used nowhere, marked in the list */
+  /** Media used nowhere */
   private unusedMedia = signal<CmsImage[]>([]);
-  unusedMediaIds = computed(() => new Set(this.unusedMedia().map(image => image.ID)));
+  /** Unused media to mark and filter for, except those the user wants to keep */
+  unusedMediaIds = computed(() => {
+    const byId = this.imagesById();
+    return new Set(this.unusedMedia().map(image => image.ID).filter(id => !byId.get(id)?.KeepUnused));
+  });
 
   // ---- filters ----
 
