@@ -27,5 +27,6 @@ func main() {
 	handlers.FileServer(r, "/api/uploads", http.Dir(filepath.Join(workDir, "uploads")))
 
 	services.InitMailDialer()
+	handlers.StartAutoBuild()
 	http.ListenAndServe(":3000", r)
 }

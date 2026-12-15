@@ -44,6 +44,7 @@ type TenantConfiguration struct {
 	AnimalShowUpdatesForDays  int
 	LastBuild                 sql.NullTime
 	NeedsRebuild              bool
+	LastContentChange         sql.NullTime // last change of any entry; the site is built automatically once it is old enough
 
 	SpecialArticleSections map[string][]SpecialArticleSectionField `gorm:"serializer:json"`
 

@@ -168,6 +168,7 @@ export type CmsTenantConfiguration = CmsType & {
   Favicon?: CmsImage;
   LastBuild?: SqlNullTime;
   NeedsRebuild: boolean;
+  LastContentChange?: SqlNullTime;
   AnimalFeatureWhere: boolean;
   AnimalFeaturePatrons: boolean;
   AnimalFeatureRace: boolean;

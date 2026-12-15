@@ -8,6 +8,9 @@ import (
 	"sheltify-backend/repository"
 	"sheltify-backend/services"
 	"sheltify-backend/shtypes"
+	"time"
+
+	"github.com/go-chi/chi/v5/middleware"
 )
 
 func AuthMiddleware(next http.Handler) http.Handler {
@@ -74,24 +77,28 @@ func SetNeedsRebuild(next http.Handler) http.Handler {
 		}
 		switch r.Method {
 		case http.MethodPost, http.MethodPatch, http.MethodDelete:
-			user := services.UserFromRequest(r)
-
-			if user == nil || user.TenantID == "" {
-				logger.Error(r, "could not execute SetNeedsRebuild. No user found in context for SetNeedsRebuild middleware")
-				next.ServeHTTP(w, r)
-				return
-			}
-
-			config, err := repository.GetConfigByTenantId(user.TenantID)
-			if err != nil {
-				logger.Error(r, "Could not find tenant configuration for tenant"+user.TenantID)
-				return
-			}
-
-			config.NeedsRebuild = true
-			repository.SaveTenantConfiguration(config)
+		default:
+			next.ServeHTTP(w, r)
+			return
 		}
 
-		next.ServeHTTP(w, r)
+		user := services.UserFromRequest(r)
+		if user == nil || user.TenantID == "" {
+			logger.Error(r, "could not execute SetNeedsRebuild. No user found in context for SetNeedsRebuild middleware")
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		ww := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
+		next.ServeHTTP(ww, r)
+
+		// Marked after the handler: saving the configuration writes the whole row and would
+		// otherwise overwrite the mark with the values the admin sent.
+		if ww.Status() >= http.StatusBadRequest {
+			return
+		}
+		if err := repository.MarkContentChanged(user.TenantID, time.Now()); err != nil {
+			logger.Error(r, "could not mark tenant "+user.TenantID+" as changed: "+err.Error())
+		}
 	})
 }

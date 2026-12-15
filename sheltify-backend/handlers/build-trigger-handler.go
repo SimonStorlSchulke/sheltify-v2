@@ -2,8 +2,7 @@ package handlers
 
 import (
 	"bytes"
-	"database/sql"
-	"fmt"
+    	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -43,20 +42,21 @@ type BuildError struct {
 	Step    string
 	Error   string
 	Output  string
+	Status  int `json:"-"`
 }
 
-func buildErrorResponse(w http.ResponseWriter, r *http.Request, status int, step, message string, err error, output string) {
+func newBuildError(status int, step, message string, err error, output string) *BuildError {
 	errText := ""
 	if err != nil {
 		errText = err.Error()
 	}
-	logger.Error(r, fmt.Sprintf("build failed (%s): %s %s", step, message, errText))
-	jsonResponse(w, status, BuildError{
+	return &BuildError{
 		Message: message,
 		Step:    step,
 		Error:   errText,
 		Output:  lastLines(output, buildErrorOutputLines),
-	})
+		Status:  status,
+	}
 }
 
 func lastLines(text string, n int) string {
@@ -104,31 +104,40 @@ func tenantBuildLock(tenantID string) *sync.Mutex {
 func TriggerAstroSiteBuild(w http.ResponseWriter, r *http.Request) {
 	user := services.UserFromRequest(r)
 
-	// Two builds of the same tenant at once would race on the symlink swap.
-	lock := tenantBuildLock(user.TenantID)
-	if !lock.TryLock() {
-		buildErrorResponse(w, r, http.StatusConflict, "lock", "Die Seite wird gerade schon gebaut. Bitte warten, bis der laufende Build fertig ist.", nil, "")
+	if buildErr := BuildSite(user.TenantID); buildErr != nil {
+		logger.Error(r, fmt.Sprintf("build failed (%s): %s %s", buildErr.Step, buildErr.Message, buildErr.Error))
+		jsonResponse(w, buildErr.Status, buildErr)
 		return
+	}
+
+	emptyOkResponse(w)
+}
+
+// BuildSite builds the tenant's site and puts it online. Returns nil on success.
+func BuildSite(tenantID string) *BuildError {
+	// Two builds of the same tenant at once would race on the symlink swap.
+	lock := tenantBuildLock(tenantID)
+	if !lock.TryLock() {
+		return newBuildError(http.StatusConflict, "lock", "Die Seite wird gerade schon gebaut. Bitte warten, bis der laufende Build fertig ist.", nil, "")
 	}
 	defer lock.Unlock()
 
-	liveLink := filepath.Join(sitesRoot(), "client-"+user.TenantID)
+	buildStart := time.Now()
+	liveLink := filepath.Join(sitesRoot(), "client-"+tenantID)
 	releasesDir := liveLink + "-releases"
-	releaseDir := filepath.Join(releasesDir, time.Now().Format("20060102-150405"))
+	releaseDir := filepath.Join(releasesDir, buildStart.Format("20060102-150405"))
 
 	if err := os.MkdirAll(releasesDir, 0o755); err != nil {
-		buildErrorResponse(w, r, http.StatusInternalServerError, "prepare", "Build-Verzeichnis konnte nicht angelegt werden.", err, "")
-		return
+		return newBuildError(http.StatusInternalServerError, "prepare", "Build-Verzeichnis konnte nicht angelegt werden.", err, "")
 	}
 
 	// Build into the new release directory. --outDir overrides the outDir of the site's astro config.
-	cmd := exec.Command("npm", "run", "build:"+user.TenantID, "--", "--outDir", releaseDir)
+	cmd := exec.Command("npm", "run", "build:"+tenantID, "--", "--outDir", releaseDir)
 	cmd.Dir = "../clients"
 
 	if output, err := runLogged(cmd); err != nil {
 		os.RemoveAll(releaseDir)
-		buildErrorResponse(w, r, http.StatusInternalServerError, "astro", "Seite konnte nicht gebaut werden, die bisherige Version bleibt online.", err, output)
-		return
+		return newBuildError(http.StatusInternalServerError, "astro", "Seite konnte nicht gebaut werden, die bisherige Version bleibt online.", err, output)
 	}
 
 	// Build the search index for the freshly built site, before it goes live.
@@ -137,13 +146,11 @@ func TriggerAstroSiteBuild(w http.ResponseWriter, r *http.Request) {
 
 	if output, err := runLogged(pagefindCmd); err != nil {
 		os.RemoveAll(releaseDir)
-		buildErrorResponse(w, r, http.StatusInternalServerError, "pagefind", "Suchindex konnte nicht erstellt werden, die bisherige Version bleibt online.", err, output)
-		return
+		return newBuildError(http.StatusInternalServerError, "pagefind", "Suchindex konnte nicht erstellt werden, die bisherige Version bleibt online.", err, output)
 	}
 
 	if err := activateRelease(liveLink, releaseDir); err != nil {
-		buildErrorResponse(w, r, http.StatusInternalServerError, "activate", "Seite wurde gebaut, konnte aber nicht veröffentlicht werden.", err, "")
-		return
+		return newBuildError(http.StatusInternalServerError, "activate", "Seite wurde gebaut, konnte aber nicht veröffentlicht werden.", err, "")
 	}
 
 	if err := cleanupOldReleases(releasesDir, releaseDir); err != nil {
@@ -151,23 +158,11 @@ func TriggerAstroSiteBuild(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(os.Stderr, "could not clean up old releases:", err)
 	}
 
-	tenantonfig, err := repository.GetConfigByTenantId(user.TenantID)
-
-	if err == nil {
-		tenantonfig.LastBuild = sql.NullTime{
-			Time:  time.Now(),
-			Valid: true,
-		}
-		tenantonfig.NeedsRebuild = false
-		err = repository.SaveTenantConfiguration(tenantonfig)
+	if err := repository.MarkBuilt(tenantID, buildStart, time.Now()); err != nil {
+		return newBuildError(http.StatusInternalServerError, "config", "Seite wurde gebaut und ist online, der Build-Zeitpunkt konnte aber nicht gespeichert werden.", err, "")
 	}
 
-	if err != nil {
-		buildErrorResponse(w, r, http.StatusInternalServerError, "config", "Seite wurde gebaut und ist online, der Build-Zeitpunkt konnte aber nicht gespeichert werden.", err, "")
-		return
-	}
-
-	emptyOkResponse(w)
+	return nil
 }
 
 // activateRelease atomically points liveLink to releaseDir.
