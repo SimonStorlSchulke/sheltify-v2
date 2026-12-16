@@ -19,7 +19,13 @@
     font-weight: 500;
   }
 
-  h3 {
+  h3,
+  .section-blogs .blogtile h2,
+  .feedback-text h2,
+  .teammember h2,
+  .section-animal-chapter h2,
+  .apply-cta h2,
+  .cv-where {
     font-family: "more-sugar";
     font-size: var(--fontsize-h3);
     font-weight: 500;
@@ -42,9 +48,6 @@
 
   .section-blogs {
     .blogtile {
-      h3 {
-        font-family: "more-sugar";
-      }
       border-radius: 12px;
       transition: transform .23s, box-shadow .4s;
       background: var(--neutral100);

@@ -14,7 +14,7 @@
 </script>
 
 {#if name}
-  <h3 id={anchor} class="title">
+  <h2 id={anchor} class="title">
     {name}
-  </h3>
+  </h2>
 {/if}

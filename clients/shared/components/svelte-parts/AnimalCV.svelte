@@ -45,7 +45,7 @@
         {/if}
       </svelte:element>
       {#if animal.Where}
-        <h3 class="cv-where">Auf Pflegestelle in {animal.Where}</h3>
+        <h2 class="cv-where">Auf Pflegestelle in {animal.Where}</h2>
       {/if}
       {#if animal.SubTitle}
         <p class="cv-subtitle">{animal.SubTitle}</p>

@@ -80,10 +80,17 @@
     color: var(--c-primary);
   }
 
-  h3 {
+  h3,
+  .section-blogs .blogtile h2,
+  .feedback-text h2,
+  .teammember h2,
+  .section-animal-chapter h2,
+  .apply-cta h2,
+  .cv-where {
     font-family: Oswald, Arial Narrow, system-ui;
     font-size: var(--fontsize-h3);
     font-weight: bolder;
+    color: inherit;
   }
 
   .section-hero {

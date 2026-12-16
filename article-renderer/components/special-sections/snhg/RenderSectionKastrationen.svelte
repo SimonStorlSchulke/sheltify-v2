@@ -70,7 +70,7 @@
 <div class="kastrationen-container">
   <div class="kastrationen">
     <div class="kastrationen-summary" style:--kastrationen-background="url({backgroundImage})">
-      <h3 class="kastrationen-title">Kastrationen {year || ''}</h3>
+      <h2 class="kastrationen-title">Kastrationen {year || ''}</h2>
       <h2 class="kastrationen-total" bind:this={totalElement}>{format(shownTotal)}</h2>
       {#if lastYear && lastYearTotal}
         <div class="kastrationen-last-year">

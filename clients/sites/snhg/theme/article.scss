@@ -69,40 +69,30 @@
 
   h1, h2 {
     font-family: manrope, system-ui;
-    font-size: clamp(2.4rem, 6vw, 4.5rem);
-    color: var(--c-titles);
     text-wrap: balance;
     line-height: 1.25;
     font-weight: bolder;
   }
 
-  h2 {
-    font-family: manrope, system-ui;
+  h1 {
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
     color: var(--c-cto);
+
+    &::first-line {
+      color: var(--c-titles);
+    }
+  }
+
+  h2 {
+    font-size: clamp(1.6rem, 3.1vw, 2.3rem);
+    color: var(--c-titles);
   }
 
   h3 {
     font-family: manrope, system-ui;
-    font-size: clamp(1.6rem, 3.1vw, 2.3rem);
-    font-weight: 600;
-    color: var(--c-titles);
-  }
-
-  h4 {
-    font-family: manrope, system-ui;
     font-size: var(--fontsize-default);
     font-weight: 600;
-    color: var(--c-cto);
-
-    &::before {
-      content: '';
-      display: inline-block;
-      width: 24px;
-      height: 3px;
-      background-color: var(--c-cto);
-      transform: translateY(-6px);
-      margin-right: 12px;
-    }
+    color: var(--c-titles);
   }
 
   .section-hero {
@@ -136,11 +126,9 @@
 
     h1 {
       font-weight: 800;
-      color: var(--c-titles);
     }
 
     .hero-subtitle {
-      color: var(--c-cto);
       font-weight: 700;
     }
 
@@ -277,7 +265,7 @@
         padding: 40px 48px;
       }
 
-      h3 {
+      h2 {
         margin: 0 0 4px;
         font-size: var(--card-title-size);
       }
@@ -337,7 +325,7 @@
     .feedback-text {
       padding: var(--card-padding);
 
-      h3 {
+      h2 {
         margin-bottom: 4px;
         font-size: var(--card-title-size);
       }
