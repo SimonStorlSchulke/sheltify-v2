@@ -5,6 +5,7 @@ import { cms } from '@shared/cms/sheltify-access.ts';
 import type { SeoData } from "@shared/types/seo-data";
 import { getImageSrc } from '@shared/cms/cms-image.ts';
 import { isSvgImage } from 'sheltify-lib/image-utils.ts';
+import { absolutePageUrl, siteBaseUrl } from '@shared/cms/site-url.ts';
 
 interface Props {
   seo: SeoData;
@@ -23,6 +24,8 @@ const title = import.meta.env.DEV ? 'DEV ' + pageTitle : pageTitle;
 const description = seo.description?.trim() || (seo.title ? `${seo.title} – ${siteName}` : siteName);
 // images are loaded from the cms, so connect to it early
 const uploadsOrigin = new URL(cms.uploadsUrl).origin;
+// the 404 page is served under any unknown url, so it has no url of its own
+const canonicalUrl = Astro.routePattern === '/404' ? undefined : absolutePageUrl(await siteBaseUrl(), Astro.url.pathname);
 ---
 <!doctype html>
 <html lang="de">
@@ -33,6 +36,7 @@ const uploadsOrigin = new URL(cms.uploadsUrl).origin;
   <link rel="icon" type={faviconType} href={faviconHref}/>
   <meta name="generator" content={Astro.generator}/>
   <title>{title}</title>
+  {canonicalUrl && <link rel="canonical" href={canonicalUrl}/>}
   <meta name="description" content={description}/>
   <meta property="og:title" content={pageTitle}/>
   <meta property="og:description" content={description}/>
