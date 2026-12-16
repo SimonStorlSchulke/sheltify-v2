@@ -359,6 +359,10 @@
   }
 }
 
+.details-header .back {
+  display: none;
+}
+
 .spacer {
   flex: 1;
 }
@@ -404,6 +408,44 @@
     z-index: 200;
     width: auto;
     border-left: none;
+  }
+
+  // looks like the sticky "Zurück" bar of the editors
+  .details-header {
+    min-height: 44px;
+    padding: 0 8px 0 0;
+    gap: 2px;
+    background: $primary-h5;
+    color: $primary-d2;
+    border-bottom: 1px solid $primary-h3;
+
+    .back {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      align-self: stretch;
+      margin-right: 4px;
+      padding: 0 12px;
+      border-radius: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .close {
+      display: none;
+    }
+
+    .delete {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: $alert;
+      color: #fff;
+
+      &:hover {
+        background: $alert-h1;
+      }
+    }
   }
 }
 
