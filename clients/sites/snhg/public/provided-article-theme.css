@@ -117,7 +117,7 @@
 .snhg-footer button.primary,
 .snhg-footer button.paypal {
   background: var(--c-primary);
-  color: var(--c-titles);
+  color: var(--c-text);
 }
 .themable.article button.primary:hover, .themable.article button.paypal:hover,
 .themable.article .article-button.primary:hover,
@@ -155,12 +155,11 @@
 .themable.article button.paypal,
 .themable.article .article-button.paypal,
 .snhg-footer button.paypal {
-  color: #fff;
   padding-left: 48px;
   background: url("/paypal.png") center, linear-gradient(100deg, #5656e9 44px, var(--c-primary) 44px);
   background-size: 32px, 100%;
   background-repeat: no-repeat, repeat;
-  background-position: 8px 4px, 0 0;
+  background-position: 6px 10px, 0 0;
 }
 .themable.article button.paypal img,
 .themable.article .article-button.paypal img,
@@ -306,29 +305,28 @@
 }
 .themable.article h1, .themable.article h2 {
   font-family: manrope, system-ui;
-  font-size: clamp(2.4rem, 6vw, 4.5rem);
-  color: var(--c-titles);
   text-wrap: balance;
   line-height: 1.25;
   font-weight: bolder;
 }
-.themable.article h2 {
-  font-family: manrope, system-ui;
+.themable.article h1 {
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
   color: var(--c-cto);
 }
-.themable.article h3 {
-  font-family: manrope, system-ui;
-  font-size: clamp(1.6rem, 3.1vw, 2.3rem);
-  font-weight: 600;
+.themable.article h1::first-line {
   color: var(--c-titles);
 }
-.themable.article h4 {
+.themable.article h2 {
+  font-size: clamp(1.6rem, 3.1vw, 2.3rem);
+  color: var(--c-titles);
+}
+.themable.article h3 {
   font-family: manrope, system-ui;
   font-size: var(--fontsize-default);
   font-weight: 600;
   color: var(--c-cto);
 }
-.themable.article h4::before {
+.themable.article h3::before {
   content: "";
   display: inline-block;
   width: 24px;
@@ -365,10 +363,8 @@
 }
 .themable.article .section-hero h1 {
   font-weight: 800;
-  color: var(--c-titles);
 }
 .themable.article .section-hero .hero-subtitle {
-  color: var(--c-cto);
   font-weight: 700;
 }
 .themable.article .section-hero .hero-text {
@@ -473,7 +469,7 @@
 .themable.article .section-blogs .blogtile .tile-content {
   padding: 40px 48px;
 }
-.themable.article .section-blogs .blogtile h3 {
+.themable.article .section-blogs .blogtile h2 {
   margin: 0 0 4px;
   font-size: var(--card-title-size);
 }
@@ -520,7 +516,7 @@
 .themable.article .section-home-found-feedback .feedback-text {
   padding: var(--card-padding);
 }
-.themable.article .section-home-found-feedback .feedback-text h3 {
+.themable.article .section-home-found-feedback .feedback-text h2 {
   margin-bottom: 4px;
   font-size: var(--card-title-size);
 }
