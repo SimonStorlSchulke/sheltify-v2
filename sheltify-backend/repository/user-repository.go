@@ -1,6 +1,9 @@
 package repository
 
-import "sheltify-backend/shtypes"
+import (
+	"sheltify-backend/shtypes"
+	"time"
+)
 
 func GetUserByName(name string) (*shtypes.User, error) {
 	var user shtypes.User
@@ -39,6 +42,10 @@ func CreateUser(userName string, email string, hasedPassword string, tenant stri
 		return nil, err
 	}
 	return &user, nil
+}
+
+func SetSessionExpiresAt(userID string, expiresAt time.Time) error {
+	return db.Model(&shtypes.User{}).Where("id = ?", userID).UpdateColumn("session_expires_at", expiresAt).Error
 }
 
 func SaveUser(user *shtypes.User) error {

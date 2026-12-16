@@ -1,4 +1,4 @@
-@if (loaderSv.loadingInfos().size > 0) {
+@if (loaderSv.loadingInfos().size > 0 && !sessionService.reloginOpen()) {
 <div class="loading-overlay">
   <div class="sui loader"></div>
   @for (loader of loaderSv.loadingInfos(); track loader) {

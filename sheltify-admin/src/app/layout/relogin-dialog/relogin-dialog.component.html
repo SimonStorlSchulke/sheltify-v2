@@ -1,0 +1,28 @@
+<form class="relogin-dialog sui flex-y gap-2" (submit)="$event.preventDefault(); submit(passwordInput.value, stayLoggedInInput.checked)">
+  <h3>Sitzung abgelaufen</h3>
+  <p>
+    @if (reason === 'idle' && timeoutMinutes) {
+      Nach {{ timeoutMinutes }} Minuten ohne Aktivität wurde die Sitzung automatisch beendet.
+    } @else {
+      Die Sitzung ist abgelaufen.
+    }
+    Zum Weiterarbeiten erneut einloggen, ungespeicherte Änderungen bleiben erhalten.
+  </p>
+
+  <input type="text" name="username" autocomplete="username" [value]="userName" readonly hidden>
+  <div class="user">Eingeloggt als <strong>{{ userName }}</strong></div>
+  <input id="relogin-password" #passwordInput type="password" name="password" placeholder="Passwort" aria-label="Passwort" autocomplete="current-password">
+  <label class="stay-logged-in">
+    <input #stayLoggedInInput type="checkbox">
+    Angemeldet bleiben
+  </label>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="sui flex-x jc-end gap-2 buttons">
+    <button type="button" class="secondary" (click)="toLoginPage()">Zur Login-Seite</button>
+    <button type="submit" class="primary" [disabled]="busy()">Einloggen</button>
+  </div>
+</form>

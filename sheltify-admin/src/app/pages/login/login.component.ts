@@ -16,8 +16,8 @@ export class LoginComponent {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
-  onLogin(username: string, password: string) {
-    this.authService.login(username, password).subscribe({
+  onLogin(username: string, password: string, stayLoggedIn: boolean) {
+    this.authService.login(username, password, stayLoggedIn).subscribe({
       next: (response) => {
         this.alertService.openToast("Eingeloggt als " + response.Name);
         this.router.navigateByUrl(this.returnUrl());

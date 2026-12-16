@@ -10,6 +10,7 @@ import (
 
 func initRoutes(r *chi.Mux) {
 	r.Post("/admin/api/login", handlers.Login)
+	r.Get("/admin/api/logout", handlers.Logout)
 
 	rPublicApi := chi.NewRouter()
 	rPublicApi.Use(handlers.StripInternalNotes)
@@ -91,7 +92,6 @@ func adminRoutes(r *chi.Mux) {
 	r.Patch("/tags/{id}", handlers.UpdateTagColor)
 	r.Delete("/tags/{id}", handlers.DeleteTag) //Todo make into DeletebyIds like DeleteAnimalsByIds
 
-	r.Get("/logout", handlers.Logout)
 	r.Get("/relogin", handlers.Relogin)
 
 	r.Post("/article", handlers.SaveArticle)

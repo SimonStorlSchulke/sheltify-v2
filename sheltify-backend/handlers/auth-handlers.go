@@ -37,8 +37,9 @@ func Register(w http.ResponseWriter, r *http.Request) {
 func Login(w http.ResponseWriter, r *http.Request) {
 	userName := r.FormValue("username")
 	password := r.FormValue("password")
+	stayLoggedIn := r.FormValue("stayLoggedIn") == "true"
 
-	user := services.Login(w, userName, password)
+	user := services.Login(w, userName, password, stayLoggedIn)
 
 	if user == nil {
 		return
@@ -46,16 +47,13 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	okResponse(w, user)
 }
 
+// Logout also works without a valid session, so it always removes the session cookies.
 func Logout(w http.ResponseWriter, r *http.Request) {
+	user, _ := services.Authorize(r)
 
-	user := services.UserFromRequest(r)
-
-	if user == nil {
-		http.Error(w, "User not found in context", http.StatusUnauthorized)
+	if services.Logout(w, user) != nil {
 		return
 	}
-
-	services.Logout(w, user)
 
 	emptyOkResponse(w)
 }
@@ -67,6 +65,10 @@ func Relogin(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "no logged in user found", http.StatusUnauthorized)
 		return
 	}
+
+	// renews the lifetime of the cookies of a session that stays logged in
+	services.SetSessionCookies(w, user)
+	user.SessionTimeout = services.SessionTimeoutSeconds(user)
 
 	okResponse(w, user)
 }

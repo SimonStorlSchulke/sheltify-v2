@@ -5,9 +5,13 @@
       <h1>Sheltify Editor</h1>
     </div>
 
-    <form class="sui flex-y gap-2" (submit)="$event.preventDefault(); onLogin(userIdInput.value, passwordInput.value)">
+    <form class="sui flex-y gap-2" (submit)="$event.preventDefault(); onLogin(userIdInput.value, passwordInput.value, stayLoggedInInput.checked)">
       <input id="username" #userIdInput type="text" placeholder="Nutzername" aria-label="Nutzername" autocomplete="username">
       <input id="password" #passwordInput type="password" placeholder="Passwort" aria-label="Passwort" autocomplete="current-password">
+      <label class="stay-logged-in">
+        <input id="stayLoggedIn" #stayLoggedInInput type="checkbox">
+        Angemeldet bleiben
+      </label>
       <button id="login" type="submit" class="button primary">Einloggen</button>
     </form>
   </div>

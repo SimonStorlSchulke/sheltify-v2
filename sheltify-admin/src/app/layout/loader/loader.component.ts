@@ -1,5 +1,6 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { LoaderService } from '@app/layout/loader/loader.service';
+import { SessionService } from '@app/services/session.service';
 
 @Component({
   selector: 'app-loader',
@@ -10,4 +11,5 @@ import { LoaderService } from '@app/layout/loader/loader.service';
 })
 export class LoaderComponent {
   loaderSv = inject(LoaderService);
+  sessionService = inject(SessionService);
 }

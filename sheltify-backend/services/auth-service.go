@@ -14,6 +14,15 @@ import (
 
 const BCRYPT_COST = 10
 
+// SessionIdleTimeout ends a session that is not kept logged in after this much inactivity.
+const SessionIdleTimeout = 60 * time.Minute
+
+// Extending a session writes to the database, so it is only done once this much of the timeout has passed.
+const sessionExtendInterval = time.Minute
+
+// Browsers cap the lifetime of cookies at 400 days.
+const persistentCookieMaxAge = 400 * 24 * time.Hour
+
 func RegisterUser(w http.ResponseWriter, userName string, email string, password string, tenant string, role string) *shtypes.User {
 	if len(userName) < 3 || len(password) < 8 {
 		err := http.StatusNotAcceptable
@@ -44,7 +53,7 @@ func RegisterUser(w http.ResponseWriter, userName string, email string, password
 	return user
 }
 
-func Login(w http.ResponseWriter, userName string, password string) *shtypes.User {
+func Login(w http.ResponseWriter, userName string, password string, stayLoggedIn bool) *shtypes.User {
 	user, err := repository.GetUserByName(userName)
 
 	if err != nil || !CheckPassword(user.HashedPassword, password) {
@@ -55,12 +64,13 @@ func Login(w http.ResponseWriter, userName string, password string) *shtypes.Use
 	sessionToken := GenerateToken(32)
 	csrfToken := GenerateToken(32)
 
-	Set24hCookie(w, "user_name", user.Name, false)
-	Set24hCookie(w, "session_token", sessionToken, true)
-	Set24hCookie(w, "csrf_token", csrfToken, false)
-
 	user.SessionToken = &sessionToken
 	user.CsrfToken = &csrfToken
+	user.SessionExpiresAt = nil
+	if !stayLoggedIn {
+		expiresAt := time.Now().Add(SessionIdleTimeout)
+		user.SessionExpiresAt = &expiresAt
+	}
 
 	err = repository.SaveUser(user)
 	if err != nil {
@@ -68,22 +78,48 @@ func Login(w http.ResponseWriter, userName string, password string) *shtypes.Use
 		return nil
 	}
 
+	SetSessionCookies(w, user)
+	user.SessionTimeout = SessionTimeoutSeconds(user)
+
 	//Don't include tokens in response!
 	user.SessionToken = nil
 	user.CsrfToken = nil
 	return user
 }
 
+// SetSessionCookies sets the cookies of the user's current session. A session that stays logged in gets
+// cookies that outlast the browser, all others get cookies that end with the browser session.
+func SetSessionCookies(w http.ResponseWriter, user *shtypes.User) {
+	if user.SessionToken == nil || user.CsrfToken == nil {
+		return
+	}
+	persistent := user.SessionExpiresAt == nil
+	setCookie(w, "user_name", user.Name, false, persistent)
+	setCookie(w, "session_token", *user.SessionToken, true, persistent)
+	setCookie(w, "csrf_token", *user.CsrfToken, false, persistent)
+}
+
+func SessionTimeoutSeconds(user *shtypes.User) int {
+	if user.SessionExpiresAt == nil {
+		return 0
+	}
+	return int(SessionIdleTimeout.Seconds())
+}
+
 func Logout(w http.ResponseWriter, user *shtypes.User) error {
-	user, err := repository.GetUserByName(user.Name)
 	ClearCookie(w, "user_name", false)
 	ClearCookie(w, "session_token", true)
 	ClearCookie(w, "csrf_token", false)
 
+	if user == nil {
+		return nil
+	}
+
 	user.SessionToken = nil
 	user.CsrfToken = nil
+	user.SessionExpiresAt = nil
 
-	err = repository.SaveUser(user)
+	err := repository.SaveUser(user)
 	if err != nil {
 		http.Error(w, "logout failed", http.StatusInternalServerError)
 		return err
@@ -108,15 +144,17 @@ func GenerateToken(length int) string {
 	return base64.URLEncoding.EncodeToString(bytes)
 }
 
-func Set24hCookie(w http.ResponseWriter, name string, value string, httpOnly bool) {
-	log.Println("Set Cookie" + value)
-	http.SetCookie(w, &http.Cookie{
+func setCookie(w http.ResponseWriter, name string, value string, httpOnly bool, persistent bool) {
+	cookie := &http.Cookie{
 		Name:     name,
 		Value:    value,
 		Path:     "/",
-		Expires:  time.Now().Add(72 * time.Hour),
 		HttpOnly: httpOnly,
-	})
+	}
+	if persistent {
+		cookie.MaxAge = int(persistentCookieMaxAge.Seconds())
+	}
+	http.SetCookie(w, cookie)
 }
 
 func ClearCookie(w http.ResponseWriter, name string, httpOnly bool) {
@@ -135,12 +173,13 @@ func Authorize(r *http.Request) (*shtypes.User, error) {
 		return nil, AuthError
 	}
 	sessionToken, err := r.Cookie("session_token")
-	r.Header.Get("Authorization")
+	if err != nil || sessionToken.Value == "" {
+		return nil, AuthError
+	}
 
 	//TODO send from frontend and get csfr token here from request header instead
 	csfrToken, err := r.Cookie("csrf_token")
-
-	if err != nil || sessionToken.Value == "" || csfrToken.Value == "" {
+	if err != nil || csfrToken.Value == "" {
 		return nil, AuthError
 	}
 
@@ -150,6 +189,19 @@ func Authorize(r *http.Request) (*shtypes.User, error) {
 		user.SessionToken == nil || *user.SessionToken != sessionToken.Value ||
 		user.CsrfToken == nil || *user.CsrfToken != csfrToken.Value {
 		return nil, AuthError
+	}
+
+	if user.SessionExpiresAt != nil {
+		now := time.Now()
+		if now.After(*user.SessionExpiresAt) {
+			return nil, AuthError
+		}
+		if user.SessionExpiresAt.Sub(now) < SessionIdleTimeout-sessionExtendInterval {
+			expiresAt := now.Add(SessionIdleTimeout)
+			if err := repository.SetSessionExpiresAt(user.ID, expiresAt); err == nil {
+				user.SessionExpiresAt = &expiresAt
+			}
+		}
 	}
 	return user, nil
 }
