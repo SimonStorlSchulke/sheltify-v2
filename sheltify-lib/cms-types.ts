@@ -166,6 +166,8 @@ export type CmsTenantConfiguration = CmsType & {
   LogoSmall?: CmsImage;
   FaviconID?: string;
   Favicon?: CmsImage;
+  ShareImageID?: string;
+  ShareImage?: CmsImage;
   LastBuild?: SqlNullTime;
   NeedsRebuild: boolean;
   LastContentChange?: SqlNullTime;

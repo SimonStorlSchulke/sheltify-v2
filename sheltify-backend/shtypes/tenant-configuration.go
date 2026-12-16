@@ -36,6 +36,8 @@ type TenantConfiguration struct {
 	LogoSmallID               *string
 	Favicon                   *MediaFile `gorm:"->"` // browser tab icon of the website
 	FaviconID                 *string
+	ShareImage                *MediaFile `gorm:"->"` // preview image of shared links to pages without an image of their own
+	ShareImageID              *string
 	AnimalFeatureWhere        bool
 	AnimalFeaturePatrons      bool
 	AnimalFeatureRace         bool

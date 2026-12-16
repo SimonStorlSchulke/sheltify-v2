@@ -1,5 +1,6 @@
 ---
 import { cms } from '@shared/cms/sheltify-access.ts';
+import { pageSeo } from '@shared/cms/seo.ts';
 import Page from '@shared/components/Page.astro';
 import MftLayout from '../layouts/MftLayout.astro';
 
@@ -7,7 +8,7 @@ export async function getStaticPaths() {
   return cms.getStaticPathsPages();
 }
 const { path = '' } = Astro.params;
-const seo = await cms.getSeoByPath(path ?? '');
+const seo = await pageSeo(path ?? '');
 ---
 
 <MftLayout seo={seo}>

@@ -3,40 +3,16 @@
   import SvgIcon from 'article-renderer/components/shared/SvgIcon.svelte';
   import { getImageSrc } from '@shared/cms/cms-image.ts';
   import type { CmsAnimal } from 'sheltify-lib/cms-types.ts';
-  import { animalChapterAnchor, hasStatus, isLookingForPatrons } from 'sheltify-lib/animal-util.ts';
+  import { animalAgeText, animalChapterAnchor, hasStatus, isLookingForPatrons } from 'sheltify-lib/animal-util.ts';
 
   let {animal, compact = false}: { animal: CmsAnimal, compact?: boolean } = $props();
 
   let lightBox: LightBox;
-  function getAgeString(animal: CmsAnimal): string {
-    if (!animal.Birthday?.Valid) return 'Unbekannt';
-    const birthDate = new Date(animal.Birthday.Time!);
-    const today = new Date();
-    let months: number = monthDiff(birthDate, today);
-
-    if (months < 12) {
-      return `ca. ${months} Monate`;
-    }
-
-    const yearsRounded = Math.round((months / 12) * 2) / 2;
-    const yearsString = yearsRounded.toString().replace('.5', ' ½');
-    return yearsString == '1'
-      ? `ca. ${yearsString} Jahr`
-      : `ca. ${yearsString} Jahre`;
-  }
-
-  function monthDiff(d1: Date, d2: Date): number {
-    let months;
-    months = (d2.getFullYear() - d1.getFullYear()) * 12;
-    months -= d1.getMonth();
-    months += d2.getMonth();
-    return months <= 0 ? 0 : months;
-  }
 
   const genderLabels: Record<string, string> = {male: 'männlich', female: 'weiblich'};
 
   let chips = $derived([
-    animal.Birthday?.Valid ? getAgeString(animal) : '',
+    animalAgeText(animal),
     animal.Race,
     animal.ShoulderHeightCm ? `ca. ${animal.ShoulderHeightCm} cm` : '',
     animal.WeightKg ? `ca. ${animal.WeightKg} kg` : '',

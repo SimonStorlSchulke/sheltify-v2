@@ -4,6 +4,7 @@
 // Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 
 import { cms } from '@shared/cms/sheltify-access.ts';
+import { pageSeo } from '@shared/cms/seo.ts';
 import Page from '@shared/components/Page.astro';
 import AnimateArticle from '@shared/interactive/AnimateArticle.astro';
 import TestLayout from '../layouts/TestLayout.astro';
@@ -13,7 +14,7 @@ export async function getStaticPaths() {
 }
 
 const { path = '' } = Astro.params;
-const seo = await cms.getSeoByPath(path ?? '');
+const seo = await pageSeo(path ?? '');
 
 ---
 

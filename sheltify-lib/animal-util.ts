@@ -29,6 +29,33 @@ export function isLookingForPatrons(animal: CmsAnimal, now = new Date()): boolea
   return !stati.some(status => statiWithoutPatronSearch.includes(status));
 }
 
+/** Rounded age as shown in the animal profile, e.g. "ca. 7 Monate" or "ca. 2 ½ Jahre". Empty without a birthday. */
+export function animalAgeText(animal: CmsAnimal, now = new Date()): string {
+  if (!animal.Birthday?.Valid || !animal.Birthday.Time) return '';
+  const birthDate = new Date(animal.Birthday.Time);
+  const months = Math.max(0, (now.getFullYear() - birthDate.getFullYear()) * 12 - birthDate.getMonth() + now.getMonth());
+
+  if (months < 12) {
+    return `ca. ${months} Monate`;
+  }
+
+  const yearsRounded = Math.round((months / 12) * 2) / 2;
+  const yearsString = yearsRounded.toString().replace('.5', ' ½');
+  return yearsString == '1' ? `ca. ${yearsString} Jahr` : `ca. ${yearsString} Jahre`;
+}
+
+const genderLabelsByKind: Record<string, Record<'male' | 'female', string>> = {
+  Hund: { female: 'Hündin', male: 'Rüde' },
+  Katze: { female: 'Katze', male: 'Kater' },
+};
+
+/** "Hündin", "Kater", or "weiblich"/"männlich" for animal kinds without own words. Empty without a gender. */
+export function animalGenderLabel(animal: CmsAnimal, defaultAnimalKind = ''): string {
+  if (!animal.Gender) return '';
+  const labels = genderLabelsByKind[animal.AnimalKind || defaultAnimalKind] ?? { female: 'weiblich', male: 'männlich' };
+  return labels[animal.Gender];
+}
+
 export function removeDuplicateAnimalsByArticleId(animals: CmsAnimal[]): CmsAnimal[] {
   const seen = new Set<string | number>();
 

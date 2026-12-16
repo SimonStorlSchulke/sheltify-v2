@@ -2,7 +2,7 @@
 import "../../../sheltify-lib/sui/_index.scss";
 import "@shared/styling/reset.scss"
 import { cms } from '@shared/cms/sheltify-access.ts';
-import type { SeoData } from "@shared/types/seo-data";
+import type { SeoData, StructuredData } from "@shared/types/seo-data";
 import { getImageSrc } from '@shared/cms/cms-image.ts';
 import { isSvgImage } from 'sheltify-lib/image-utils.ts';
 import { absolutePageUrl, siteBaseUrl } from '@shared/cms/site-url.ts';
@@ -25,7 +25,10 @@ const description = seo.description?.trim() || (seo.title ? `${seo.title} – ${
 // images are loaded from the cms, so connect to it early
 const uploadsOrigin = new URL(cms.uploadsUrl).origin;
 // the 404 page is served under any unknown url, so it has no url of its own
-const canonicalUrl = Astro.routePattern === '/404' ? undefined : absolutePageUrl(await siteBaseUrl(), Astro.url.pathname);
+const canonicalUrl = Astro.routePattern === '/404' ? undefined : absolutePageUrl(await siteBaseUrl(), seo.path ?? Astro.url.pathname);
+const shareImage = [seo.image, tenantConfig.ShareImage].find(image => image && !image.NonImage && !isSvgImage(image));
+// "<" would end the script element early
+const jsonLd = (data: StructuredData) => JSON.stringify(data).replace(/</g, '\\u003c');
 ---
 <!doctype html>
 <html lang="de">
@@ -38,9 +41,16 @@ const canonicalUrl = Astro.routePattern === '/404' ? undefined : absolutePageUrl
   <title>{title}</title>
   {canonicalUrl && <link rel="canonical" href={canonicalUrl}/>}
   <meta name="description" content={description}/>
+  <meta property="og:type" content={seo.type ?? 'website'}/>
+  <meta property="og:site_name" content={siteName}/>
+  <meta property="og:locale" content="de_DE"/>
+  {canonicalUrl && <meta property="og:url" content={canonicalUrl}/>}
   <meta property="og:title" content={pageTitle}/>
   <meta property="og:description" content={description}/>
-  {seo.imageUrl && <meta property="og:image" content={seo.imageUrl}/>}
+  {shareImage && <meta property="og:image" content={getImageSrc(shareImage, 'large')}/>}
+  {shareImage && <meta property="og:image:alt" content={shareImage.Description || shareImage.Title || pageTitle}/>}
+  <meta name="twitter:card" content={shareImage ? 'summary_large_image' : 'summary'}/>
+  {seo.structuredData?.map(data => <script type="application/ld+json" set:html={jsonLd(data)}/>)}
 </head>
 <body>
 <slot/>

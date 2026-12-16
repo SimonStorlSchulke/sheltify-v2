@@ -272,7 +272,7 @@ func findUsedMediaIDs(tenant string) (map[string]struct{}, error) {
 		SELECT id FROM (
 			SELECT portrait_id::text AS id FROM animals WHERE tenant_id = @tenant
 			UNION SELECT portrait_id::text FROM team_members
-			UNION SELECT unnest(ARRAY[logo_header_id::text, logo_small_id::text, favicon_id::text]) FROM tenant_configurations WHERE tenant_id = @tenant
+			UNION SELECT unnest(ARRAY[logo_header_id::text, logo_small_id::text, favicon_id::text, share_image_id::text]) FROM tenant_configurations WHERE tenant_id = @tenant
 			UNION SELECT thumbnail_id::text FROM blog_entries WHERE tenant_id = @tenant
 		) linked WHERE id IS NOT NULL`, sql.Named("tenant", tenant)).
 		Scan(&linkedIDs).Error

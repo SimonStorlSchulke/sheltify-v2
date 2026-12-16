@@ -103,6 +103,11 @@ func SaveTenantConfiguration(w http.ResponseWriter, r *http.Request) {
 	} else {
 		config.FaviconID = nil
 	}
+	if config.ShareImage != nil {
+		config.ShareImageID = &config.ShareImage.ID
+	} else {
+		config.ShareImageID = nil
+	}
 
 	if repository.SaveTenantConfiguration(config) != nil {
 		internalServerErrorResponse(w, r, "Could not save tenant configuration")

@@ -21,6 +21,10 @@
             [cropped]="true" label="Favicon" idName="favicon" [(twoWayModel)]="options.Favicon"
             explanation="Kleines, quadratisches Symbol, das im Browser-Tab und in Lesezeichen angezeigt wird. Am besten eignet sich ein SVG oder ein quadratisches Bild."
           />
+          <app-image-picker-single
+            label="Vorschaubild für geteilte Links" idName="share-image" [(twoWayModel)]="options.ShareImage"
+            explanation="Wird angezeigt, wenn ein Link zur Website z.B. auf Facebook oder WhatsApp geteilt wird und die Seite kein eigenes Bild hat. Tierseiten zeigen das Hauptfoto des Tieres, Blogbeiträge ihr Vorschaubild. Am besten eignet sich ein Querformat-Foto (ca. 1200 × 630 Pixel)."
+          />
         </div>
         <div class="sui flex-y gap-2 grow-1">
           <app-text-input class="sui grow-1" idName="name" label="Name" [(twoWayModel)]="options.Name"/>

@@ -1,5 +1,6 @@
 ---
 import { cms } from '@shared/cms/sheltify-access.ts';
+import { blogSeo } from '@shared/cms/seo.ts';
 import Article from '@shared/components/Article.astro';
 import AnimateArticle from '@shared/interactive/AnimateArticle.astro';
 import MftLayout from '../../layouts/MftLayout.astro';
@@ -10,9 +11,10 @@ export async function getStaticPaths() {
 
 const {title} = Astro.params;
 const blogEntry = await cms.getBlogEntrybyTitle(cms.decodeTitle(title));
+const seo = await blogSeo(blogEntry);
 ---
 
-<MftLayout seo={{ title: blogEntry.Title }}>
+<MftLayout seo={seo}>
   {
     blogEntry.Article ?
       <Article article={blogEntry.Article} title={blogEntry.Title} /> :

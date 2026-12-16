@@ -1,5 +1,6 @@
 ---
 import { cms } from '@shared/cms/sheltify-access.ts';
+import { animalSeo } from '@shared/cms/seo.ts';
 import AnimalArticle from '@shared/components/AnimalArticle.astro';
 import SnhgLayout from '../../layouts/SnhgLayout.astro';
 
@@ -8,9 +9,9 @@ export async function getStaticPaths() {
 }
 
 const { animals } = Astro.props;
-const title = animals.map(animal => animal.Name).join(', ');
+const seo = await animalSeo(animals);
 ---
 
-<SnhgLayout seo={{ title }}>
+<SnhgLayout seo={seo}>
   <AnimalArticle animals={animals}/>
 </SnhgLayout>
