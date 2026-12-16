@@ -2,6 +2,7 @@
 import { cms } from "@shared/cms/sheltify-access.ts";
 import { getImageSrc } from '@shared/cms/cms-image.ts';
 import type { CmsAnimal } from 'sheltify-lib/cms-types';
+import { getImageDimensions } from 'sheltify-lib/image-utils';
 import { isLookingForPatrons } from 'sheltify-lib/animal-util';
 import Article from "./Article.astro";
 import AnimalCV from './svelte-parts/AnimalCV.svelte'
@@ -39,7 +40,7 @@ const applyQuestion = ctaAnimals.length > 1
           {visibleAnimals.map(animal => (
             <a class="cv-overview-item" href={`#tier-${animal.ID}`}>
               {animal.Portrait
-                ? <img src={getImageSrc(animal.Portrait, 'thumbnail')} alt="" loading="lazy">
+                ? <img src={getImageSrc(animal.Portrait, 'thumbnail')} {...getImageDimensions(animal.Portrait, 'thumbnail')} alt="" loading="lazy">
                 : <span class="cv-overview-placeholder"></span>}
               <span>{animal.Name}</span>
             </a>

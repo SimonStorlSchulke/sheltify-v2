@@ -2,6 +2,7 @@
 import { getImageSrc } from '@shared/cms/cms-image.ts';
 import { cms } from '@shared/cms/sheltify-access';
 import type { CmsImage, CmsImagesSize } from 'sheltify-lib/cms-types.ts';
+import { getImageDimensions } from 'sheltify-lib/image-utils.ts';
 interface Props {
   img: CmsImage,
   size: CmsImagesSize,
@@ -19,10 +20,11 @@ if(refetch) {
 }
 
 const style = `object-fit: ${contain ? 'contain' : 'cover'}; object-position: ${(img.FocusX * 100).toFixed(2)}% ${(img.FocusY * 100).toFixed(2)}%;` + (cssStyle ? ` ${cssStyle}` : '');
+const dimensions = getImageDimensions(img, size);
 
 ---
 
-<img data-id={img.ID} data-description={img.Description} data-title={img.Title} style={style} class={cssClass} src={getImageSrc(img, size)} alt={img.Description || img.Title} />
+<img data-id={img.ID} data-description={img.Description} data-title={img.Title} style={style} class={cssClass} src={getImageSrc(img, size)} width={dimensions?.width} height={dimensions?.height} alt={img.Description || img.Title} />
 
 <style lang="scss">
   img {

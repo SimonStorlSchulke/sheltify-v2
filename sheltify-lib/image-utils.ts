@@ -34,6 +34,26 @@ export function getImagePath(image: CmsImage, requestedSize: CmsImagesSize): str
   return isNaN(version) ? fileName : `${fileName}?v=${version}`;
 }
 
+/** Width each size is scaled to on upload; smaller images keep their width in their largest size. */
+export const imageSizeWidths: Record<CmsImagesSize, number> = {
+  thumbnail: 150,
+  small: 320,
+  medium: 640,
+  large: 1280,
+  xlarge: 1920,
+};
+
+/**
+ * Pixel size of the file getImagePath returns for this size, for the width and height attributes
+ * that let browsers reserve the space of an image before it is loaded. Undefined if the size is unknown.
+ */
+export function getImageDimensions(image: CmsImage, requestedSize: CmsImagesSize): { width: number, height: number } | undefined {
+  if (!image.Width || !image.Height) return undefined;
+  if (isSvgImage(image)) return { width: image.Width, height: image.Height };
+  const width = Math.min(imageSizeWidths[getLargestAvailableImageSize(requestedSize, image)], image.Width);
+  return { width, height: Math.ceil(width * image.Height / image.Width) };
+}
+
 export function getLargestAvailableImageSize(requestedSize: CmsImagesSize, image: CmsImage): CmsImagesSize {
   const sizeOrder: CmsImagesSize[] = ['thumbnail', 'small', 'medium', 'large', 'xlarge'];
 

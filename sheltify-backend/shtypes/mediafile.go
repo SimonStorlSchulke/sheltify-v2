@@ -21,6 +21,8 @@ type MediaFile struct {
 	TaggedAnimals        []*Animal `gorm:"many2many:media_file_animals;constraint:OnDelete:CASCADE;"`
 	RotationSteps        int8      // 0-3, each step is 90 degrees clockwise
 	KeepUnused           bool      // excluded from the search for unused media files
+	Width                int       // pixel size of the largest stored file, 0 if unknown (non-images, unreadable files)
+	Height               int
 }
 
 func (m *MediaFile) Validate() string {

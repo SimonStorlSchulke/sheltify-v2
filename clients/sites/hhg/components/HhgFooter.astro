@@ -11,7 +11,7 @@ const hasDonation = !!config.IBAN?.trim() || !!config.LinkPaypal;
 <div data-pagefind-ignore class="hhg-footer themable article">
   <div class="sui wrapper flex-y gap-4 ai-center py-4">
     <div class="sui flex-x jc-center wrap gap-4">
-      <img class="logo" alt="hhg-logo" src="/herzenshunde_weiß.svg">
+      <img class="logo" alt="hhg-logo" src="/herzenshunde_weiß.svg" width="253" height="262">
       <div>
         <h2>Kontakt</h2>
         {config.Name}
@@ -42,7 +42,7 @@ const hasDonation = !!config.IBAN?.trim() || !!config.LinkPaypal;
         }
 
       </div>
-      <img class="logo" alt="Siegel §11 Tierschutzgesetz" src="/siegel-paragraph.png">
+      <img class="logo" alt="Siegel §11 Tierschutzgesetz" src="/siegel-paragraph.png" width="369" height="453">
       {hasDonation &&
         <div>
           <h2>Spendenkonto</h2>
@@ -54,7 +54,7 @@ const hasDonation = !!config.IBAN?.trim() || !!config.LinkPaypal;
             <a href={config.LinkPaypal} target="_blank" rel="noopener">
               <button class="sui flex-x gap-4 ai-center paypal">
                 <span>Jetzt Spenden</span>
-                <img alt="paypal logo" aria-hidden="true" src="/paypal.png">
+                <img alt="paypal logo" aria-hidden="true" src="/paypal.png" width="190" height="190">
               </button>
             </a>
           }

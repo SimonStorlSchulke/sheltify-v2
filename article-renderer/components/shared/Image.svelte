@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { CmsImage, CmsImagesSize } from 'sheltify-lib/cms-types';
+  import { getImageDimensions } from 'sheltify-lib/image-utils';
   import { getImageSrc } from '../../util';
 
   interface Props {
@@ -18,10 +19,11 @@
     `object-fit: ${contain ? 'contain' : 'cover'}; object-position: ${(img.FocusX * 100).toFixed(2)}% ${(img.FocusY * 100).toFixed(2)}%;` + (cssStyle ? ` ${cssStyle}` : '')
     : ''
 
+  const dimensions = $derived(img && getImageDimensions(img, size));
 </script>
 
 {#if img}
-  <img style={style} class={cssClass} {loading} {fetchpriority} src={getImageSrc(img, size)} alt={img.Description || img.Title} />
+  <img style={style} class={cssClass} {loading} {fetchpriority} src={getImageSrc(img, size)} width={dimensions?.width} height={dimensions?.height} alt={img.Description || img.Title} />
   {:else}
   <div>Bild nicht gefunden</div>
 {/if}

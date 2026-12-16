@@ -17,6 +17,20 @@ func CreateMediaFileMeta(media *shtypes.MediaFile) error {
 	return nil
 }
 
+// UpdateMediaFileSize sets only the size, so it neither overwrites concurrent changes nor counts as an edit (UpdatedAt).
+func UpdateMediaFileSize(id string, width int, height int) error {
+	return db.Model(&shtypes.MediaFile{}).Where("id = ?", id).UpdateColumns(map[string]interface{}{"width": width, "height": height}).Error
+}
+
+func GetImagesWithoutSize() ([]*shtypes.MediaFile, error) {
+	var media []*shtypes.MediaFile
+	// non_image is NULL for media files created before the column existed
+	if err := db.Where("non_image IS NOT TRUE AND (width = 0 OR width IS NULL)").Find(&media).Error; err != nil {
+		return nil, err
+	}
+	return media, nil
+}
+
 func GetMediaFileMetaById(id string) (*shtypes.MediaFile, error) {
 
 	var mediaFile shtypes.MediaFile

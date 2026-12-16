@@ -6,6 +6,7 @@
 />
 
 <script lang="ts">
+  import { getImageDimensions } from 'sheltify-lib/image-utils';
   import { getImageSrc } from '../../../util';
   import { getPropValue } from '../special-section-utils';
   import type { SectionSpecial } from "sheltify-lib/article-types";
@@ -20,7 +21,7 @@
 </script>
 
 <div class="sponsor sui flex-x">
-  <img src={getImageSrc(logo, 'medium')} alt={name} class="logo" />
+  <img src={getImageSrc(logo, 'medium')} {...getImageDimensions(logo, 'medium') ?? {}} alt={name} class="logo" />
   <div class="sui px-2 py-1">
     <b>{name}</b>
     <br>

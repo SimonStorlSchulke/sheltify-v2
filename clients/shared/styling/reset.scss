@@ -39,3 +39,10 @@ a {
   text-decoration: none;
   color: inherit;
 }
+
+// width and height attributes only reserve the aspect ratio of images before they are loaded;
+// the css of each image decides its size, also if it only sets the height (e.g. logos)
+:where(img[width][height]) {
+  width: auto;
+  height: auto;
+}

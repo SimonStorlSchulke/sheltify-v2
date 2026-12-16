@@ -28,5 +28,6 @@ func main() {
 
 	services.InitMailDialer()
 	handlers.StartAutoBuild()
+	go services.BackfillImageSizes()
 	http.ListenAndServe(":3000", r)
 }

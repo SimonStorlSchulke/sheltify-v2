@@ -209,6 +209,11 @@
       max-height: var(--image-single-size);
     }
 
+    // the component sets the width of the image when its size is known (see singleImageStyle)
+    .image-item.sized img {
+      width: 100%;
+    }
+
     &.small { --image-single-size: 320px; }
     &.medium { --image-single-size: 480px; }
     &.large { --image-single-size: 640px; }

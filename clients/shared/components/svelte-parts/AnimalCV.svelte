@@ -3,6 +3,7 @@
   import SvgIcon from 'article-renderer/components/shared/SvgIcon.svelte';
   import { getImageSrc } from '@shared/cms/cms-image.ts';
   import type { CmsAnimal } from 'sheltify-lib/cms-types.ts';
+  import { getImageDimensions } from 'sheltify-lib/image-utils.ts';
   import { animalAgeText, animalChapterAnchor, hasStatus, isLookingForPatrons } from 'sheltify-lib/animal-util.ts';
 
   let {animal, compact = false}: { animal: CmsAnimal, compact?: boolean } = $props();
@@ -31,7 +32,7 @@
 
 <article class="themable cv" class:compact id="tier-{animal.ID}">
   {#if animal.Portrait}
-    <img onclick={() =>  lightBox.open(0)} class="cv-img" loading="lazy" alt={animal.Name} src={getImageSrc(animal.Portrait, 'large')}>
+    <img onclick={() =>  lightBox.open(0)} class="cv-img" loading="lazy" alt={animal.Name} src={getImageSrc(animal.Portrait, 'large')} {...getImageDimensions(animal.Portrait, 'large') ?? {}}>
   {/if}
   <div class="cv-body">
     <div class="cv-content">

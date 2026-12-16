@@ -10,6 +10,7 @@
   import type { SectionImages } from 'sheltify-lib/article-types';
   import type { CmsImage, CmsImagesSize } from 'sheltify-lib/cms-types';
   import { linkTargetAttributes } from 'sheltify-lib/link-targets';
+  import { getImageDimensions } from 'sheltify-lib/image-utils';
   import { getImageSrc } from '../util';
   import { onMount } from "svelte";
 
@@ -27,16 +28,35 @@
   const imageSize = $derived<CmsImagesSize>(size() === 'full' ? 'xlarge' : size());
 
   /**
-   * Aspect ratios (width / height) by image ID. They are not stored in the CMS, so they
-   * are read from the loaded images; until then fallbackRatio is assumed.
+   * Aspect ratios (width / height) by image ID of images without a stored size (e.g. older copies
+   * saved in the article). They are read from the loaded images; until then fallbackRatio is assumed.
    */
   let ratios: Record<string, number> = $state({});
   const fallbackRatio = 4 / 3;
 
+  function imageRatio(image: CmsImage): number {
+    return image.Width && image.Height ? image.Width / image.Height : ratios[image.ID] ?? fallbackRatio;
+  }
+
+  /** width and height attributes, so browsers reserve the space of the images before they are loaded */
+  function dimensions(image: CmsImage, size: CmsImagesSize) {
+    return getImageDimensions(image, size) ?? {};
+  }
+
+  /**
+   * The "single" layout shows the image at its own size, at most as large as the square box of its size.
+   * With a known size, that width is set before the image is loaded.
+   */
+  function singleImageStyle(image: CmsImage): string | undefined {
+    const size = getImageDimensions(image, imageSize);
+    if (!size || section.Content.Size === 'full') return undefined;
+    return `width: min(100%, ${size.width}px, calc(var(--image-single-size) * ${size.width / size.height}));`;
+  }
+
   type FlowItem = { image: CmsImage, index: number, ratio: number };
 
   const flowItems = $derived(images().map((image, index): FlowItem => (
-    { image, index, ratio: ratios[image.ID] ?? fallbackRatio }
+    { image, index, ratio: imageRatio(image) }
   )));
 
   function measureRatio(node: HTMLImageElement, id: string) {
@@ -204,6 +224,7 @@
       onclick={() => openLightBox(item.index)}
       loading="lazy"
       src={getImageSrc(item.image, imageSize)}
+      {...dimensions(item.image, imageSize)}
       alt={item.image.Description || item.image.Title}
       use:measureRatio={item.image.ID}
     />
@@ -227,6 +248,7 @@
               alt={image.Description || image.Title}
               loading={galleryLoading(index)}
               src={getImageSrc(image, 'large')} onclick={() => openLightBox(index)}
+              {...dimensions(image, 'large')}
             />
             {@render caption(image)}
           </figure>
@@ -272,6 +294,7 @@
             onclick={() => openLightBox(index)}
             loading="lazy"
             src={getImageSrc(image, imageSize)}
+            {...dimensions(image, imageSize)}
             alt={image.Description || image.Title}
           />
           {@render caption(image)}
@@ -309,6 +332,7 @@
             onclick={() => openLightBox(index)}
             loading="lazy"
             src={getImageSrc(image, imageSize)}
+            {...dimensions(image, imageSize)}
             alt={image.Description || image.Title}
             use:measureRatio={image.ID}
           />
@@ -319,12 +343,13 @@
   </div>
 {:else}
   <div class={`image-single count-${images().length} ${layout()} ${size()}`}>
-    <figure class="image-item">
+    <figure class="image-item" class:sized={!!singleImageStyle(images()[0])} style={singleImageStyle(images()[0])}>
       {#if section.Content.Link}
         <a href={section.Content.Link} {...linkTargetAttributes(section.Content.Link)}>
           <img
             loading="lazy"
             src={getImageSrc(images()[0], imageSize)}
+            {...dimensions(images()[0], imageSize)}
             alt={images()[0].Description || images()[0].Title}
           />
         </a>
@@ -334,6 +359,7 @@
           onclick={() => openLightBox(0)}
           loading="lazy"
           src={getImageSrc(images()[0], imageSize)}
+          {...dimensions(images()[0], imageSize)}
           alt={images()[0].Description || images()[0].Title}
         />
       {/if}

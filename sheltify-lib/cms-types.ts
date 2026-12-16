@@ -135,6 +135,9 @@ export type CmsImage = CmsType & {
   RotationSteps: 0 | 1 | 2 | 3; // each step is 90 degrees clockwise
   /** Excluded from the search for unused media files. */
   KeepUnused?: boolean;
+  /** Pixel size of the largest stored file (webp, or the viewBox of an svg). Missing or 0 if unknown. */
+  Width?: number;
+  Height?: number;
 };
 
 export type CmsTag = CmsType & {

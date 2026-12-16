@@ -1,18 +1,12 @@
 import { Service } from '@angular/core';
-import { isSvgFileName } from 'sheltify-lib/image-utils';
+import { imageSizeWidths, isSvgFileName } from 'sheltify-lib/image-utils';
 
 const WEBP_QUALITY = 0.85;
 
 @Service()
 export class ImageConverterService {
 
-  private sizes: [string, number][] = [
-    ["thumbnail", 150],
-    ["small", 320],
-    ["medium", 640],
-    ["large", 1280],
-    ["xlarge", 1920],
-  ];
+  private sizes = Object.entries(imageSizeWidths);
 
   /** Files to upload for an image: svgs are uploaded unconverted, other images as scaled webps */
   async prepareUpload(image: File, keepFullResolution = false): Promise<{size: string, blob: Blob}[]> {

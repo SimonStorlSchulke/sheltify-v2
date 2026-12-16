@@ -289,6 +289,11 @@ func UploadScaledWebps(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+
+	services.SetStoredImageSize(&entity)
+	if err = repository.UpdateMediaFileSize(uuid, entity.Width, entity.Height); err != nil {
+		fmt.Println("could not store the image size:", err)
+	}
 	logger.Created(r, uuid)
 	createdResponse(w, entity)
 }
@@ -359,6 +364,7 @@ func ReplaceWebps(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	services.SetStoredImageSize(entity)
 	err = repository.SaveMedia(entity)
 	if err != nil {
 		internalServerErrorResponse(w, r, "Medium konnte nicht gespoeichert werden: "+err.Error())
@@ -491,6 +497,11 @@ func SaveMedia(w http.ResponseWriter, r *http.Request) {
 			tag.TenantID = user.TenantID
 			repository.CreateTag(&tag)
 		}
+	}
+
+	// the size belongs to the stored files, which are only changed by uploads
+	if stored, err := repository.GetMediaFileMetaById(media.ID); err == nil {
+		media.Width, media.Height = stored.Width, stored.Height
 	}
 
 	if repository.SaveMedia(media) != nil {
