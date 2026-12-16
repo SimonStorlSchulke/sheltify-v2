@@ -92,7 +92,17 @@
     font-family: manrope, system-ui;
     font-size: var(--fontsize-default);
     font-weight: 600;
-    color: var(--c-titles);
+    color: var(--c-cto);
+
+    &::before {
+      content: '';
+      display: inline-block;
+      width: 24px;
+      height: 3px;
+      background-color: var(--c-cto);
+      transform: translateY(-6px);
+      margin-right: 12px;
+    }
   }
 
   .section-hero {
