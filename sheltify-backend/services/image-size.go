@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"sheltify-backend/repository"
 	"sheltify-backend/shtypes"
 	"strconv"
 )
@@ -32,30 +31,6 @@ func SetStoredImageSize(media *shtypes.MediaFile) {
 		fmt.Printf("could not read the size of image %s: %v\n", media.ID, err)
 	}
 	media.Width, media.Height = width, height
-}
-
-// BackfillImageSizes stores the size of all images that have none yet, e.g. uploaded before sizes were stored.
-func BackfillImageSizes() {
-	media, err := repository.GetImagesWithoutSize()
-	if err != nil {
-		fmt.Println("could not load images without size:", err)
-		return
-	}
-
-	failed := 0
-	for _, m := range media {
-		width, height, err := StoredImageSize(m)
-		if err != nil {
-			failed++
-			continue
-		}
-		if err := repository.UpdateMediaFileSize(m.ID, width, height); err != nil {
-			failed++
-		}
-	}
-	if len(media) > 0 {
-		fmt.Printf("stored the size of %d of %d images without size\n", len(media)-failed, len(media))
-	}
 }
 
 // webpSize reads the canvas size from the header of a lossy (VP8), lossless (VP8L) or extended (VP8X) webp.
