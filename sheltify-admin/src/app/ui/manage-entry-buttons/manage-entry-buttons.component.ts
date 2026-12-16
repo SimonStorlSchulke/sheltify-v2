@@ -2,10 +2,11 @@ import { Component, inject, input, output, ChangeDetectionStrategy } from '@angu
 import { SqlNullTime } from 'sheltify-lib/cms-types';
 import { AskSaveService } from '@app/services/ask-save.service';
 import { AuthService } from '@app/services/auth.service';
+import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 
 @Component({
   selector: 'app-manage-entry-buttons',
-  imports: [],
+  imports: [BtIconComponent],
   templateUrl: './manage-entry-buttons.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './manage-entry-buttons.component.scss',

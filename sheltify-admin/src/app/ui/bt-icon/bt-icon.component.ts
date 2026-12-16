@@ -56,6 +56,7 @@ import {
   bootstrapUpload,
   bootstrapCheckLg,
   bootstrapEyeSlash,
+  bootstrapFloppy,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 
@@ -118,6 +119,7 @@ export type IconName =
   | 'Upload'
   | 'CheckLg'
   | 'EyeSlash'
+  | 'Floppy'
 
 @Component({
   selector: 'app-bt-icon',
@@ -184,6 +186,7 @@ export type IconName =
       bootstrapUpload,
       bootstrapCheckLg,
       bootstrapEyeSlash,
+      bootstrapFloppy,
     }
   )]
 })

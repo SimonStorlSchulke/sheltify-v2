@@ -1,4 +1,18 @@
 @use "breakpoints" as *;
+
+.actions {
+  display: contents;
+}
+
+.save {
+  width: 140px;
+  order: -1;
+}
+
+.icon-capable app-bt-icon {
+  display: none;
+}
+
 @media (max-width: $breakpoint-md) {
   .flex-x {
     gap: 8px !important;
@@ -6,19 +20,35 @@
     justify-content: flex-start;
   }
 
-  button {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-
-  // stays visible while scrolling, at the right end of the sticky "Zurück zur Übersicht" bar
-  button[data-testid="save-entry"] {
-    width: auto !important;
+  // stays visible while scrolling, at the right end of the sticky "Zurück" bar
+  .actions {
+    display: flex;
+    gap: 6px;
     position: fixed;
     top: 4px;
     right: 8px;
     z-index: 101;
-    height: 36px;
+
+    button {
+      height: 36px;
+      padding: 0 12px;
+    }
+  }
+
+  .icon-capable {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px !important;
+    padding: 0 !important;
+
+    app-bt-icon {
+      display: flex;
+    }
+
+    .label {
+      display: none;
+    }
   }
 }
 
