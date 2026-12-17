@@ -7,7 +7,19 @@
 
 <script lang="ts">
   import type { SectionForm } from "sheltify-lib/article-types";
-  let { section, submitUrl }: { section: SectionForm; submitUrl: string } = $props();
+  import type { CmsTenantConfiguration } from "sheltify-lib/cms-types";
+  import { resolveTenantPlaceholders } from "sheltify-lib/tenant-placeholders";
+  import { resolveLinkTargets } from "sheltify-lib/link-targets";
+
+  let { section, submitUrl, tenantConfig }: {
+    section: SectionForm;
+    submitUrl: string;
+    tenantConfig?: CmsTenantConfiguration;
+  } = $props();
+
+  const submitInfoHtml = $derived(section.Content.SubmitInfo
+    ? resolveLinkTargets(resolveTenantPlaceholders(section.Content.SubmitInfo, tenantConfig))
+    : '');
 
   interface FormSubmissionData {
     Type: string;
@@ -112,8 +124,8 @@
   </div>
   <br>
 
-    {#if section.Content.SubmitInfo}
-      <p>{section.Content.SubmitInfo}</p>
+    {#if submitInfoHtml}
+      <div class="submit-info section-text">{@html submitInfoHtml}</div>
     {/if}
 
     {#if !submitted}

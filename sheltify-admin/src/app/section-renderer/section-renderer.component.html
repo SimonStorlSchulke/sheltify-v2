@@ -82,7 +82,7 @@
     }
     @case ('form') {
       <!--suppress AngularUndefinedBinding -->
-      <section-form [section]="sectionVal"/>
+      <section-form [section]="sectionVal" [tenantConfig]="tenantConfig()"/>
     }
     @case ('file') {
       <!--suppress AngularUndefinedBinding -->

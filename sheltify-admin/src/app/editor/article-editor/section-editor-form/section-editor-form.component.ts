@@ -8,10 +8,11 @@ import { AlertChoice } from '@app/ui/alert/alert.component';
 import { TextInputComponent } from "@app/forms/text-input/text-input.component";
 import { CheckboxInputComponent } from "@app/forms/checkbox-input/checkbox-input.component";
 import { SelectInputComponent } from "@app/forms/select-input/select-input.component";
+import { TextEditorComponent } from "@app/editor/text-editor/text-editor.component";
 
 @Component({
   selector: 'app-section-editor-form',
-  imports: [FormsModule, TextInputComponent, CheckboxInputComponent, SelectInputComponent],
+  imports: [FormsModule, TextInputComponent, CheckboxInputComponent, SelectInputComponent, TextEditorComponent],
   templateUrl: './section-editor-form.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './section-editor-form.component.scss',

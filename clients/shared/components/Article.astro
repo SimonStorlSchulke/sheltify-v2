@@ -156,7 +156,7 @@ async function populateDynamicData() {
             comp = <SectionRendererColumns section={section} allAnimalsByArticle={allAnimalsByArticle} tenantConfig={tenantConfig}/>;
             break;
           case 'form':
-            comp = <RenderSectionForm section={section} submitUrl={cms.formSubmitUrl} client:visible/>;
+            comp = <RenderSectionForm section={section} submitUrl={cms.formSubmitUrl} tenantConfig={tenantConfig} client:visible/>;
             break;
           case 'html':
             comp = <div set:html={section.Content.Html}/>;

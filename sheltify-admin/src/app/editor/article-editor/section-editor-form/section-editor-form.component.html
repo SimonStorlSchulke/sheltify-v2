@@ -41,11 +41,11 @@
 
     <button class="secondary" (click)="add()">+ Feld hinzufügen</button>
 
-    <div class="sui flex-x gap-2 wrap">
-        <app-text-input idName="submitButtonText" label="Absende-Button Text"
-            [(twoWayModel)]="section().Content.SubmitButtonText" placeholder="Abschicken" />
-        <app-text-input class="sui grow-1" idName="submitInfo" label="Absendehinweise"
-            [(twoWayModel)]="section().Content.SubmitInfo" />
+    <app-text-input idName="submitButtonText" label="Absende-Button Text"
+        [(twoWayModel)]="section().Content.SubmitButtonText" placeholder="Abschicken" />
+    <div class="sui flex-y gap-1">
+        <label>Absendehinweise</label>
+        <app-text-editor [htmlModel]="section().Content.SubmitInfo ?? ''" (htmlInput)="section().Content.SubmitInfo = $event" />
     </div>
     <app-text-input class="sui grow-1" idName="submitInfo" label="Text nach dem Absenden anzeigen" explanation="Text, der dem Nutzer angezeigt wird, wenn er das Formulat abgeschickt hat."
         placeholder="Vielen Dank für Ihre Einsendung" [(twoWayModel)]="section().Content.AfterSubmitText" />
