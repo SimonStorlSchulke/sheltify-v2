@@ -12,6 +12,7 @@ nav.themable.header {
   }
 }
 
-.themable.search-panel {
+.themable.search-panel,
+html nav.themable.header.mobile .menu {
   border-radius: 0 0 0 12px;
 }

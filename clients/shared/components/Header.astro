@@ -190,16 +190,25 @@ const logoMobile = tenantConfig.LogoSmall ?? logo;
   }
 
   // higher specificity than site themes (e.g. `nav.themable.header .menu { justify-content: center }`)
+  // the dropdown is only as wide as its entries and hangs below the burger, right-aligned
   nav.themable.header.mobile .menu {
     display: none;
+    position: absolute;
+    top: var(--header-height);
+    right: 0;
+    width: max-content;
+    max-width: 100%;
+    box-sizing: border-box;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
     max-height: calc(100dvh - var(--header-height));
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 4px 0 16px;
+    padding: 4px 0 8px;
+    background-color: #fff;
     border-top: 1px solid #0000000f;
+    box-shadow: 0 0 12px #0000003d;
   }
 
   nav.themable.header.mobile.open .menu {

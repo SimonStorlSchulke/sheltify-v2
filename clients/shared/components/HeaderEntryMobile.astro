@@ -85,10 +85,14 @@ const title = entry.title.replaceAll(' und ', ' & ') || startPageName;
     }
   }
 
+  // closed submenus stay in the layout with no height, so the dropdown's width
+  // already fits them and does not change when one is opened
   .mobile-subentries {
-    display: none;
+    display: flex;
     flex-direction: column;
-    padding-bottom: 6px;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
     background: #00000006;
   }
 
@@ -99,7 +103,9 @@ const title = entry.title.replaceAll(' und ', ' & ') || startPageName;
 
   .mobile-group:global(.open) {
     .mobile-subentries {
-      display: flex;
+      height: auto;
+      padding-bottom: 6px;
+      visibility: visible;
     }
 
     .mobile-group-toggle svg {
