@@ -52,7 +52,7 @@
 
 .section-dialog {
   max-height: min(90dvh, 1000px);
-  overflow-y: auto;
+  overflow: hidden;
   background: $neutral0;
 
   @media (max-width: $breakpoint-sm) {

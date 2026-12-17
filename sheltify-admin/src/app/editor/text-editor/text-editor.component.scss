@@ -1,6 +1,13 @@
 @use "colors" as *;
 @use "breakpoints" as *;
 
+// Stays visible while scrolling through long texts.
+:host ::ng-deep .NgxEditor__MenuBar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
 // Leaves room for the heading dropdown, which would otherwise be clipped by the section editor.
 :host ::ng-deep .NgxEditor__Content {
   min-height: 220px;
@@ -118,10 +125,6 @@
 // The popups are centered below their button, which would cut them off at the screen edge.
 @media (max-width: $breakpoint-sm) {
   :host ::ng-deep {
-    .NgxEditor__MenuBar {
-      position: relative;
-    }
-
     ngx-link.NgxEditor__MenuItem,
     ngx-color-picker.NgxEditor__MenuItem {
       position: static;
