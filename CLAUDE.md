@@ -57,6 +57,7 @@ Monorepo for a CMS for animal shelters. UI texts are German.
 Section type `special` holds sections that exist for one tenant only. `Content.Type` names the special section.
 
 1. Field definition in `clients/sites/<tenant>/public/provided-special-sections.json`. The admin loads it in `services/tenant-configuration.service.ts` and builds the form in `section-editor-special`.
+   - Field types (`SpecialSectionPropertyType` in `cms-types.ts`): `string`, `string-long`, `number`, `image`, `html` (rich text via `app-text-editor`), `color`, `heading` (group title in the form), `br` (line break in the form).
 2. Renderer in `article-renderer/components/special-sections/<tenant>/`, exported in `components/index.js`, styles in `_index.scss`.
 3. Website: add it to `clients/shared/components/SpecialSectionRenderer.astro`.
 4. Admin preview: add a `@case` in the `special` block of `section-renderer.component.html`.

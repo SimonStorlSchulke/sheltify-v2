@@ -61,6 +61,7 @@ export class TenantConfigurationComponent implements OnInit {
         AnimalKinds: '',
         AnimalStati: '',
         BlogCategories: '',
+        AllowedFormRecipients: '',
         AnimalFeatureWhere: true,
         AnimalFeaturePatrons: true,
         AnimalFeatureRace: true,

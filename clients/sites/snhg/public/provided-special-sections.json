@@ -32,5 +32,22 @@
         {"Type": "br" },
         {"Name": "Letztes Jahr", "Type": "number" },
         {"Name": "Kastrationen letztes Jahr", "Type": "number" }
+    ],
+    "Drei Spalten": [
+        {"Name": "Spalte 1", "Type": "heading" },
+        {"Name": "Spalte 1 Icon", "Type": "image" },
+        {"Name": "Spalte 1 Hintergrundfarbe", "Type": "color" },
+        {"Name": "Spalte 1 Hintergrundbild", "Type": "image", "Explainer": "ersetzt die Hintergrundfarbe" },
+        {"Name": "Spalte 1 Text", "Type": "html" },
+        {"Name": "Spalte 2", "Type": "heading" },
+        {"Name": "Spalte 2 Icon", "Type": "image" },
+        {"Name": "Spalte 2 Hintergrundfarbe", "Type": "color" },
+        {"Name": "Spalte 2 Hintergrundbild", "Type": "image", "Explainer": "ersetzt die Hintergrundfarbe" },
+        {"Name": "Spalte 2 Text", "Type": "html" },
+        {"Name": "Spalte 3", "Type": "heading" },
+        {"Name": "Spalte 3 Icon", "Type": "image" },
+        {"Name": "Spalte 3 Hintergrundfarbe", "Type": "color" },
+        {"Name": "Spalte 3 Hintergrundbild", "Type": "image", "Explainer": "ersetzt die Hintergrundfarbe" },
+        {"Name": "Spalte 3 Text", "Type": "html" }
     ]
 }

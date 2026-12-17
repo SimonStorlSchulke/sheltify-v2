@@ -66,6 +66,7 @@ func GetTenantConfiguration(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	config.AllowedFormRecipients = ""
 	okResponse(w, config)
 }
 

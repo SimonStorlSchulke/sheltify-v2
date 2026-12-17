@@ -1,12 +1,16 @@
 package migrations
 
 import (
+	"log"
 	"sheltify-backend/shtypes"
 
 	"gorm.io/gorm"
 )
 
 func Migrate(db *gorm.DB) {
+	seedFormRecipients := db.Migrator().HasTable(&shtypes.TenantConfiguration{}) &&
+		!db.Migrator().HasColumn(&shtypes.TenantConfiguration{}, "allowed_form_recipients")
+
 	db.AutoMigrate(
 		&shtypes.Tenant{},
 		&shtypes.TenantConfiguration{},
@@ -24,5 +28,33 @@ func Migrate(db *gorm.DB) {
 
 	if db.Migrator().HasColumn(&shtypes.Animal{}, "patrons_needed") {
 		db.Migrator().DropColumn(&shtypes.Animal{}, "patrons_needed")
+	}
+
+	if seedFormRecipients {
+		seedAllowedFormRecipients(db)
+	}
+}
+
+// seedAllowedFormRecipients allows the addresses that existing form sections already forward to.
+func seedAllowedFormRecipients(db *gorm.DB) {
+	var articles []shtypes.Article
+	if err := db.Find(&articles).Error; err != nil {
+		log.Println("Could not seed allowed form recipients: " + err.Error())
+		return
+	}
+	recipientsByTenant := map[string][]string{}
+	for _, article := range articles {
+		recipientsByTenant[article.TenantID] = append(recipientsByTenant[article.TenantID], article.Structure.FormRecipients()...)
+	}
+	for tenantID, recipients := range recipientsByTenant {
+		var config shtypes.TenantConfiguration
+		if err := db.Where("tenant_id = ?", tenantID).First(&config).Error; err != nil {
+			continue
+		}
+		if config.AddAllowedFormRecipients(recipients) {
+			db.Model(&shtypes.TenantConfiguration{}).
+				Where("tenant_id = ?", tenantID).
+				Update("allowed_form_recipients", config.AllowedFormRecipients)
+		}
 	}
 }

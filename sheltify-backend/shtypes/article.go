@@ -2,15 +2,16 @@ package shtypes
 
 import (
 	"database/sql"
+	"strings"
 )
 
 type Article struct {
 	CmsType
 	ContentUpdateNote string
-  ContentUpdateAt  sql.NullTime
+	ContentUpdateAt   sql.NullTime
 	// Animals the last content update is about. Empty for updates saved before it was introduced: those are about all animals of the article.
-	ContentUpdateAnimalIDs []string `gorm:"serializer:json"`
-	Structure ArticleStructure `gorm:"serializer:json"`
+	ContentUpdateAnimalIDs []string         `gorm:"serializer:json"`
+	Structure              ArticleStructure `gorm:"serializer:json"`
 }
 
 func (a *Article) Validate() string {
@@ -66,6 +67,46 @@ func (s ArticleStructure) FirstImageID() (string, bool) {
 		}
 	}
 	return "", false
+}
+
+// FormRecipients returns the ForwardToEmails of all form sections in the article, including those in columns.
+func (s ArticleStructure) FormRecipients() []string {
+	var recipients []string
+	for _, row := range s.Rows {
+		if row != nil {
+			recipients = append(recipients, formRecipients(row.SectionType, row.Content)...)
+		}
+	}
+	return recipients
+}
+
+func formRecipients(sectionType string, sectionContent interface{}) []string {
+	content, ok := sectionContent.(map[string]interface{})
+	if !ok {
+		return nil
+	}
+	var recipients []string
+	switch sectionType {
+	case "form":
+		mails, _ := content["ForwardToEmails"].([]interface{})
+		for _, mail := range mails {
+			if str, ok := mail.(string); ok && strings.TrimSpace(str) != "" {
+				recipients = append(recipients, strings.TrimSpace(str))
+			}
+		}
+	case "columns":
+		columns, _ := content["Columns"].([]interface{})
+		for _, column := range columns {
+			columnMap, _ := column.(map[string]interface{})
+			sections, _ := columnMap["Sections"].([]interface{})
+			for _, columnSection := range sections {
+				sectionMap, _ := columnSection.(map[string]interface{})
+				columnSectionType, _ := sectionMap["SectionType"].(string)
+				recipients = append(recipients, formRecipients(columnSectionType, sectionMap["Content"])...)
+			}
+		}
+	}
+	return recipients
 }
 
 func firstImageID(section *ArticleSection) (string, bool) {

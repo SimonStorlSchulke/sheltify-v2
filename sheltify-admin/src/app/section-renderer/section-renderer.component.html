@@ -114,6 +114,10 @@
           <!--suppress AngularUndefinedBinding -->
           <section-special-snhg-kastrationen [section]="sectionVal"/>
         }
+        @case ('Drei Spalten') {
+          <!--suppress AngularUndefinedBinding -->
+          <section-special-snhg-drei-spalten [section]="sectionVal" [tenantConfig]="tenantConfig()"/>
+        }
         @default {
           <span class="sui text-secondary">Spezlaisektion <b>'{{ sectionVal.Content.Type }}'</b>. Diese Sektion ist speziell auf die Webseite einer bestimmten Organisation zugeschnitten und hat hier daher keine Vorschau.</span>
         }

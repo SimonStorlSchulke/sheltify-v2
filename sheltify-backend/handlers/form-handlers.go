@@ -19,19 +19,48 @@ func FormSubmit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	formSubmission, err := parseRequestBody[*shtypes.FormSubmission](w, r)
+	submitted, err := parseRequestBody[*shtypes.FormSubmission](w, r)
 	if err != nil {
 		return
 	}
 
+	config, err := repository.GetConfigByTenantId(tenant)
+	if err != nil {
+		badRequestResponse(w, r, "Unknown tenant")
+		return
+	}
+
+	// ID, TenantID and the other CmsType fields come from the server only, so a request can't overwrite another submission.
+	formSubmission := &shtypes.FormSubmission{
+		Type:       submitted.Type,
+		SenderMail: submitted.SenderMail,
+		Text:       submitted.Text,
+	}
 	formSubmission.SetTenantId(tenant)
+
+	var recipients []string
+	for _, recipient := range strings.Split(submitted.SentTo, ",") {
+		recipient = strings.TrimSpace(recipient)
+		if recipient == "" {
+			continue
+		}
+		if config.IsAllowedFormRecipient(recipient) {
+			recipients = append(recipients, recipient)
+		} else {
+			logger.Warn(r, "Form submission to recipient that is not allowed for tenant "+tenant+": "+recipient)
+		}
+	}
+	if len(recipients) == 0 {
+		badRequestResponse(w, r, "Keiner der angegebenen Empfänger ist für Formulare freigegeben.")
+		return
+	}
+	formSubmission.SentTo = strings.Join(recipients, ",")
 
 	err = repository.SaveFormSubmission(formSubmission)
 	if err != nil {
 		internalServerErrorResponse(w, r, err.Error())
 		return
 	}
-	recipients := strings.Split(formSubmission.SentTo, ",")
 	err = services.SendMail(r, recipients, formSubmission.SenderMail, formSubmission.Type, formSubmission.Text)
 	if err != nil {
 		logger.Error(r, "Failed to forward mail to "+formSubmission.SentTo+": "+err.Error())

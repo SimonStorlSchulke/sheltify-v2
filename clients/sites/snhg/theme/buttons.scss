@@ -39,11 +39,10 @@
 
   &.primary, &.paypal {
     background: var(--c-primary);
-    color: var(--c-text);
+    color: #000;
 
     &:hover {
       background: var(--c-primary-h);
-      color: var(--c-titles);
     }
   }
 

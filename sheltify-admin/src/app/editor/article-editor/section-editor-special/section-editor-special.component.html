@@ -22,6 +22,30 @@
           @case ('image') {
             <app-image-picker-single class="sui" idName="text" [label]="label" [(twoWayModel)]="section().Content.PropertyValues[$index]"/>
           }
+          @case ('html') {
+            <div class="sui flex-y gap-1 w-100">
+              <label>{{ label }}</label>
+              <app-text-editor [htmlModel]="section().Content.PropertyValues[$index] ?? ''" (htmlInput)="section().Content.PropertyValues[$index] = $event"/>
+            </div>
+          }
+          @case ('color') {
+            @let color = section().Content.PropertyValues[$index];
+            <div class="sui flex-y gap-1">
+              <label>{{ label }}</label>
+              <div class="sui flex-x ai-center gap-1">
+                <input class="color-input" type="color" [value]="color || '#ffffff'" (input)="section().Content.PropertyValues[$index] = $any($event.target).value">
+                @if (color) {
+                  <code>{{ color }}</code>
+                  <button class="small secondary" type="button" title="Farbe entfernen" (click)="section().Content.PropertyValues[$index] = ''"><app-bt-icon name="X"/></button>
+                } @else {
+                  <span class="sui text-secondary">keine</span>
+                }
+              </div>
+            </div>
+          }
+          @case ('heading') {
+            <h4 class="sui w-100 special-heading">{{ propertyName }}</h4>
+          }
           @case ('br') {
             <div class="sui grow-1 w-100"></div>
           }

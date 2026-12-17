@@ -35,6 +35,8 @@
         <app-text-input [isEmail]="true" class="sui grow-1" idName="email" label="Email" [(twoWayModel)]="options.Email"/>
         <app-text-input class="sui grow-1" idName="phone" label="Telefonnummer" [(twoWayModel)]="options.PhoneNumber"/>
       </div>
+      <app-text-input class="sui grow-1" idName="allowed-form-recipients" label="Erlaubte Empfänger für Formulare" [(twoWayModel)]="options.AllowedFormRecipients"
+                      explanation="Kommaseparierte Liste an E-Mail-Adressen (z.B. info@tierheim.de,vermittlung@tierheim.de). Ausgefüllte Formulare der Webseite werden nur an diese Adressen weitergeleitet. Adressen, die in einem Formular unter „Weiterleiten an“ eingetragen werden, kommen automatisch hinzu."/>
       <app-text-input class="sui grow-1" idName="iban" label="Bankverbindung" [long]="true" [(twoWayModel)]="options.IBAN"/>
       <app-text-input class="sui grow-1" idName="chairmanship" label="Vorsitz" [long]="true" [(twoWayModel)]="options.Chairmanship"/>
     </form>

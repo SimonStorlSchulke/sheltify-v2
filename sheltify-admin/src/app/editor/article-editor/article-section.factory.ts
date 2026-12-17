@@ -1,4 +1,5 @@
 import { Section, SectionAnimalChapter, SectionSpecial, SectionType } from 'sheltify-lib/article-types';
+import { SpecialArticleSections } from 'sheltify-lib/cms-types';
 
 export function createEmptySection(SectionType: SectionType): Section {
   switch (SectionType) {
@@ -262,16 +263,19 @@ export function newAnimalChapterSection(animalId: string): SectionAnimalChapter 
   return section;
 }
 
-export function newSpecialSection(Name: string, SpecialArticleSections: Record<string, {Name: string, Type: "string" | "number" | "boolean" | "image", Explainer?: string }[]>): SectionSpecial {
+export function newSpecialSection(Name: string, SpecialArticleSections: SpecialArticleSections): SectionSpecial {
   const section = createEmptySection('special') as SectionSpecial;
   section.Content.Type = Name;
   section.Content.Properties = SpecialArticleSections[Name].map(property => (
-    [property.Name, property.Type, property.Explainer]
+    [property.Name ?? '', property.Type, property.Explainer]
   ));
   section.Content.PropertyValues = section.Content.Properties.map(property => {
     const propertyType = property[1];
     switch (propertyType) {
       case 'string':
+      case 'string-long':
+      case 'html':
+      case 'color':
         return '';
       case 'number':
         return 0;
@@ -283,7 +287,6 @@ export function newSpecialSection(Name: string, SpecialArticleSections: Record<s
         return undefined;
     }
   })
-  console.log(section.Content)
   return section;
 }
 

@@ -184,7 +184,7 @@ async function populateDynamicData() {
             break;
           case 'special':
             section.TempData = {allAnimals: publishedAnimals, allAnimalsByArticle};
-            comp = <SpecialSectionRenderer section={section}/>;
+            comp = <SpecialSectionRenderer section={section} tenantConfig={tenantConfig}/>;
             break;
           default:
             comp = <div>Sektionstyp nicht unterstützt</div>;

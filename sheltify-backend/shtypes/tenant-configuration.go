@@ -2,6 +2,7 @@ package shtypes
 
 import (
 	"database/sql"
+	"strings"
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
@@ -28,6 +29,7 @@ type TenantConfiguration struct {
 	AnimalKinds               string //comma separated list
 	AnimalStati               string //comma separated list
 	BlogCategories            string //comma separated list
+	AllowedFormRecipients     string //comma separated list; form submissions are only forwarded to these addresses
 	DefaultAnimalKind         string
 	LastModifiedBy            string
 	LogoHeader                *MediaFile `gorm:"->"`
@@ -57,6 +59,37 @@ func (m *TenantConfiguration) SetTenantId(id string) {
 	if m.TenantID == "" {
 		m.TenantID = id
 	}
+}
+
+func (m *TenantConfiguration) IsAllowedFormRecipient(mail string) bool {
+	mail = strings.TrimSpace(mail)
+	if mail == "" {
+		return false
+	}
+	for _, allowed := range strings.Split(m.AllowedFormRecipients, ",") {
+		if strings.EqualFold(strings.TrimSpace(allowed), mail) {
+			return true
+		}
+	}
+	return false
+}
+
+// AddAllowedFormRecipients adds the addresses that are not in the list yet and reports whether the list changed.
+func (m *TenantConfiguration) AddAllowedFormRecipients(mails []string) bool {
+	changed := false
+	for _, mail := range mails {
+		mail = strings.TrimSpace(mail)
+		if mail == "" || m.IsAllowedFormRecipient(mail) {
+			continue
+		}
+		if strings.TrimSpace(m.AllowedFormRecipients) == "" {
+			m.AllowedFormRecipients = mail
+		} else {
+			m.AllowedFormRecipients += "," + mail
+		}
+		changed = true
+	}
+	return changed
 }
 
 func (m *TenantConfiguration) GetTenantId() string {

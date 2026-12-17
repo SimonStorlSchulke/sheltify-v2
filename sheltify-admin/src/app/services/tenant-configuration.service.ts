@@ -63,6 +63,20 @@ export class TenantConfigurationService {
     return categories;
   }
 
+  async addAllowedFormRecipientsAndSave(mails: string[]): Promise<void> {
+    const config = await firstValueFrom(this.cmsRequestService.getTenantConfiguration());
+    const recipients = (config.AllowedFormRecipients ?? '').split(',').map(m => m.trim()).filter(m => !!m);
+    const known = new Set(recipients.map(m => m.toLowerCase()));
+    const added = mails.map(m => m.trim()).filter(m => {
+      if (!m || known.has(m.toLowerCase())) return false;
+      known.add(m.toLowerCase());
+      return true;
+    });
+    if (added.length === 0) return;
+    await firstValueFrom(this.cmsRequestService.saveTenantConfiguration({...config, AllowedFormRecipients: [...recipients, ...added].join(',')}));
+    await this.reloadConfig();
+  }
+
   async animalStati(): Promise<string[]> {
     return (await this.animalStatusGroups()).flat();
   }

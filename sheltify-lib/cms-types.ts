@@ -151,6 +151,7 @@ export type CmsTenantConfiguration = CmsType & {
   AnimalKinds: string; //comma separated list
   AnimalStati: string; //comma separated list
   BlogCategories: string; //comma separated list
+  AllowedFormRecipients?: string; //comma separated list; form submissions are only forwarded to these addresses
   DefaultAnimalKind: string;
   CmsShowAnimalKindSelector: boolean;
   Address: string;
@@ -181,7 +182,9 @@ export type CmsTenantConfiguration = CmsType & {
   AnimalShowUpdatesForDays: number;
 };
 
-export type SpecialArticleSections = Record<string, { Name: string; Type: 'string' | 'number' | 'boolean' | 'image' }[]>;
+export type SpecialSectionPropertyType = 'string' | 'string-long' | 'number' | 'boolean' | 'image' | 'html' | 'color' | 'heading' | 'br';
+
+export type SpecialArticleSections = Record<string, { Name?: string; Type: SpecialSectionPropertyType; Explainer?: string }[]>;
 
 export type CmsBlogEntry = Publishable & {
   Title: string;

@@ -5,12 +5,15 @@ import RenderSectionTierlisteHunde from 'article-renderer/components/special-sec
 import RenderSectionTierlisteAuswahl from 'article-renderer/components/special-sections/mft/RenderSectionTierlisteAuswahl.svelte';
 import RenderSectionTierlisteKatzen from 'article-renderer/components/special-sections/mft/RenderSectionTierlisteKatzen.svelte';
 import RenderSectionKastrationen from 'article-renderer/components/special-sections/snhg/RenderSectionKastrationen.svelte';
+import RenderSectionDreiSpalten from 'article-renderer/components/special-sections/snhg/RenderSectionDreiSpalten.svelte';
+import type { CmsTenantConfiguration } from 'sheltify-lib/cms-types.ts';
 
 interface Props {
   section: SectionSpecial;
+  tenantConfig?: CmsTenantConfiguration;
 }
 
-const { section } = Astro.props;
+const { section, tenantConfig } = Astro.props;
 
 const tenant = import.meta.env.TENANT
 // todo - render only for the current tenant?
@@ -21,3 +24,4 @@ const tenant = import.meta.env.TENANT
 {section.Content.Type === 'Tierliste - Hunde' && (<RenderSectionTierlisteHunde section={section} client:load/>)}
 {section.Content.Type === 'Tierliste - Katzen' && (<RenderSectionTierlisteKatzen section={section} client:load/>)}
 {section.Content.Type === 'Kastrationen' && (<RenderSectionKastrationen section={section} client:load/>)}
+{section.Content.Type === 'Drei Spalten' && (<RenderSectionDreiSpalten section={section} tenantConfig={tenantConfig}/>)}
