@@ -68,10 +68,14 @@ func ChangePassword(w http.ResponseWriter, r *http.Request) {
 
 	if repository.SaveUser(storedUser) != nil {
 		internalServerErrorResponse(w, r, fmt.Sprintf("Could not save user: %v", storedUser.ID))
-	} else {
-		logger.Saved(r, storedUser.ID)
-		okResponse(w, password)
+		return
 	}
+	if services.EndOtherSessions(storedUser.ID, services.UserFromRequest(r)) != nil {
+		internalServerErrorResponse(w, r, fmt.Sprintf("Could not end sessions of user: %v", storedUser.ID))
+		return
+	}
+	logger.Saved(r, storedUser.ID)
+	emptyOkResponse(w)
 }
 
 func DeleteUserById(w http.ResponseWriter, r *http.Request) {

@@ -2,7 +2,10 @@ package services
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/base64"
+	"encoding/hex"
 	"log"
 	"net/http"
 	"sheltify-backend/repository"
@@ -17,8 +20,9 @@ const BCRYPT_COST = 10
 // SessionIdleTimeout ends a session that is not kept logged in after this much inactivity.
 const SessionIdleTimeout = 60 * time.Minute
 
-// Extending a session writes to the database, so it is only done once this much of the timeout has passed.
-const sessionExtendInterval = time.Minute
+// stayLoggedInIdleTimeout ends a session that is kept logged in after this much inactivity,
+// so a forgotten or lost device does not stay logged in forever.
+const stayLoggedInIdleTimeout = 90 * 24 * time.Hour
 
 // Browsers cap the lifetime of cookies at 400 days.
 const persistentCookieMaxAge = 400 * 24 * time.Hour
@@ -53,6 +57,7 @@ func RegisterUser(w http.ResponseWriter, userName string, email string, password
 	return user
 }
 
+// Login starts a new session for the user. Sessions on other devices stay valid.
 func Login(w http.ResponseWriter, userName string, password string, stayLoggedIn bool) *shtypes.User {
 	user, err := repository.GetUserByName(userName)
 
@@ -61,70 +66,89 @@ func Login(w http.ResponseWriter, userName string, password string, stayLoggedIn
 		return nil
 	}
 
-	sessionToken := GenerateToken(32)
-	csrfToken := GenerateToken(32)
-
-	user.SessionToken = &sessionToken
-	user.CsrfToken = &csrfToken
-	user.SessionExpiresAt = nil
-	if !stayLoggedIn {
-		expiresAt := time.Now().Add(SessionIdleTimeout)
-		user.SessionExpiresAt = &expiresAt
+	now := time.Now()
+	if err := repository.DeleteExpiredSessions(now); err != nil {
+		log.Printf("Could not delete expired sessions: %v", err)
 	}
 
-	err = repository.SaveUser(user)
-	if err != nil {
+	sessionToken := GenerateToken(32)
+	session := &shtypes.UserSession{
+		TokenHash:    hashToken(sessionToken),
+		UserID:       user.ID,
+		CsrfToken:    GenerateToken(32),
+		StayLoggedIn: stayLoggedIn,
+	}
+	session.ExpiresAt = now.Add(idleTimeout(session))
+
+	if err := repository.CreateSession(session); err != nil {
 		http.Error(w, "login failed", http.StatusInternalServerError)
 		return nil
 	}
 
-	SetSessionCookies(w, user)
-	user.SessionTimeout = SessionTimeoutSeconds(user)
-
-	//Don't include tokens in response!
-	user.SessionToken = nil
-	user.CsrfToken = nil
+	setSessionCookies(w, user.Name, sessionToken, session)
+	user.SessionTimeout = sessionTimeoutSeconds(session)
 	return user
 }
 
-// SetSessionCookies sets the cookies of the user's current session. A session that stays logged in gets
-// cookies that outlast the browser, all others get cookies that end with the browser session.
-func SetSessionCookies(w http.ResponseWriter, user *shtypes.User) {
-	if user.SessionToken == nil || user.CsrfToken == nil {
+// RenewSessionCookies sets the cookies of the request's session again, which renews the lifetime
+// of the cookies of a session that stays logged in.
+func RenewSessionCookies(w http.ResponseWriter, r *http.Request, user *shtypes.User) {
+	sessionToken, err := r.Cookie("session_token")
+	if err != nil || user.CurrentSession == nil {
 		return
 	}
-	persistent := user.SessionExpiresAt == nil
-	setCookie(w, "user_name", user.Name, false, persistent)
-	setCookie(w, "session_token", *user.SessionToken, true, persistent)
-	setCookie(w, "csrf_token", *user.CsrfToken, false, persistent)
+	setSessionCookies(w, user.Name, sessionToken.Value, user.CurrentSession)
 }
 
-func SessionTimeoutSeconds(user *shtypes.User) int {
-	if user.SessionExpiresAt == nil {
+// A session that stays logged in gets cookies that outlast the browser, all others get cookies
+// that end with the browser session.
+func setSessionCookies(w http.ResponseWriter, userName string, sessionToken string, session *shtypes.UserSession) {
+	persistent := session.StayLoggedIn
+	setCookie(w, "user_name", userName, false, persistent)
+	setCookie(w, "session_token", sessionToken, true, persistent)
+	setCookie(w, "csrf_token", session.CsrfToken, false, persistent)
+}
+
+func idleTimeout(session *shtypes.UserSession) time.Duration {
+	if session.StayLoggedIn {
+		return stayLoggedInIdleTimeout
+	}
+	return SessionIdleTimeout
+}
+
+func sessionTimeoutSeconds(session *shtypes.UserSession) int {
+	if session.StayLoggedIn {
 		return 0
 	}
 	return int(SessionIdleTimeout.Seconds())
 }
 
-func Logout(w http.ResponseWriter, user *shtypes.User) error {
+// Logout ends the session of the request on this device only.
+func Logout(w http.ResponseWriter, r *http.Request) error {
 	ClearCookie(w, "user_name", false)
 	ClearCookie(w, "session_token", true)
 	ClearCookie(w, "csrf_token", false)
 
-	if user == nil {
+	session, err := sessionFromRequest(r)
+	if err != nil {
 		return nil
 	}
 
-	user.SessionToken = nil
-	user.CsrfToken = nil
-	user.SessionExpiresAt = nil
-
-	err := repository.SaveUser(user)
-	if err != nil {
+	if err := repository.DeleteSession(session.TokenHash); err != nil {
 		http.Error(w, "logout failed", http.StatusInternalServerError)
 		return err
 	}
 	return nil
+}
+
+// EndOtherSessions ends all sessions of the user except the session of the current request,
+// if the current user is that user.
+func EndOtherSessions(userID string, currentUser *shtypes.User) error {
+	keepTokenHash := ""
+	if currentUser != nil && currentUser.ID == userID && currentUser.CurrentSession != nil {
+		keepTokenHash = currentUser.CurrentSession.TokenHash
+	}
+	return repository.DeleteSessionsOfUser(userID, keepTokenHash)
 }
 
 func HashPassword(password string) (string, error) {
@@ -142,6 +166,11 @@ func GenerateToken(length int) string {
 		log.Fatalf("Failed to generate Token: %v", err)
 	}
 	return base64.URLEncoding.EncodeToString(bytes)
+}
+
+func hashToken(token string) string {
+	hash := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(hash[:])
 }
 
 func setCookie(w http.ResponseWriter, name string, value string, httpOnly bool, persistent bool) {
@@ -167,7 +196,8 @@ func ClearCookie(w http.ResponseWriter, name string, httpOnly bool) {
 	})
 }
 
-func Authorize(r *http.Request) (*shtypes.User, error) {
+// sessionFromRequest returns the unexpired session that the request's cookies belong to.
+func sessionFromRequest(r *http.Request) (*shtypes.UserSession, error) {
 	userName, err := r.Cookie("user_name")
 	if err != nil || userName.Value == "" {
 		return nil, AuthError
@@ -183,26 +213,40 @@ func Authorize(r *http.Request) (*shtypes.User, error) {
 		return nil, AuthError
 	}
 
-	user, err := repository.GetUserBySessionToken(sessionToken.Value)
-
-	if err != nil ||
-		user.SessionToken == nil || *user.SessionToken != sessionToken.Value ||
-		user.CsrfToken == nil || *user.CsrfToken != csfrToken.Value {
+	session, err := repository.GetSessionByTokenHash(hashToken(sessionToken.Value))
+	if err != nil || subtle.ConstantTimeCompare([]byte(session.CsrfToken), []byte(csfrToken.Value)) != 1 {
 		return nil, AuthError
 	}
 
-	if user.SessionExpiresAt != nil {
-		now := time.Now()
-		if now.After(*user.SessionExpiresAt) {
-			return nil, AuthError
-		}
-		if user.SessionExpiresAt.Sub(now) < SessionIdleTimeout-sessionExtendInterval {
-			expiresAt := now.Add(SessionIdleTimeout)
-			if err := repository.SetSessionExpiresAt(user.ID, expiresAt); err == nil {
-				user.SessionExpiresAt = &expiresAt
-			}
+	if time.Now().After(session.ExpiresAt) {
+		return nil, AuthError
+	}
+	return session, nil
+}
+
+func Authorize(r *http.Request) (*shtypes.User, error) {
+	session, err := sessionFromRequest(r)
+	if err != nil {
+		return nil, err
+	}
+
+	user, err := repository.GetUserById(session.UserID)
+	if err != nil {
+		return nil, AuthError
+	}
+
+	// Extending a session writes to the database, so it is only done once a sixtieth of the timeout has passed.
+	timeout := idleTimeout(session)
+	now := time.Now()
+	if session.ExpiresAt.Sub(now) < timeout-timeout/60 {
+		expiresAt := now.Add(timeout)
+		if err := repository.SetSessionExpiresAt(session.TokenHash, expiresAt); err == nil {
+			session.ExpiresAt = expiresAt
 		}
 	}
+
+	user.CurrentSession = session
+	user.SessionTimeout = sessionTimeoutSeconds(session)
 	return user, nil
 }
 

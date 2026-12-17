@@ -49,9 +49,7 @@ func Login(w http.ResponseWriter, r *http.Request) {
 
 // Logout also works without a valid session, so it always removes the session cookies.
 func Logout(w http.ResponseWriter, r *http.Request) {
-	user, _ := services.Authorize(r)
-
-	if services.Logout(w, user) != nil {
+	if services.Logout(w, r) != nil {
 		return
 	}
 
@@ -66,9 +64,7 @@ func Relogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// renews the lifetime of the cookies of a session that stays logged in
-	services.SetSessionCookies(w, user)
-	user.SessionTimeout = services.SessionTimeoutSeconds(user)
+	services.RenewSessionCookies(w, r, user)
 
 	okResponse(w, user)
 }

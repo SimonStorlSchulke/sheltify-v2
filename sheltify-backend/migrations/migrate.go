@@ -21,6 +21,7 @@ func Migrate(db *gorm.DB) {
 		&shtypes.MediaFile{},
 		&shtypes.Tag{},
 		&shtypes.User{},
+		&shtypes.UserSession{},
 		&shtypes.LogEntry{},
 		&shtypes.HomeFoundEntry{},
 		&shtypes.FormSubmission{},
@@ -28,6 +29,12 @@ func Migrate(db *gorm.DB) {
 
 	if db.Migrator().HasColumn(&shtypes.Animal{}, "patrons_needed") {
 		db.Migrator().DropColumn(&shtypes.Animal{}, "patrons_needed")
+	}
+
+	for _, column := range []string{"session_token", "csrf_token", "session_expires_at"} {
+		if db.Migrator().HasColumn(&shtypes.User{}, column) {
+			db.Migrator().DropColumn(&shtypes.User{}, column)
+		}
 	}
 
 	if seedFormRecipients {

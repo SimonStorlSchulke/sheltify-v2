@@ -2,7 +2,6 @@ package repository
 
 import (
 	"sheltify-backend/shtypes"
-	"time"
 )
 
 func GetUserByName(name string) (*shtypes.User, error) {
@@ -16,14 +15,6 @@ func GetUserByName(name string) (*shtypes.User, error) {
 func GetUserById(id string) (*shtypes.User, error) {
 	var user shtypes.User
 	if err := db.Where("id = ?", id).First(&user).Error; err != nil {
-		return nil, err
-	}
-	return &user, nil
-}
-
-func GetUserBySessionToken(sessionToken string) (*shtypes.User, error) {
-	var user shtypes.User
-	if err := db.Where("session_token = ?", sessionToken).First(&user).Error; err != nil {
 		return nil, err
 	}
 	return &user, nil
@@ -44,10 +35,6 @@ func CreateUser(userName string, email string, hasedPassword string, tenant stri
 	return &user, nil
 }
 
-func SetSessionExpiresAt(userID string, expiresAt time.Time) error {
-	return db.Model(&shtypes.User{}).Where("id = ?", userID).UpdateColumn("session_expires_at", expiresAt).Error
-}
-
 func SaveUser(user *shtypes.User) error {
 	if err := db.Save(&user).Error; err != nil {
 		return err
@@ -59,7 +46,7 @@ func DeleteUserById(id string) error {
 	if err := db.Delete(&shtypes.User{}, "id = ?", id).Error; err != nil {
 		return err
 	}
-	return nil
+	return DeleteSessionsOfUser(id, "")
 }
 
 func UserAlreadyExistsForTenantAndEmail(email string, tenant string) (bool, error) {
