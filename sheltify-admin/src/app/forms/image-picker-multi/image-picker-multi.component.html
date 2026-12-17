@@ -11,7 +11,7 @@
      (cdkDropListDropped)="dropImage($event)">
   @if (twoWayModel(); as images) {
     @for (image of images; track $index) {
-      <div class="image-mini-card" cdkDrag [cdkDragStartDelay]="{touch: 300, mouse: 0}">
+      <div class="image-mini-card" cdkDrag [cdkDragStartDelay]="{touch: 300, mouse: 0}" (contextmenu)="$event.preventDefault()">
         <img [alt]="image.Title" [cmsImage]="image" draggable="false">
         <span [title]="image.Title">{{ image.Title }}</span>
         <button type="button" class="card-button edit-image unstyled" title="Bild bearbeiten" aria-label="Bild bearbeiten"

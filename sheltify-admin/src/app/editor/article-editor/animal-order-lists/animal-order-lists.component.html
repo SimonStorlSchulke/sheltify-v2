@@ -13,7 +13,7 @@
       [cdkDropListConnectedTo]="list.connectedTo"
       (cdkDropListDropped)="drop($event)">
       @for (animal of animalLists[list.id]; track animal.ID) {
-        <div class="animal-mini-card" cdkDrag>
+        <div class="animal-mini-card" cdkDrag (contextmenu)="$event.preventDefault()">
           <img [cmsImage]="animal.Portrait!">
           <span>{{ animal.Name }}</span>
           <a class="open-animal" [routerLink]="['/tiere', animal.ID]" target="_blank" rel="noopener"
