@@ -100,7 +100,7 @@
         </div>
         <div class="tile-content sui flex-y pb-2 pt-3 pl-3 pr-3">
           <p class="sui pb-2">{formatDate(entry.CreatedAt)}</p>
-          <h2>{entry.Title}</h2>
+          <h2 class="blog-title">{entry.Title}</h2>
           <span>{entry.Description}</span>
           <div class="sui grow-1"></div>
           <div class="sui pt-2 flex-x space-between end-items w-100">

@@ -61,11 +61,6 @@
   .themable.animal-card .name-row span {
     padding: 2px;
   }
-  .themable.animal-card .bubbles {
-    top: 5px;
-    bottom: auto;
-    left: 5px;
-  }
 }
 .themable.article button,
 .themable.article .article-button,

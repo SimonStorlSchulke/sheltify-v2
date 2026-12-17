@@ -8,6 +8,9 @@
     @if (unused()) {
       <span class="unused" title="Wird nirgends verwendet" aria-label="Wird nirgends verwendet"><app-bt-icon name="EyeSlash" size="s"/></span>
     }
+    @if (isNew()) {
+      <span class="new" title="Heute hochgeladen">neu</span>
+    }
   </div>
   @if (selectable()) {
     <button

@@ -1,4 +1,4 @@
-import { Component, input, ChangeDetectionStrategy, output } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy, output, computed } from '@angular/core';
 import { CmsImage, CmsImagesSize } from 'sheltify-lib/cms-types';
 import { isSvgImage } from 'sheltify-lib/image-utils';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
@@ -36,6 +36,13 @@ export class MediaEntryComponent {
   selectMode = input<boolean>(false);
 
   checkToggled = output<void>();
+
+  /** Uploaded today and not used anywhere yet */
+  isNew = computed(() => {
+    const createdAt = this.media()?.CreatedAt;
+    if (!this.unused() || !createdAt) return false;
+    return new Date(createdAt).toDateString() === new Date().toDateString();
+  });
 
   isSvgImage = isSvgImage;
 }

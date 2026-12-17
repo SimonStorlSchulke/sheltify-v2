@@ -54,15 +54,16 @@ export function getImageDimensions(image: CmsImage, requestedSize: CmsImagesSize
   return { width, height: Math.ceil(width * image.Height / image.Width) };
 }
 
-export function getLargestAvailableImageSize(requestedSize: CmsImagesSize, image: CmsImage): CmsImagesSize {
-  const sizeOrder: CmsImagesSize[] = ['thumbnail', 'small', 'medium', 'large', 'xlarge'];
+/** Sizes from smallest to largest */
+export const imageSizeOrder: readonly CmsImagesSize[] = ['thumbnail', 'small', 'medium', 'large', 'xlarge'];
 
-  const requestedIndex = sizeOrder.indexOf(requestedSize);
-  const availableIndex = sizeOrder.indexOf(image.LargestAvailableSize);
+export function getLargestAvailableImageSize(requestedSize: CmsImagesSize, image: CmsImage): CmsImagesSize {
+  const requestedIndex = imageSizeOrder.indexOf(requestedSize);
+  const availableIndex = imageSizeOrder.indexOf(image.LargestAvailableSize);
 
   if (availableIndex <= requestedIndex) {
     return image.LargestAvailableSize;
   } else {
-    return sizeOrder[requestedIndex];
+    return imageSizeOrder[requestedIndex];
   }
 }

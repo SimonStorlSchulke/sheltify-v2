@@ -37,8 +37,9 @@ import { Router } from '@angular/router';
 import pLimit from 'p-limit';
 import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { CmsAnimal, CmsImage } from 'sheltify-lib/cms-types';
+import { imageSizeOrder, isSvgImage } from 'sheltify-lib/image-utils';
 
-const SORT_MODES = { title: 'Titel', newest: 'Neueste zuerst' };
+const SORT_MODES = { title: 'Titel', newest: 'Neueste zuerst', size: 'Kleinste zuerst' };
 const TILE_SIZES = { small: 'Klein', medium: 'Mittel', large: 'Groß' };
 const TILE_WIDTHS = { small: 100, medium: 150, large: 230 };
 
@@ -51,6 +52,21 @@ const RENDER_BATCH = 100;
 function storedOption<T extends string>(key: string, options: Record<T, unknown>, fallback: T): T {
   const stored = localStorage.getItem(key);
   return stored !== null && stored in options ? stored as T : fallback;
+}
+
+function compareTitles(a: CmsImage, b: CmsImage): number {
+  if (a.Title == b.Title) return a.ID < b.ID ? -1 : 1;
+  return a.Title < b.Title ? -1 : 1;
+}
+
+/** Index of LargestAvailableSize; svgs and non-image files, which are not scaled, come last */
+function sizeRank(image: CmsImage): number {
+  const index = imageSizeOrder.indexOf(image.LargestAvailableSize);
+  return index < 0 || isSvgImage(image) ? imageSizeOrder.length : index;
+}
+
+function pixelCount(image: CmsImage): number {
+  return (image.Width ?? 0) * (image.Height ?? 0);
 }
 
 @Component({
@@ -114,10 +130,10 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
     if (this.sortMode() === 'newest') {
       return images.sort((a, b) => new Date(b.CreatedAt ?? 0).getTime() - new Date(a.CreatedAt ?? 0).getTime());
     }
-    return images.sort((a, b) => {
-      if (a.Title == b.Title) return a.ID < b.ID ? -1 : 1;
-      return a.Title < b.Title ? -1 : 1;
-    });
+    if (this.sortMode() === 'size') {
+      return images.sort((a, b) => sizeRank(a) - sizeRank(b) || pixelCount(a) - pixelCount(b) || compareTitles(a, b));
+    }
+    return images.sort(compareTitles);
   });
 
   private allImages = computed(() => {

@@ -91,7 +91,7 @@
           <a href="#{animalChapterAnchor(animal.Name)}"><button class="secondary">Mehr über {animal.Name}</button></a>
         {/if}
         {#if isLookingForPatrons(animal)}
-          <a href="/Helfen%20und%20Spenden/Patenschaftsantrag/"><button class="primary">Pate werden</button></a>
+          <a href="/Helfen%20&%20Spenden/Patenschaftsantrag/"><button class="primary">Pate werden</button></a>
         {/if}
         {#if !animal.NoAdoption && !reserved}
           <a href="/Vermittlung/Bewerbung"><button class="primary">Jetzt bewerben</button></a>

@@ -14,8 +14,8 @@
 <div class="teammember sui flex-y">
   <Image cssClass="portrait" img={section.Content.Portrait} size={"small"} />
 
-  <h2 class="sui mb-1 mt-2">{section.Content.Name}</h2>
-  <b>{section.Content.Role}</b>
+  <b class="name sui mb-1 mt-2">{section.Content.Name}</b>
+  <b class="role">{section.Content.Role}</b>
   <span class="description">{section.Content.Description}</span>
   <span class="email">{section.Content.EMail}</span>
   <span class="phone">{section.Content.Phone}</span>
