@@ -14,11 +14,11 @@ const siteName = import.meta.env.SITE_NAME ?? (await cms.tenantConfig).Name;
 ---
 
 <div class="themable footer sui flex-x gap-2 py-1" data-pagefind-ignore>
-  <div class="sui wrapper">
+  <div class="sui wrapper flex-x gap-1 wrap">
     <span class="site-name">
       © {siteName} {new Date().getFullYear()}
     </span>
-      <span class="pages">
+      <span class="pages sui flex-x gap-1 wrap">
     {
       pages.map(page => <a href={'/' + page.Path}>{getPageTitle(page)}</a>)
     }
