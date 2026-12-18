@@ -68,5 +68,13 @@
       font-size: 0.85rem;
       font-weight: 100;
     }
+
+    [data-status="Reserviert"] {
+      background-color: #6b7280;
+    }
+
+    [data-status="Dringend"] {
+      background-color: #d7262f;
+    }
   }
 }

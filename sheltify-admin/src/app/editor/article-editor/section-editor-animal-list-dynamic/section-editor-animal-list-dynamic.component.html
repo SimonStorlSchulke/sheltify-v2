@@ -37,6 +37,8 @@
     />
   }
 
+  <app-animal-bubble-stati-input [cardOptions]="content" (cardOptionsChange)="triggerRerender.emit()"/>
+
   <h2>Filter für Besucher</h2>
 
   @if (animalStati().length) {

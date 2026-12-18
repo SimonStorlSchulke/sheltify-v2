@@ -170,8 +170,13 @@ export type SectionTitle = {
 export type SectionAnimalList = {
   SectionType: 'animal-list',
   BackgroundColor: string,
-  Content: AnimalsFilter,
+  Content: AnimalsFilter & AnimalCardOptions,
   TempFoundAnimals: CmsAnimal[],
+};
+
+export type AnimalCardOptions = {
+  /** Stati shown as bubbles on the animal cards, see `animalBubbles`. Undefined means `defaultAnimalBubbleStati`. */
+  BubbleStati?: string[],
 };
 
 /** Order of explicitly placed animals in an animal list. The other animals are sorted automatically in between. */
@@ -184,7 +189,7 @@ export type AnimalListOrder = {
 export type SectionAnimalListDynamic = {
   SectionType: 'animal-list-dynamic',
   BackgroundColor: string,
-  Content: AnimalListOrder & {
+  Content: AnimalListOrder & AnimalCardOptions & {
     /** undefined lists all animal kinds */
     AnimalKind: string | undefined,
     HomeFoundStatusExclude: CmsAnimal['HomeFoundStatus'][],

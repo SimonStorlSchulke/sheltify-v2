@@ -71,6 +71,7 @@ export function createEmptySection(SectionType: SectionType): Section {
           Size: 'medium',
           Layout: 'horizontal',
           MediaFiles: [],
+          ShowCaptions: true,
         }
       };
     case 'hero':
@@ -269,25 +270,61 @@ export function newSpecialSection(Name: string, SpecialArticleSections: SpecialA
   section.Content.Properties = SpecialArticleSections[Name].map(property => (
     [property.Name ?? '', property.Type, property.Explainer]
   ));
-  section.Content.PropertyValues = section.Content.Properties.map(property => {
-    const propertyType = property[1];
-    switch (propertyType) {
-      case 'string':
-      case 'string-long':
-      case 'html':
-      case 'color':
-        return '';
-      case 'number':
-        return 0;
-      case 'boolean':
-        return false;
-      case 'image':
-        return undefined;
-      default:
-        return undefined;
-    }
-  })
+  section.Content.PropertyValues = section.Content.Properties.map(property => defaultSpecialPropertyValue(property[1]));
   return section;
+}
+
+/**
+ * Adds the properties that the tenant's definition of a special section got after the section was created.
+ * Values are kept, properties that are no longer defined move to the end.
+ */
+export function syncSpecialSectionProperties(section: SectionSpecial, specialArticleSections: SpecialArticleSections): void {
+  const definition = specialArticleSections[section.Content.Type];
+  if (!definition) return;
+
+  const { Properties, PropertyValues } = section.Content;
+  const matches = (property: [string, string, string?], name: string | undefined, type: string) =>
+    property[0] === (name ?? '') && property[1] === type;
+  const hasMissing = definition.some(defined => !Properties.some(property => matches(property, defined.Name, defined.Type)));
+  if (!hasMissing) return;
+
+  const usedIndices = new Set<number>();
+  const properties: [string, string, string?][] = [];
+  const values: any[] = [];
+  for (const defined of definition) {
+    const index = Properties.findIndex((property, i) => !usedIndices.has(i) && matches(property, defined.Name, defined.Type));
+    properties.push([defined.Name ?? '', defined.Type, defined.Explainer]);
+    if (index >= 0) {
+      usedIndices.add(index);
+      values.push(PropertyValues[index]);
+    } else {
+      values.push(defaultSpecialPropertyValue(defined.Type));
+    }
+  }
+  Properties.forEach((property, i) => {
+    if (usedIndices.has(i)) return;
+    properties.push(property);
+    values.push(PropertyValues[i]);
+  });
+
+  section.Content.Properties = properties;
+  section.Content.PropertyValues = values;
+}
+
+function defaultSpecialPropertyValue(propertyType: string): any {
+  switch (propertyType) {
+    case 'string':
+    case 'string-long':
+    case 'html':
+    case 'color':
+      return '';
+    case 'number':
+      return 0;
+    case 'boolean':
+      return false;
+    default:
+      return undefined;
+  }
 }
 
 function assertUnreachable(_: never): never {

@@ -18,6 +18,23 @@
     font-family: fantasy, sans-serif;
     font-size: 1.2rem;
   }
+
+  // placeholder colors, keys must match the stati of the tenant configuration exactly
+  $bubble-colors: (
+    "Reserviert": #6b7280,
+    "Nur Paten": #7c5cbf,
+    "in Deutschland": #3f8f5a,
+    "Bald in Deutschland": #2f7fb8,
+    "Notfall": #c2410c,
+    "Für erfahrene Hände": #8a6d3b,
+    "Dringend": #d7262f,
+  );
+
+  @each $status, $color in $bubble-colors {
+    .bubbles [data-status="#{$status}"] {
+      background-color: $color;
+    }
+  }
 }
 
 @media (max-width: 600px) {

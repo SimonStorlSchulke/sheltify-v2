@@ -17,7 +17,7 @@
 <div class="animal-list sui flex-x gap-2 wrap">
   {#each section.TempFoundAnimals as animal }
     <a href={getAnimalLink(animal, allAnimalsByArticle)}>
-      <AnimalCard animal={animal} />
+      <AnimalCard animal={animal} bubbleStati={section.Content.BubbleStati} />
     </a>
   {/each}
 </div>

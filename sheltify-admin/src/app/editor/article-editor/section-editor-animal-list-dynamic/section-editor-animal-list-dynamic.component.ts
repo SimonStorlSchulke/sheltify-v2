@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, OnDestroy, OnInit, output, signal } from '@angular/core';
+import { AnimalBubbleStatiInputComponent } from '@app/editor/article-editor/animal-bubble-stati-input/animal-bubble-stati-input.component';
 import { AnimalOrderListsComponent } from '@app/editor/article-editor/animal-order-lists/animal-order-lists.component';
 import { loadSectionTempData } from '@app/editor/article-editor/section-temp-data';
 import { CheckboxInputComponent } from '@app/forms/checkbox-input/checkbox-input.component';
@@ -13,6 +14,7 @@ import { SectionAnimalListDynamic } from 'sheltify-lib/article-types';
 @Component({
   selector: 'app-section-editor-animal-list-dynamic',
   imports: [
+    AnimalBubbleStatiInputComponent,
     AnimalOrderListsComponent,
     CheckboxInputComponent,
     NumberInputComponent,

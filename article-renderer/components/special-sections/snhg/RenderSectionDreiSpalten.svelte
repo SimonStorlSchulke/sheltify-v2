@@ -36,7 +36,11 @@
 
   const allAnimalsByArticle = $derived(section.TempData?.allAnimalsByArticle as Record<string, CmsAnimal[]> | undefined);
 
-  const columns: Column[] = $derived([1, 2, 3].map(number => {
+  function hasText(html: string): boolean {
+    return html.replace(/<[^>]*>|&nbsp;/g, '').trim().length > 0;
+  }
+
+  const columns: Column[] = $derived([1, 2, 3, 4].map(number => {
     const prefix = `Spalte ${number}`;
     const color = getPropValue<string>(section, `${prefix} Hintergrundfarbe`) || undefined;
     const image = getPropValue<CmsImage>(section, `${prefix} Hintergrundbild`) || undefined;
@@ -48,42 +52,44 @@
       html: resolveLinkTargets(resolveTenantPlaceholders(resolveAnimalLinks(rawHtml, allAnimalsByArticle), tenantConfig)),
       lightText: !!image || (!!color && isDarkColor(color)),
     };
-  }));
+  }).filter(column => column.icon || column.image || hasText(column.html)));
 </script>
 
-<div class="drei-spalten-container">
-  <div class="drei-spalten">
-    {#each columns as column}
-      <div
-        class="drei-spalten-column"
-        class:has-color={!!column.color}
-        class:has-image={!!column.image}
-        class:light-text={column.lightText}
-        style:background-color={column.color ?? null}
-      >
-        {#if column.image}
-          <img class="drei-spalten-background" src={getImageSrc(column.image, 'large')} alt="" loading="lazy" />
-        {/if}
-        {#if column.icon && isSvgImage(column.icon)}
-          <!-- masked instead of an img, so the icon takes the text color -->
-          <span
-            class="drei-spalten-icon svg-icon"
-            role="presentation"
-            style:mask-image="url({getImageSrc(column.icon, 'small')})"
-            style:-webkit-mask-image="url({getImageSrc(column.icon, 'small')})"
-            style:aspect-ratio={column.icon.Width && column.icon.Height ? `${column.icon.Width} / ${column.icon.Height}` : null}
-          ></span>
-        {:else if column.icon}
-          <img
-            class="drei-spalten-icon"
-            src={getImageSrc(column.icon, 'small')}
-            {...getImageDimensions(column.icon, 'small') ?? {}}
-            alt=""
-            loading="lazy"
-          />
-        {/if}
-        <div class="drei-spalten-text section-text">{@html column.html}</div>
-      </div>
-    {/each}
+{#if columns.length}
+  <div class="drei-spalten-container">
+    <div class="drei-spalten" class:four-columns={columns.length > 3} style:--drei-spalten-count={columns.length}>
+      {#each columns as column}
+        <div
+          class="drei-spalten-column"
+          class:has-color={!!column.color}
+          class:has-image={!!column.image}
+          class:light-text={column.lightText}
+          style:background-color={column.color ?? null}
+        >
+          {#if column.image}
+            <img class="drei-spalten-background" src={getImageSrc(column.image, 'large')} alt="" loading="lazy" />
+          {/if}
+          {#if column.icon && isSvgImage(column.icon)}
+            <!-- masked instead of an img, so the icon takes the text color -->
+            <span
+              class="drei-spalten-icon svg-icon"
+              role="presentation"
+              style:mask-image="url({getImageSrc(column.icon, 'small')})"
+              style:-webkit-mask-image="url({getImageSrc(column.icon, 'small')})"
+              style:aspect-ratio={column.icon.Width && column.icon.Height ? `${column.icon.Width} / ${column.icon.Height}` : null}
+            ></span>
+          {:else if column.icon}
+            <img
+              class="drei-spalten-icon"
+              src={getImageSrc(column.icon, 'small')}
+              {...getImageDimensions(column.icon, 'small') ?? {}}
+              alt=""
+              loading="lazy"
+            />
+          {/if}
+          <div class="drei-spalten-text section-text">{@html column.html}</div>
+        </div>
+      {/each}
+    </div>
   </div>
-</div>
+{/if}

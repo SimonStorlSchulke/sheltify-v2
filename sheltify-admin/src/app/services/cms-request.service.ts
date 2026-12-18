@@ -37,6 +37,21 @@ export type CmsLogEntry = {
   HashedUser: string;
 }
 
+export type CmsFileUsage = {
+  Bytes: number;
+  Files: number;
+}
+
+export type CmsStorageUsage = {
+  Uploads: {
+    Tenant: CmsFileUsage;
+    Total: CmsFileUsage;
+    Unassigned: CmsFileUsage;
+  };
+  DatabaseBytes: number;
+  LargestTables: { Name: string; Bytes: number }[] | null;
+}
+
 export type CollectionResult<T> = {
   results: T[] | null,
 }
@@ -322,6 +337,16 @@ export class CmsRequestService {
   getLogs(level: string, limit: number): Observable<CmsLogEntry[]> {
     const params = new URLSearchParams({ level, limit: String(limit) }).toString();
     return this.get<CmsLogEntry[]>(`${CmsRequestService.adminApiUrl}logs?${params}`);
+  }
+
+  /** Deletes for good all log entries older than the given number of days, at least 30. */
+  deleteOldLogs(olderThanDays: number): Observable<{ Deleted: number }> {
+    const url = `${CmsRequestService.adminApiUrl}logs?olderThanDays=${olderThanDays}`;
+    return this.httpClient.delete<{ Deleted: number }>(url, this.options()).pipe(this.handleRequest(url));
+  }
+
+  getStorageUsage(): Observable<CmsStorageUsage> {
+    return this.get<CmsStorageUsage>(`${CmsRequestService.adminApiUrl}storage`);
   }
 
   getUsers(): Observable<CmsUser[]> {

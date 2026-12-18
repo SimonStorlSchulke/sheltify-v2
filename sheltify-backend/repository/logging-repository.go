@@ -1,6 +1,9 @@
 package repository
 
-import "sheltify-backend/shtypes"
+import (
+	"sheltify-backend/shtypes"
+	"time"
+)
 
 func CreateLog(log *shtypes.LogEntry) error {
 	if err := db.Create(&log).Error; err != nil {
@@ -19,4 +22,19 @@ func GetLogs(level string, limit int) ([]shtypes.LogEntry, error) {
 		return nil, err
 	}
 	return logs, nil
+}
+
+// DeleteLogsBefore removes the entries for good and lets Postgres hand the freed space back
+// to the file system, which a plain DELETE does not.
+func DeleteLogsBefore(cutoff time.Time) (int64, error) {
+	result := db.Unscoped().Where("created_at < ?", cutoff).Delete(&shtypes.LogEntry{})
+	if result.Error != nil {
+		return 0, result.Error
+	}
+	if result.RowsAffected > 0 {
+		if err := db.Exec("VACUUM FULL log_entries").Error; err != nil {
+			return result.RowsAffected, err
+		}
+	}
+	return result.RowsAffected, nil
 }

@@ -9,6 +9,7 @@ import { RangeInputComponent } from '@app/forms/range-input/range-input.componen
 import { SelectInputComponent } from '@app/forms/select-input/select-input.component';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { loadSectionTempData } from '@app/editor/article-editor/section-temp-data';
+import { AnimalBubbleStatiInputComponent } from '@app/editor/article-editor/animal-bubble-stati-input/animal-bubble-stati-input.component';
 import { AnimalOrderListsComponent } from '@app/editor/article-editor/animal-order-lists/animal-order-lists.component';
 
 @Component({
@@ -20,6 +21,7 @@ import { AnimalOrderListsComponent } from '@app/editor/article-editor/animal-ord
     NumberInputComponent,
     RadioButtonsInputComponent,
     AnimalOrderListsComponent,
+    AnimalBubbleStatiInputComponent,
   ],
   templateUrl: './section-editor-animal-list.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

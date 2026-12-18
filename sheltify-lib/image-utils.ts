@@ -40,7 +40,7 @@ export const imageSizeWidths: Record<CmsImagesSize, number> = {
   small: 320,
   medium: 640,
   large: 1280,
-  xlarge: 1920,
+  xlarge: 2560,
 };
 
 /**

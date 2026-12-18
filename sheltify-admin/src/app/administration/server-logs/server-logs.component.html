@@ -5,6 +5,11 @@
   <button class="secondary" (click)="load()">Aktualisieren</button>
 </div>
 
+<div class="sui flex-x gap-2 wrap pb-2 ai-end">
+  <app-number-input [(twoWayModel)]="deleteOlderThanDays" [min]="minRetentionDays" [max]="3650" [integer]="true" [tracksChanges]="false" idName="server-logs-delete-days" label="Logs löschen, die älter sind als (Tage)" />
+  <button class="red" [disabled]="!canDeleteOldLogs()" (click)="deleteOldLogs()">Alte Logs löschen</button>
+</div>
+
 <table>
   <thead>
     <th>Zeit</th>

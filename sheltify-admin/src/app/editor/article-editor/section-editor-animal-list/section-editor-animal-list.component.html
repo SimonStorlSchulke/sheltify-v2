@@ -76,6 +76,8 @@
       (twoWayModelMultiChange)="onInput.next()"
     />
 
+    <app-animal-bubble-stati-input [cardOptions]="section().Content" (cardOptionsChange)="triggerRerender.emit()"/>
+
   <br>
   <app-animal-order-lists [animals]="section().TempFoundAnimals ?? []" [order]="section().Content" (orderChange)="updateAnimals()"/>
 

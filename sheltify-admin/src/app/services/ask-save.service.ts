@@ -27,6 +27,18 @@ export class AskSaveService {
     window.addEventListener('beforeunload', event => {
       if (this.dirty()) event.preventDefault();
     });
+
+    // Capture phase, so that editors handling the key themselves can't swallow it. On document, not window:
+    // zone.js merges listeners per target and event into one native listener, and the session service's
+    // passive keydown listener on window would make preventDefault() ineffective.
+    document.addEventListener('keydown', event => this.onKeydown(event), { capture: true });
+  }
+
+  private onKeydown(event: KeyboardEvent) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    if (event.repeat || this.saveHandlers.size === 0 || !this.dirty()) return;
+    this.save();
   }
 
   /**

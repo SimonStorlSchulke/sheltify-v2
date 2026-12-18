@@ -1,0 +1,23 @@
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+dt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+dd {
+  margin: 0;
+  white-space: nowrap;
+  text-align: right;
+}

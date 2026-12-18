@@ -176,3 +176,17 @@ export function computeAttentionItems(animals: CmsAnimal[], blogs: CmsBlogEntry[
 
   return items.filter(item => item.entries.length > 0);
 }
+
+const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'];
+
+/** Formats a byte count with 1024 steps and German number format, e.g. "1,5 MB". */
+export function formatBytes(bytes: number): string {
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < BYTE_UNITS.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  const digits = unit == 0 || value >= 100 ? 0 : 1;
+  return `${value.toLocaleString('de-DE', { maximumFractionDigits: digits })} ${BYTE_UNITS[unit]}`;
+}

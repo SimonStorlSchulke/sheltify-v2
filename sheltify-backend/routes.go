@@ -114,4 +114,6 @@ func adminRoutes(r *chi.Mux) {
 	r.Post("/forms/read/{id}", handlers.FormRead)
 
 	r.Get("/logs", handlers.GetLogs)
+	r.Delete("/logs", handlers.DeleteOldLogs)
+	r.Get("/storage", handlers.GetStorageUsage)
 }

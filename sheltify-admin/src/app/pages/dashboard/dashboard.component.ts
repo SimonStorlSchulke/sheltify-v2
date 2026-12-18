@@ -3,6 +3,7 @@ import { Component, ChangeDetectionStrategy, computed, inject } from '@angular/c
 import { AttentionListComponent } from '@app/pages/dashboard/attention-list/attention-list.component';
 import { RecentFormsComponent } from '@app/pages/dashboard/recent-forms/recent-forms.component';
 import { RecentlyEditedComponent } from '@app/pages/dashboard/recently-edited/recently-edited.component';
+import { StorageUsageComponent } from '@app/pages/dashboard/storage-usage/storage-usage.component';
 import { AnimalService } from '@app/services/animal.service';
 import { AuthService } from '@app/services/auth.service';
 import { BlogService } from '@app/services/blog.service';
@@ -17,6 +18,7 @@ import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
     BtIconComponent,
     RecentlyEditedComponent,
     RecentFormsComponent,
+    StorageUsageComponent,
   ],
   templateUrl: './dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

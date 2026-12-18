@@ -71,7 +71,7 @@ func isWriteRequest(r *http.Request) bool {
 
 func SetNeedsRebuild(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.RequestURI == "/admin/api/trigger-build" {
+		if r.URL.Path == "/admin/api/trigger-build" || r.URL.Path == "/admin/api/logs" {
 			next.ServeHTTP(w, r)
 			return
 		}

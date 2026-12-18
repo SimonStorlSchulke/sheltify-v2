@@ -179,7 +179,7 @@
   <div class="animal-list sui flex-x gap-4 wrap">
     {#each filteredAnimals as animal (animal.ID)}
       <a href={getAnimalLink(animal, allAnimalsByArticle)}>
-        <AnimalCard animal={animal}/>
+        <AnimalCard animal={animal} bubbleStati={content.BubbleStati}/>
       </a>
     {:else}
       <p class="sui text-secondary">Keine passenden {labels.plural} gefunden.</p>

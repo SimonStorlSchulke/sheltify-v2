@@ -6,6 +6,7 @@ import {
   countByKind,
   countByStatus,
   homeFoundPerYear,
+  formatBytes,
   isFormUnread,
   recentHomeFound,
 } from './dashboard-stats';
@@ -185,5 +186,15 @@ describe('isFormUnread', () => {
     const form = {ID: '1', InternalNote: '', Type: '', SenderMail: '', Text: ''} as CmsFormSubmission;
     expect(isFormUnread(form)).toBe(true);
     expect(isFormUnread({...form, LastModifiedBy: 'admin'})).toBe(false);
+  });
+});
+
+describe('formatBytes', () => {
+  it('formats with 1024 steps and German decimals', () => {
+    expect(formatBytes(0)).toBe('0 B');
+    expect(formatBytes(1023)).toBe('1023 B');
+    expect(formatBytes(1536)).toBe('1,5 KB');
+    expect(formatBytes(150 * 1024 * 1024)).toBe('150 MB');
+    expect(formatBytes(2.25 * 1024 ** 3)).toBe('2,3 GB');
   });
 });

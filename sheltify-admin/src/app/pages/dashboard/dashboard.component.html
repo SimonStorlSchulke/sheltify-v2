@@ -22,6 +22,9 @@
     </div>
     <aside class="side">
       <section class="card"><app-recently-edited/></section>
+      @if (authService.isAdmin()) {
+        <section class="card"><app-storage-usage/></section>
+      }
     </aside>
   </div>
 

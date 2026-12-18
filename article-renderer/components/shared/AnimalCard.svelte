@@ -1,21 +1,11 @@
 <script lang="ts">
   import Image from "./Image.svelte";
   import type { CmsAnimal } from "sheltify-lib/cms-types";
-  import { hasStatus } from "sheltify-lib/animal-util";
+  import { animalBubbles } from "sheltify-lib/animal-util";
 
-  let { animal, bubbles = [] }: { animal: CmsAnimal, bubbles?: {text: string, color: string}[] } = $props();
+  let { animal, bubbleStati }: { animal: CmsAnimal, bubbleStati?: string[] } = $props();
 
-  function getBubbles() {
-    const labels: {text: string, color: string}[] = [];
-
-    if(animal.HomeFoundStatus === 'reserved') labels.push({text: 'Reserviert', color: '#6b7280'});
-    if(hasStatus(animal, 'Dringend')) labels.push({text: 'Dringend', color: '#d7262f'});
-    if(animal.Where) labels.push({text: animal.Where, color: 'var(--c-primary)'});
-    if(hasStatus(animal, 'Vermittlungshilfe')) labels.push({text: 'Vermittlungshilfe', color: 'var(--c-primary)'});
-
-    return labels;
-  }
-
+  const bubbles = $derived(animalBubbles(animal, bubbleStati));
 </script>
 
 <div class="themable animal-card sui fade-in" class:has-subtitle={!!animal.SubTitle} id={"animal-card-" + animal.ID}>
@@ -32,9 +22,8 @@
   {/if}
 
   <div class="bubbles">
-    {#each getBubbles() as bubble}
-      <span style:background-color={bubble.color} class="emergency">{bubble.text}</span>
+    {#each bubbles as bubble}
+      <span data-status={bubble.status}>{bubble.text}</span>
     {/each}
-
   </div>
 </div>

@@ -1,0 +1,45 @@
+@let usageValue = usage();
+
+<div class="sui flex-x jc-space-between ai-center mb-1">
+  <h2>Speicherplatz</h2>
+  <button class="small" (click)="load()" [disabled]="loading()">
+    <app-bt-icon name="ArrowClockwise" size="s"/> {{ usageValue ? 'Aktualisieren' : 'Prüfen' }}
+  </button>
+</div>
+
+@if (usageValue) {
+  <dl class="sui flex-y gap-1">
+    <div class="row">
+      <dt>Uploads dieser Seite</dt>
+      <dd>{{ formatBytes(usageValue.Uploads.Tenant.Bytes) }} <span class="text-meta">({{ usageValue.Uploads.Tenant.Files }} Dateien)</span></dd>
+    </div>
+    <div class="row">
+      <dt>Uploads-Ordner gesamt</dt>
+      <dd>{{ formatBytes(usageValue.Uploads.Total.Bytes) }} <span class="text-meta">({{ usageValue.Uploads.Total.Files }} Dateien)</span></dd>
+    </div>
+    @if (usageValue.Uploads.Unassigned.Files > 0) {
+      <div class="row" title="Dateien im Uploads-Ordner, die zu keinem Medium gehören">
+        <dt>davon ohne Medium</dt>
+        <dd>{{ formatBytes(usageValue.Uploads.Unassigned.Bytes) }} <span class="text-meta">({{ usageValue.Uploads.Unassigned.Files }} Dateien)</span></dd>
+      </div>
+    }
+    <div class="row">
+      <dt>Datenbank gesamt</dt>
+      <dd>{{ formatBytes(usageValue.DatabaseBytes) }}</dd>
+    </div>
+  </dl>
+
+  @if (isSuperAdmin() && usageValue.LargestTables?.length) {
+    <h3 class="sui mt-2 mb-1">Größte Tabellen</h3>
+    <dl class="sui flex-y">
+      @for (table of usageValue.LargestTables; track table.Name) {
+        <div class="row">
+          <dt>{{ table.Name }}</dt>
+          <dd>{{ formatBytes(table.Bytes) }}</dd>
+        </div>
+      }
+    </dl>
+  }
+} @else {
+  <i class="text-meta">Größe von Uploads-Ordner und Datenbank berechnen</i>
+}

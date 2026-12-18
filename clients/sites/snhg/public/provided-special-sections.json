@@ -48,6 +48,11 @@
         {"Name": "Spalte 3 Icon", "Type": "image" },
         {"Name": "Spalte 3 Hintergrundfarbe", "Type": "color" },
         {"Name": "Spalte 3 Hintergrundbild", "Type": "image", "Explainer": "ersetzt die Hintergrundfarbe" },
-        {"Name": "Spalte 3 Text", "Type": "html" }
+        {"Name": "Spalte 3 Text", "Type": "html" },
+        {"Name": "Spalte 4", "Type": "heading" },
+        {"Name": "Spalte 4 Icon", "Type": "image" },
+        {"Name": "Spalte 4 Hintergrundfarbe", "Type": "color" },
+        {"Name": "Spalte 4 Hintergrundbild", "Type": "image", "Explainer": "ersetzt die Hintergrundfarbe" },
+        {"Name": "Spalte 4 Text", "Type": "html" }
     ]
 }
