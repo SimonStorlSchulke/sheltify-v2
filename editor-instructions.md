@@ -93,7 +93,7 @@ Anleitung für Claude, um Inhalte im Produktiv-Editor über den eingebauten Brow
 
 - Der Artikel-Editor hat eine Zwischenablage für Sektionen in `localStorage['copiedSection-snhg']` (JSON einer Sektion). Ein `StorageEvent` mit diesem Schlüssel lässt den Editor sie neu lesen: `dispatchEvent(new StorageEvent('storage', {key: 'copiedSection-snhg'}))`.
 - Dann erscheint in jeder Lücke `[data-testid="row-selector-<i>"]` ein Button `.paste-button button` („… Einfügen“), der eine Kopie an Position `i` von `Structure.Rows` einfügt. So lassen sich beliebige vorbereitete Sektionen (Überschrift, Bildersektion mit `MediaFiles` aus der Medien-API) an genau der richtigen Stelle einfügen. Vorhandene Zwischenablage vorher sichern und danach wiederherstellen.
-- Sektion löschen: in der Vorschau `button[aria-label="Sektion löschen"]`, dann im Dialog „Sektion wirklich entfernen?“ „ja“.
+- Sektion löschen: in der Vorschau `button[aria-label="Sektion löschen"]`, dann im Dialog „Sektion wirklich entfernen?“ „ja“. Der Klick öffnet manchmal zwei Dialoge übereinander. Nach dem „ja“ einen übrig gebliebenen Dialog mit „nein“ schließen, sonst löscht das nächste „ja“ eine weitere Sektion. Danach prüfen, dass genau eine Vorschau weniger da ist.
 - Hinter einem ausgeblendeten Tier-Kapitel fehlt die Lücke `row-selector-<i>`. Ausgeblendet sind Kapitel, wenn höchstens ein Tier des Artikels unvermittelt ist (wie auf der Website).
 - Vor dem Umbau zur Tierliste `/tiere` wechseln und warten, bis keine Vorschau mehr da ist. Dann das Tier öffnen und warten, bis die Zahl der Vorschauen zum Artikel aus der API passt. Sonst arbeitet das Skript noch am vorigen Artikel.
 - Nach dem Speichern den Artikel aus der API mit dem geplanten Ergebnis vergleichen (Sektionstypen, Überschriften, Bild-IDs).
@@ -104,6 +104,7 @@ Anleitung für Claude, um Inhalte im Produktiv-Editor über den eingebauten Brow
 - Die Bildbeschreibungen dienen als Zeitmarken: „im Oktober 2025“ am ersten Bild eines Zeitraums, die folgenden Bilder ohne Beschreibung gehören dazu. Die Reihenfolge ist ungefähr chronologisch, aber nicht streng.
 - Mehrere Tiere: gemeinsamer Teil oben, dann pro Tier ein Kapitel (`animal-chapter`, „Tiersektion“) mit Text und Bildern. Manchmal stehen alle Kapitel leer am Ende und die Bilder davor gemeinsam.
 - Neue Fotos einordnen (Vorgabe des Nutzers): pro Jahreszeit eine h2-Überschrift („Frühling 2026“, „Winter 2025/26“) und darunter eine Bildersektion mit „Bildbeschreibungen im Bild anzeigen“, ältere Abschnitte unten. Bei mehreren Tieren unter das Kapitel des Tieres, Fotos mit mehreren Tieren in den gemeinsamen Teil. Fällt die Jahreszeit mitten in eine vorhandene Bildersektion, wird diese vor dem ersten älteren Bild geteilt. Das Datum vorhandener Bilder ergibt sich aus der Beschreibung, aus Überschriften mit Monat/Jahreszeit oder aus einem Duplikat-Treffer mit einem Drive-Foto.
+- Zwei direkt aufeinanderfolgende Bildersektionen (ohne Überschrift oder Text dazwischen) zu einer zusammenführen, sofern Layout, Größe, Hintergrund und Bildbeschreibungs-Einstellung gleich sind.
 - Vermittelte Tiere: ungenutzte Bilder außer dem Portrait löschen, den Artikel nicht ändern.
 
 # Google Drive bedienen (drive.google.com)

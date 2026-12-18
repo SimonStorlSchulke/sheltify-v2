@@ -1,5 +1,6 @@
 import { Component, input, OnDestroy, OnInit, output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { AnimalBubbleStatiInputComponent } from '@app/editor/article-editor/animal-bubble-stati-input/animal-bubble-stati-input.component';
 import { debounceTime, Subject, Subscription } from 'rxjs';
 import { SectionAnimalUpdates } from 'sheltify-lib/article-types';
 import { loadSectionTempData } from '@app/editor/article-editor/section-temp-data';
@@ -12,7 +13,8 @@ import { CmsRequestService } from '@app/services/cms-request.service';
   imports: [
     FormsModule,
     SelectInputComponent,
-    NumberInputComponent
+    NumberInputComponent,
+    AnimalBubbleStatiInputComponent,
   ],
   templateUrl: './section-editor-animal-updates.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

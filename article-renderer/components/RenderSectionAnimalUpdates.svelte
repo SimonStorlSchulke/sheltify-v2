@@ -8,7 +8,8 @@
 <script lang="ts">
   import type { CmsAnimal } from 'sheltify-lib/cms-types';
   import type { SectionAnimalUpdates } from 'sheltify-lib/article-types';
-  import { getMultiAnimalTitle } from 'sheltify-lib/animal-util';
+  import { getMultiAnimalTitle, multiAnimalBubbles } from 'sheltify-lib/animal-util';
+  import AnimalBubbles from './shared/AnimalBubbles.svelte';
   import Image from './shared/Image.svelte';
   import { getAnimalLink } from '../util';
   let { section, allAnimalsByArticle }: { section: SectionAnimalUpdates; allAnimalsByArticle?: Record<string, CmsAnimal[]> } = $props();
@@ -50,6 +51,7 @@
         {:else}
           <div class="update-portrait"></div>
         {/each}
+        <AnimalBubbles bubbles={multiAnimalBubbles(animals, section.Content?.BubbleStati ?? [])}/>
       </div>
       <div class="update-text">
         <b class="update-title">{getMultiAnimalTitle(animals)}</b>

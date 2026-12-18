@@ -175,7 +175,8 @@ export type SectionAnimalList = {
 };
 
 export type AnimalCardOptions = {
-  /** Stati shown as bubbles on the animal cards, see `animalBubbles`. Undefined means `defaultAnimalBubbleStati`. */
+  /** Stati shown as bubbles on the animal cards, see `animalBubbles`. Undefined means `defaultAnimalBubbleStati` in
+   * animal lists and no bubbles in animal updates. */
   BubbleStati?: string[],
 };
 
@@ -218,7 +219,7 @@ export type SectionAnimalListDynamic = {
 export type SectionAnimalUpdates = {
   SectionType: 'animal-updates',
   BackgroundColor: string,
-  Content: {
+  Content: AnimalCardOptions & {
     days: number,
     layout: 'compact' | 'large',
   },

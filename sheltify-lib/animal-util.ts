@@ -139,6 +139,13 @@ export function animalBubbles(animal: CmsAnimal, bubbleStati = defaultAnimalBubb
     }));
 }
 
+/** Bubbles of a card showing several animals: those of every animal, each status only once unless the texts differ. */
+export function multiAnimalBubbles(animals: CmsAnimal[], bubbleStati = defaultAnimalBubbleStati): AnimalBubble[] {
+  const bubbles = animals.flatMap(animal => animalBubbles(animal, bubbleStati));
+  const unique = bubbles.filter((bubble, i) => bubbles.findIndex(b => b.status === bubble.status && b.text === bubble.text) === i);
+  return unique.sort((a, b) => bubbleStati.indexOf(a.status) - bubbleStati.indexOf(b.status));
+}
+
 /** Anchor of the animal chapter section (`SectionAnimalChapter`) of the animal with this name. */
 export function animalChapterAnchor(animalName: string): string {
   return animalName.trim().toLowerCase().replace(/\s+/g, '-');

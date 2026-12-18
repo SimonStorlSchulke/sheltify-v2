@@ -21,6 +21,8 @@
   ].filter(Boolean));
 
   let urgent = $derived(hasStatus(animal, 'Dringend'));
+  let emergency = $derived(hasStatus(animal, 'Notfall'));
+  let forExperienced = $derived(hasStatus(animal, 'Für erfahrene Hände'));
   let reserved = $derived(animal.HomeFoundStatus === 'reserved');
 
   let details = $derived([
@@ -53,11 +55,20 @@
 
       {#if chips.length || urgent || reserved}
         <ul class="cv-chips">
-          {#if reserved}
+          {#if animal.HomeFoundStatus == 'reserved'}
             <li class="cv-reserved">Reserviert</li>
+          {/if}
+          {#if animal.NoAdoption}
+            <li class="cv-no-adoption">Nur Paten</li>
+          {/if}
+          {#if forExperienced}
+            <li class="cv-experienced">Für erfahrene Hände</li>
           {/if}
           {#if urgent}
             <li class="cv-urgent">Dringend</li>
+          {/if}
+          {#if emergency}
+            <li class="cv-emergency">Notfall</li>
           {/if}
           {#each chips as chip}
             <li>{chip}</li>
@@ -179,9 +190,21 @@
     color: #fff;
   }
 
-  .cv-chips .cv-reserved {
-    background: #6b7280;
+  .cv-chips .cv-emergency {
+    background: #d7262f;
     color: #fff;
+  }
+
+  .cv-chips .cv-experienced {
+    background: #cdbfa2;
+  }
+
+  .cv-chips .cv-reserved {
+    background: #979797;
+  }
+
+  .cv-chips .cv-no-adoption {
+    background: #979797;
   }
 
   .cv-patrons {

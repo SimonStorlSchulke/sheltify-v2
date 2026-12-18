@@ -2,6 +2,7 @@
   import Image from "./Image.svelte";
   import type { CmsAnimal } from "sheltify-lib/cms-types";
   import { animalBubbles } from "sheltify-lib/animal-util";
+  import AnimalBubbles from "./AnimalBubbles.svelte";
 
   let { animal, bubbleStati }: { animal: CmsAnimal, bubbleStati?: string[] } = $props();
 
@@ -21,9 +22,5 @@
     <div class="subtitle">{animal.SubTitle}</div>
   {/if}
 
-  <div class="bubbles">
-    {#each bubbles as bubble}
-      <span data-status={bubble.status}>{bubble.text}</span>
-    {/each}
-  </div>
+  <AnimalBubbles bubbles={bubbles}/>
 </div>

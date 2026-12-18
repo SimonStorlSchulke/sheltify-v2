@@ -26,6 +26,8 @@ export class AnimalBubbleStatiInputComponent implements OnInit {
 
   /** Edited in place */
   cardOptions = input.required<AnimalCardOptions>();
+  /** Shown while `BubbleStati` is undefined, must match what the section's renderer shows then */
+  defaultStati = input(defaultAnimalBubbleStati);
   cardOptionsChange = output<void>();
 
   private animalStati = signal<string[]>([]);
@@ -43,7 +45,7 @@ export class AnimalBubbleStatiInputComponent implements OnInit {
 
   selected = computed(() => {
     this.selectionChanged();
-    return this.cardOptions().BubbleStati ?? defaultAnimalBubbleStati.filter(status => this.options().includes(status));
+    return this.cardOptions().BubbleStati ?? this.defaultStati().filter(status => this.options().includes(status));
   });
 
   select(stati: string[]) {

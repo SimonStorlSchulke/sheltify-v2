@@ -16,3 +16,5 @@
     [(twoWayModel)]="section().Content.layout"
     (onInputChange)="onInput.next()"/>
 </div>
+<br>
+<app-animal-bubble-stati-input [cardOptions]="section().Content" [defaultStati]="[]" (cardOptionsChange)="triggerRerender.emit()"/>
