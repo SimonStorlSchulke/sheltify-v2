@@ -196,15 +196,15 @@
   }
 
   .cv-chips .cv-experienced {
-    background: #cdbfa2;
+    background: #f2d69b;
   }
 
   .cv-chips .cv-reserved {
-    background: #979797;
+    background: #cccccc;
   }
 
   .cv-chips .cv-no-adoption {
-    background: #979797;
+    background: #cccccc;
   }
 
   .cv-patrons {
