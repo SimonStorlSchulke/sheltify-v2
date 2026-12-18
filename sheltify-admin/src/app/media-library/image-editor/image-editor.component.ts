@@ -205,7 +205,7 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
   }
 
   async replaceImage() {
-    let message = 'Das Bild wird dann an ALLEN Stellen, an denen es auftaucht durch ein anderes ersetzt.';
+    let message = 'WICHTIG!!!!: Das Bild wird dann an ALLEN Stellen, an denen es auftaucht durch ein anderes ersetzt.';
     if(this.isModal) {
       message += ' Um das Bild nur HIER zu ersetzen, muss es entfernt und ein Neues ausgewählt werden.'
     }
