@@ -1,11 +1,11 @@
 /**
- * Decides which animal the images of a group belong to. The name of the animal is sent as caption of an image or as
- * its own message before or after the images. Each sender is handled on their own, so several people can post at once.
+ * Decides which animal the images of a group belong to: all images above a name belong to it, up to the name before.
+ * A caption counts for its image and album. Each sender is handled on their own, so several people can post at once.
  *
- * Only the order of the messages counts, not the time between them, because people send the next images right after a
- * name. Whether names come before or after their images is read from the series of messages: one that starts with
- * images has the names after them, one that starts with a name and ends with images has them before. Images that could
- * belong to different animals are not assigned but reported, so that someone can answer with the name.
+ * When galleries are forwarded together with their names, WhatsApp delivers the names before the images. A name without
+ * images above it is therefore a sign that its images are still to come. From there on, nothing is assigned until the
+ * sender stopped sending. Then the first gallery gets the first name, the second gallery the second name and so on, if
+ * there are as many galleries as names. Otherwise the images are reported, so that someone can answer with the name.
  */
 
 /** A name found in a message. */
@@ -35,19 +35,19 @@ export type AssignerOptions<TImage, TAnimal> = {
 
 /** Messages that belong together can arrive out of order within this time. */
 const SETTLE_MS = 5_000;
-/** Without album information, images sent this close to a caption belong to it. */
-const CAPTION_RANGE_MS = 10_000;
+/** Without album information, images sent this close to a caption or to each other belong together. */
+const SAME_GALLERY_MS = 10_000;
+/** Names sent within this time were probably forwarded together. */
+const FORWARDED_TOGETHER_MS = 5_000;
 
-type Event<TImage, TAnimal> = {
+type ImageEvent<TImage, TAnimal> = {
+  kind: 'image',
   id: string,
-  kind: 'image' | 'name' | 'text' | 'missing',
   sentAt: number,
   seq: number,
-  receivedAt: number,
-  image?: TImage,
+  image: TImage,
   albumId?: string,
   caption?: SentName<TAnimal>,
-  name?: SentName<TAnimal>,
   done?: boolean,
   /** `contested`: the captions of its album name different animals. */
   captionResult?: 'assigned' | 'contested',
@@ -55,30 +55,44 @@ type Event<TImage, TAnimal> = {
   unclearReported?: boolean,
 };
 
-type Order = 'names-after' | 'names-before';
+type NameEvent<TAnimal> = {
+  kind: 'name',
+  id: string,
+  sentAt: number,
+  seq: number,
+  name: SentName<TAnimal>,
+  /** Set while the message can't be read. */
+  missingSince?: number,
+  /** Set when its images are assigned. */
+  done?: boolean,
+};
 
 type Series<TImage, TAnimal> = {
-  events: Event<TImage, TAnimal>[],
-  order?: Order,
+  images: ImageEvent<TImage, TAnimal>[],
+  names: NameEvent<TAnimal>[],
   lastReceivedAt: number,
+};
+
+type Album<TAnimal> = {
+  sentAt: number,
+  seq: number,
+  receivedAt: number,
+  /** Set when the album is assigned. Images that arrive later go there as well. */
+  animal?: TAnimal,
 };
 
 type Sender<TImage, TAnimal> = {
   series: Series<TImage, TAnimal>[],
-  /** Position of the first message of each album. */
-  albums: Map<string, { sentAt: number, seq: number, receivedAt: number }>,
+  albums: Map<string, Album<TAnimal>>,
 };
 
-/** Images and the names sent after them, up to the next images. */
-type Block<TImage, TAnimal> = { images: Event<TImage, TAnimal>[], names: SentName<TAnimal>[] };
+/** An album, or other images directly after each other. Without images if they have not arrived yet. */
+type Gallery<TImage, TAnimal> = { albumId?: string, images: ImageEvent<TImage, TAnimal>[] };
 
-type Reading<TAnimal> = {
-  /** Undefined if the names don't tell the animal. */
-  animal?: TAnimal,
-  /** Another known animal is named too, whose images may be among those of the next name. */
-  several: boolean,
-  known: boolean,
-};
+/** Galleries and the names below them, up to the next gallery. */
+type Block<TImage, TAnimal> = { galleries: Gallery<TImage, TAnimal>[], names: NameEvent<TAnimal>[] };
+
+const UNREADABLE = { animal: undefined, id: '', known: false };
 
 export class ImageAssigner<TImage, TAnimal> {
   private senders = new Map<string, Sender<TImage, TAnimal>>();
@@ -92,85 +106,95 @@ export class ImageAssigner<TImage, TAnimal> {
   }
 
   addName(senderKey: string, id: string, name: SentName<TAnimal>, sentAt: number) {
-    if (name.animal !== undefined && this.answerUnclearImages(senderKey, name.animal)) {
-      this.drop(senderKey, id);
-      return;
+    const missing = this.missing(senderKey, id);
+    if (missing) {
+      missing.event.name = name;
+      missing.event.missingSince = undefined;
+      missing.series.lastReceivedAt = this.now();
+    } else {
+      this.seriesFor(senderKey, sentAt).names.push({ kind: 'name', id, name, sentAt, seq: this.seq++ });
     }
-    this.add(senderKey, { id, kind: 'name', name, sentAt });
   }
 
   /** `albumId` is the id of the album message the image belongs to. */
   addImage(senderKey: string, id: string, image: TImage, sentAt: number, options: { albumId?: string, caption?: SentName<TAnimal> } = {}) {
+    const missing = this.missing(senderKey, id)?.event;
+    const position = missing ? { sentAt: missing.sentAt, seq: missing.seq } : { sentAt, seq: this.seq++ };
+    this.drop(senderKey, id);
     if (options.albumId) {
-      this.addAlbum(senderKey, options.albumId, sentAt);
+      this.addAlbum(senderKey, options.albumId, position.sentAt, position.seq);
     }
-    this.add(senderKey, { id, kind: 'image', image, sentAt, ...options });
+    this.seriesFor(senderKey, position.sentAt).images.push({ kind: 'image', id, image, ...position, ...options });
   }
 
   /** Announces an album, whose images can arrive after messages that were sent later. */
-  addAlbum(senderKey: string, albumId: string, sentAt: number) {
+  addAlbum(senderKey: string, albumId: string, sentAt: number, seq = this.seq++) {
     const { albums } = this.sender(senderKey);
     if (!albums.has(albumId)) {
-      albums.set(albumId, { sentAt, seq: this.seq++, receivedAt: this.now() });
+      albums.set(albumId, { sentAt, seq, receivedAt: this.now() });
+      this.seriesFor(senderKey, sentAt);
     }
-  }
-
-  /** A message that names no animal. */
-  addText(senderKey: string, id: string, sentAt: number) {
-    this.add(senderKey, { id, kind: 'text', sentAt });
   }
 
   /** A message that can't be read yet. The message added later with the same id takes its place. */
   addMissing(senderKey: string, id: string, sentAt: number) {
-    if (!this.find(id)) {
-      this.add(senderKey, { id, kind: 'missing', sentAt });
+    if (!this.missing(senderKey, id)) {
+      const event = { kind: 'name' as const, id, name: UNREADABLE, sentAt, seq: this.seq++, missingSince: this.now() };
+      this.seriesFor(senderKey, sentAt).names.push(event);
     }
   }
 
   /** Forgets a missing message that turned out to be irrelevant. */
   drop(senderKey: string, id: string) {
     for (const series of this.senders.get(senderKey)?.series ?? []) {
-      series.events = series.events.filter(e => e.id !== id || e.kind !== 'missing');
+      series.names = series.names.filter(e => e.id !== id || e.missingSince === undefined);
     }
   }
 
   /** Assigns an image, and the unassigned images sent together with it, to the animal someone answered with. */
-  answer(imageId: string, animal: TAnimal): 'assigned' | 'already-assigned' | 'unknown' {
-    const found = this.find(imageId);
-    if (!found || found.event.kind !== 'image') {
-      return 'unknown';
+  answer(imageId: string, name: SentName<TAnimal>): 'assigned' | 'already-assigned' | 'unknown' {
+    for (const sender of this.senders.values()) {
+      for (const series of sender.series) {
+        const event = series.images.find(e => e.id === imageId);
+        if (!event || name.animal === undefined) {
+          continue;
+        }
+        if (event.done) {
+          return 'already-assigned';
+        }
+        const gallery = this.blocks(sender, series).flatMap(b => b.galleries).find(g => g.images.includes(event));
+        const images = event.albumId
+          ? series.images.filter(e => e.albumId === event.albumId)
+          : sentTogether(event, gallery?.images ?? [event]);
+        this.assignGallery(sender, { albumId: event.albumId, images }, name.animal);
+
+        // galleries come in the order of their names, so the names before have no images left
+        const names = this.blocks(sender, series).flatMap(b => b.names);
+        names.slice(0, names.findIndex(e => e.name.id === name.id) + 1).forEach(e => { e.done = true; });
+        return 'assigned';
+      }
     }
-    if (found.event.done) {
-      return 'already-assigned';
-    }
-    const { event, sender, series } = found;
-    const block = this.blocks(this.timeline(sender, series), true).find(b => b.images.includes(event));
-    const together = series.events.filter(e => e === event
-      || (block?.images.includes(e))
-      || (event.albumId !== undefined && e.albumId === event.albumId));
-    for (const image of together) {
-      this.assign(image, animal);
-    }
-    return 'assigned';
+    return 'unknown';
   }
 
   /** Assigns all images whose animal is clear. Call regularly. `settled` skips waiting for late messages. */
   tick(settled = false) {
     const now = this.now();
+    const { quietMs, maxWaitMs } = this.options;
     for (const [senderKey, sender] of this.senders) {
       for (const series of sender.series) {
         const quietFor = now - series.lastReceivedAt;
-        const waitsForMissing = series.events.some(e => e.kind === 'missing' && now - e.receivedAt < this.options.quietMs);
+        const waitsForMissing = series.names.some(e => e.missingSince !== undefined && now - e.missingSince < quietMs);
         if (!settled && (quietFor < SETTLE_MS || waitsForMissing)) {
           continue;
         }
-        this.resolve(sender, series, quietFor >= this.options.quietMs);
-        if (quietFor >= this.options.maxWaitMs) {
+        this.resolve(sender, series, quietFor >= quietMs);
+        if (quietFor >= maxWaitMs) {
           this.expire(series);
         }
       }
-      sender.series = sender.series.filter(series => now - series.lastReceivedAt < this.options.maxWaitMs);
-      const albumsAreOld = [...sender.albums.values()].every(album => now - album.receivedAt >= this.options.maxWaitMs);
+      sender.series = sender.series.filter(series => now - series.lastReceivedAt < maxWaitMs);
+      const albumsAreOld = [...sender.albums.values()].every(album => now - album.receivedAt >= maxWaitMs);
       if (sender.series.length === 0 && albumsAreOld) {
         this.senders.delete(senderKey);
       }
@@ -179,71 +203,107 @@ export class ImageAssigner<TImage, TAnimal> {
 
   private resolve(sender: Sender<TImage, TAnimal>, series: Series<TImage, TAnimal>, quiet: boolean) {
     this.assignByCaption(series, quiet);
-
-    const timeline = this.timeline(sender, series);
-    series.order ??= this.readOrder(this.blocks(timeline, false), quiet);
-    const blocks = this.blocks(timeline, series.order === 'names-after');
-    const unclear = series.events.filter(e => e.captionResult === 'contested' && !e.done);
-    const waiting: Event<TImage, TAnimal>[] = [];
-    let previous: Reading<TAnimal> | undefined;
-
-    blocks.forEach((block, index) => {
-      const isLast = index === blocks.length - 1;
-      const own = block.names.length > 0 ? read(block.names) : undefined;
-      const reading = series.order === 'names-after' ? own : series.order === 'names-before' ? previous : undefined;
-      // a name that follows the bot's question about these images is meant for them
-      const answered = series.order === 'names-after' && block.images.every(e => e.waitingReported);
-      const ambiguous = previous?.several && !answered;
-      const open = block.images.filter(e => !e.done);
-
-      if (!reading) {
-        // with names around that fit more than one order, another name would not help
-        (!series.order && blocks.some(b => b.names.length > 0) ? unclear : waiting).push(...open);
-      } else if (series.order === 'names-before' && isLast && block.names.length > 0 && !isChat(block.names)) {
-        // without images after it, the name may also be meant for the images before it
-        unclear.push(...open);
-      } else if (series.order === 'names-before' && isLast && !quiet) {
-        // a name may still follow
-      } else if (reading.animal === undefined || ambiguous) {
-        unclear.push(...open);
-      } else if (series.order === 'names-after' && !reading.known && isLast && !quiet) {
-        // the corrected spelling of the name may still follow
-      } else {
-        open.forEach(e => this.assign(e, reading.animal!));
+    for (const event of series.images) {
+      const animal = event.albumId ? sender.albums.get(event.albumId)?.animal : undefined;
+      if (animal !== undefined && !event.captionResult) {
+        this.assign(event, animal);
       }
-      previous = own;
-    });
+    }
 
-    if (quiet) {
-      this.report(unclear, 'unclearReported', this.options.onUnclear);
-      this.report(waiting, 'waitingReported', this.options.onWaitingForName);
+    const unclear = series.images.filter(e => e.captionResult === 'contested');
+    const rest = this.assignClearBlocks(sender, series, quiet, unclear);
+    if (!quiet) {
+      return;
+    }
+    const images = rest.flatMap(b => b.galleries).flatMap(g => g.images);
+    if (!rest.some(b => b.names.length > 0)) {
+      this.report(images, 'waitingReported', this.options.onWaitingForName);
+    } else if (!this.assignInTurn(sender, rest)) {
+      unclear.push(...images);
+    }
+    this.report(unclear, 'unclearReported', this.options.onUnclear);
+  }
+
+  /** Assigns images to the name below them. Returns the blocks from the first one on whose images may be late. */
+  private assignClearBlocks(
+    sender: Sender<TImage, TAnimal>,
+    series: Series<TImage, TAnimal>,
+    quiet: boolean,
+    unclear: ImageEvent<TImage, TAnimal>[],
+  ): Block<TImage, TAnimal>[] {
+    let skipped = 0;
+    while (true) {
+      const blocks = this.blocks(sender, series).slice(skipped);
+      const [block, next] = blocks;
+      if (!block || block.names.length === 0) {
+        return blocks;
+      }
+      const { galleries, names } = block;
+      const known = names.filter(e => e.name.known);
+
+      if (galleries.length === 0) {
+        const isChat = known.length === 0 && names.every(e => e.name.animal !== undefined)
+          && next !== undefined && next.names.length > 0 && !isForwardedWithNext(blocks);
+        if (!isChat) {
+          return blocks;
+        }
+        names.forEach(e => { e.done = true; });
+        continue;
+      }
+
+      // Known animals win over unknown names, which are often chat or a misspelled name that is corrected next
+      const [name] = known.length > 0 ? known : names;
+      const several = known.length > 0 ? differentKnown(names) > 1 : new Set(names.map(e => e.name.id)).size > 1;
+      if (known.length === 0 && names.some(e => e.name.animal === undefined)) {
+        unclear.push(...galleries.flatMap(g => g.images));
+        skipped++;
+        continue;
+      }
+      if (several && (known.length === 0 || galleries.length > 1)) {
+        return blocks;
+      }
+      // the galleries of the names below may have arrived above this one
+      if (galleries.length > 1 && isForwardedWithNext(blocks) && blocks.some(b => b.galleries.length === 0 || differentKnown(b.names) !== 1)) {
+        return blocks;
+      }
+      if (known.length === 0 && !next && !quiet) {
+        // the corrected spelling may still follow
+        return blocks;
+      }
+      galleries.forEach(g => this.assignGallery(sender, g, name!.name.animal!));
+      const nextAnimal = names.findIndex(e => e.name.known && e.name.id !== name!.name.id);
+      names.slice(0, nextAnimal < 0 ? undefined : nextAnimal).forEach(e => { e.done = true; });
     }
   }
 
-  /** Undefined while the messages so far fit both orders. */
-  private readOrder(blocks: Block<TImage, TAnimal>[], quiet: boolean): Order | undefined {
-    const first = blocks[0];
-    const last = blocks.at(-1);
-    if (!first || !last) {
-      return undefined;
+  /** Assigns the first gallery to the first name and so on. Returns false if the numbers don't match. */
+  private assignInTurn(sender: Sender<TImage, TAnimal>, blocks: Block<TImage, TAnimal>[]): boolean {
+    const galleries = blocks.flatMap(b => b.galleries);
+    const allNames = blocks.flatMap(b => b.names);
+    if (allNames.some(e => e.name.animal === undefined)) {
+      return false;
     }
-    if (first.images.length > 0) {
-      return 'names-after';
+    const known = allNames.filter(e => e.name.known);
+    // between images, an unknown name may also be chat
+    const namesFirst = blocks.slice(1).every(b => b.names.length === 0) && blocks[0]?.galleries.length === 0;
+    const sentAtOnce = allNames.every((e, i) => i === 0 || e.sentAt - allNames[i - 1]!.sentAt <= FORWARDED_TOGETHER_MS);
+    const names = (namesFirst || sentAtOnce) && allNames.length === galleries.length ? allNames : known;
+
+    if (names.length === galleries.length) {
+      galleries.forEach((gallery, i) => this.assignGallery(sender, gallery, names[i]!.name.animal!));
+    } else if (allNames.length === 1 && namesFirst) {
+      galleries.forEach(gallery => this.assignGallery(sender, gallery, allNames[0]!.name.animal!));
+    } else {
+      return false;
     }
-    if (!quiet || blocks.length < 2) {
-      return undefined;
-    }
-    const startsWithKnown = read(first.names).known;
-    const onlyNewNames = blocks.every(b => b.names.every(n => !n.known));
-    const endsWithImages = last.names.length === 0;
-    return endsWithImages && (startsWithKnown || onlyNewNames) || startsWithKnown && isChat(last.names) ? 'names-before' : undefined;
+    allNames.forEach(e => { e.done = true; });
+    return true;
   }
 
   private assignByCaption(series: Series<TImage, TAnimal>, quiet: boolean) {
-    const hasNames = series.events.some(e => e.kind === 'name' || e.kind === 'missing');
-    const captioned = series.events.filter(e => e.caption);
-    for (const event of series.events) {
-      if (event.kind !== 'image' || event.done) {
+    const captioned = series.images.filter(e => e.caption);
+    for (const event of series.images) {
+      if (event.done) {
         continue;
       }
       if (event.caption) {
@@ -255,7 +315,7 @@ export class ImageAssigner<TImage, TAnimal> {
       }
       const related = event.albumId
         ? captioned.filter(e => e.albumId === event.albumId)
-        : quiet && !hasNames ? captioned.filter(e => Math.abs(e.sentAt - event.sentAt) <= CAPTION_RANGE_MS) : [];
+        : quiet && series.names.length === 0 ? captioned.filter(e => Math.abs(e.sentAt - event.sentAt) <= SAME_GALLERY_MS) : [];
       if (related.length === 0) {
         continue;
       }
@@ -269,122 +329,102 @@ export class ImageAssigner<TImage, TAnimal> {
     }
   }
 
-  /** The events in the order they were sent, without images whose animal depends on a caption. */
-  private timeline(sender: Sender<TImage, TAnimal>, series: Series<TImage, TAnimal>): Event<TImage, TAnimal>[] {
-    const position = (event: Event<TImage, TAnimal>) => (event.albumId && sender.albums.get(event.albumId)) || event;
-    return series.events
-      .filter(e => !e.captionResult)
-      .sort((a, b) => position(a).sentAt - position(b).sentAt || position(a).seq - position(b).seq || a.seq - b.seq);
-  }
+  /** The unassigned galleries and names in the order they were sent, including albums whose images have not arrived. */
+  private blocks(sender: Sender<TImage, TAnimal>, series: Series<TImage, TAnimal>): Block<TImage, TAnimal>[] {
+    const { maxWaitMs } = this.options;
+    const times = [...series.images, ...series.names].map(e => e.sentAt);
+    const albumsWithImages = new Set(sender.series.flatMap(s => s.images.map(e => e.albumId)));
+    const emptyAlbums = [...sender.albums].filter(([id, album]) => !albumsWithImages.has(id) && album.animal === undefined
+      && album.sentAt >= Math.min(...times) - maxWaitMs && album.sentAt <= Math.max(...times) + maxWaitMs);
 
-  /** With `splitAtText`, a message between images that names no animal separates them, as it may be about a new one. */
-  private blocks(timeline: Event<TImage, TAnimal>[], splitAtText: boolean): Block<TImage, TAnimal>[] {
+    const entries = [
+      ...series.names.filter(e => !e.done).map(e => ({ sentAt: e.sentAt, seq: e.seq, name: e, image: undefined, albumId: undefined })),
+      ...series.images.filter(e => !e.done && !e.captionResult).map(image => {
+        const { albumId } = image;
+        const { sentAt, seq } = (albumId && sender.albums.get(albumId)) || image;
+        return { sentAt, seq, name: undefined, image, albumId };
+      }),
+      ...emptyAlbums.map(([albumId, { sentAt, seq }]) => ({ sentAt, seq, name: undefined, image: undefined, albumId })),
+    ].sort((a, b) => a.sentAt - b.sentAt || a.seq - b.seq);
+
     const blocks: Block<TImage, TAnimal>[] = [];
-    let afterText = false;
-    for (const event of timeline) {
-      if (event.kind === 'text') {
-        afterText = true;
+    for (const { name, image, albumId } of entries) {
+      let block = blocks.at(-1);
+      if (!block || (!name && block.names.length > 0)) {
+        block = { galleries: [], names: [] };
+        blocks.push(block);
+      }
+      if (name) {
+        block.names.push(name);
         continue;
       }
-      let block = blocks.at(-1);
-      if (event.kind === 'image') {
-        const separated = afterText && splitAtText && block !== undefined && block.names.length === 0;
-        if (separated) {
-          block!.names.push({ animal: undefined, id: '', known: false });
-        }
-        if (!block || block.names.length > 0) {
-          block = { images: [], names: [] };
-          blocks.push(block);
-        }
-        block.images.push(event);
-      } else {
-        if (!block) {
-          block = { images: [], names: [] };
-          blocks.push(block);
-        }
-        block.names.push(event.name ?? { animal: undefined, id: '', known: false });
+      let gallery = block.galleries.at(-1);
+      if (!gallery || gallery.albumId !== albumId) {
+        gallery = { albumId, images: [] };
+        block.galleries.push(gallery);
       }
-      afterText = false;
+      if (image) {
+        gallery.images.push(image);
+      }
     }
     return blocks;
   }
 
-  /** A name sent on its own after the bot asked about images is the answer, if it can only mean one group of them. */
-  private answerUnclearImages(senderKey: string, animal: TAnimal): boolean {
-    const sender = this.senders.get(senderKey);
-    const series = sender?.series.at(-1);
-    if (!sender || !series || series.order !== 'names-after') {
-      return false;
+  private assignGallery(sender: Sender<TImage, TAnimal>, gallery: Gallery<TImage, TAnimal>, animal: TAnimal) {
+    const album = gallery.albumId ? sender.albums.get(gallery.albumId) : undefined;
+    if (album) {
+      album.animal = animal;
     }
-    const blocks = this.blocks(this.timeline(sender, series), true);
-    const open = blocks.filter(b => b.images.some(e => !e.done));
-    if (open.length !== 1 || blocks.at(-1)!.names.length === 0 || !open[0]!.images.some(e => e.unclearReported && !e.done)) {
-      return false;
-    }
-    open[0]!.images.forEach(e => this.assign(e, animal));
-    return true;
+    gallery.images.forEach(e => this.assign(e, animal));
   }
 
-  private assign(event: Event<TImage, TAnimal>, animal: TAnimal) {
+  private assign(event: ImageEvent<TImage, TAnimal>, animal: TAnimal) {
     if (!event.done) {
       event.done = true;
-      this.options.onAssigned({ image: event.image!, animal });
+      this.options.onAssigned({ image: event.image, animal });
     }
   }
 
   private report(
-    events: Event<TImage, TAnimal>[],
+    events: ImageEvent<TImage, TAnimal>[],
     flag: 'waitingReported' | 'unclearReported',
     callback: ((images: TImage[]) => void) | undefined,
   ) {
-    const unreported = events.filter(e => !e[flag]);
+    const unreported = events.filter(e => !e.done && !e[flag]);
     unreported.forEach(e => { e[flag] = true; });
     if (unreported.length > 0) {
-      callback?.(unreported.map(e => e.image!));
+      callback?.(unreported.map(e => e.image));
     }
   }
 
   private expire(series: Series<TImage, TAnimal>) {
-    const open = series.events.filter(e => e.kind === 'image' && !e.done);
+    const open = series.images.filter(e => !e.done);
     open.forEach(e => { e.done = true; });
     if (open.length > 0) {
-      this.options.onExpired?.(open.map(e => e.image!));
+      this.options.onExpired?.(open.map(e => e.image));
     }
   }
 
-  private add(senderKey: string, event: Omit<Event<TImage, TAnimal>, 'seq' | 'receivedAt'>) {
-    const receivedAt = this.now();
-    const replaced = this.find(event.id);
-    if (replaced) {
-      if (replaced.event.kind === 'missing') {
-        Object.assign(replaced.event, event, { sentAt: replaced.event.sentAt, receivedAt });
-        replaced.series.lastReceivedAt = receivedAt;
-      }
-      return;
-    }
-
+  /** The series a message received now belongs to by its send time. */
+  private seriesFor(senderKey: string, sentAt: number): Series<TImage, TAnimal> {
     const sender = this.sender(senderKey);
     const { maxWaitMs } = this.options;
-    let series = sender.series.findLast(({ events }) => {
-      const times = events.map(e => e.sentAt);
-      return event.sentAt >= Math.min(...times) - maxWaitMs && event.sentAt <= Math.max(...times) + maxWaitMs;
-    });
+    const times = (series: Series<TImage, TAnimal>) => [...series.images, ...series.names].map(e => e.sentAt);
+    let series = sender.series.findLast(s => times(s).length === 0
+      || (sentAt >= Math.min(...times(s)) - maxWaitMs && sentAt <= Math.max(...times(s)) + maxWaitMs));
     if (!series) {
-      series = { events: [], lastReceivedAt: receivedAt };
+      series = { images: [], names: [], lastReceivedAt: 0 };
       sender.series.push(series);
-      sender.series.sort((a, b) => (a.events[0]?.sentAt ?? event.sentAt) - (b.events[0]?.sentAt ?? event.sentAt));
     }
-    series.events.push({ ...event, seq: this.seq++, receivedAt });
-    series.lastReceivedAt = receivedAt;
+    series.lastReceivedAt = this.now();
+    return series;
   }
 
-  private find(id: string) {
-    for (const sender of this.senders.values()) {
-      for (const series of sender.series) {
-        const event = series.events.find(e => e.id === id);
-        if (event) {
-          return { sender, series, event };
-        }
+  private missing(senderKey: string, id: string) {
+    for (const series of this.senders.get(senderKey)?.series ?? []) {
+      const event = series.names.find(e => e.id === id && e.missingSince !== undefined);
+      if (event) {
+        return { series, event };
       }
     }
     return undefined;
@@ -400,21 +440,25 @@ export class ImageAssigner<TImage, TAnimal> {
   }
 }
 
-/** Whether the messages after images are probably just chat that looks like a name. */
-function isChat<TAnimal>(names: SentName<TAnimal>[]): boolean {
-  return names.length > 0 && names.every(n => n.animal !== undefined && !n.known);
+function differentKnown<TAnimal>(names: NameEvent<TAnimal>[]): number {
+  return new Set(names.filter(e => e.name.known).map(e => e.name.id)).size;
 }
 
-/**
- * The animal that names sent directly after each other mean. Known animals win over unknown names, which are often
- * chat or a misspelled name that is corrected in the next message.
- */
-function read<TAnimal>(names: SentName<TAnimal>[]): Reading<TAnimal> {
-  const named = names.filter(n => n.animal !== undefined);
-  const known = named.filter(n => n.known);
-  if (known.length > 0) {
-    return { animal: known[0]!.animal, known: true, several: new Set(known.map(n => n.id)).size > 1 };
+function isForwardedWithNext<TImage, TAnimal>([block, next]: Block<TImage, TAnimal>[]): boolean {
+  const last = block?.names.at(-1);
+  const following = next?.names[0];
+  return last !== undefined && following !== undefined && following.sentAt - last.sentAt <= FORWARDED_TOGETHER_MS;
+}
+
+/** The image and those sent before and after it without a longer pause. */
+function sentTogether<TImage, TAnimal>(image: ImageEvent<TImage, TAnimal>, images: ImageEvent<TImage, TAnimal>[]): ImageEvent<TImage, TAnimal>[] {
+  let first = images.indexOf(image);
+  let last = first;
+  while (first > 0 && images[first]!.sentAt - images[first - 1]!.sentAt <= SAME_GALLERY_MS) {
+    first--;
   }
-  const isSingle = named.length === names.length && new Set(named.map(n => n.id)).size === 1;
-  return { animal: isSingle ? named[0]!.animal : undefined, known: false, several: false };
+  while (last < images.length - 1 && images[last + 1]!.sentAt - images[last]!.sentAt <= SAME_GALLERY_MS) {
+    last++;
+  }
+  return images.slice(first, last + 1);
 }

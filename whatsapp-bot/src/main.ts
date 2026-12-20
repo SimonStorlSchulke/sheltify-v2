@@ -94,7 +94,7 @@ const assigner = new ImageAssigner<WAMessage, AnimalRef>({
   onUnclear: images => {
     log(`${images.length} Bild(er) ohne eindeutigen Tiernamen`);
     images.forEach(image => void react(image, '❓'));
-    void ask(images.at(-1)!, 'Bei den Bildern mit ❓ ist nicht eindeutig, welches Tier sie zeigen. Bitte auf ein Bild jedes Tieres mit dem Namen antworten.');
+    void ask(images.at(-1)!, 'Bei den Bildern mit ❓ ist nicht eindeutig, welches Tier sie zeigen. Bitte auf ein Bild jeder Galerie mit dem Namen antworten.');
   },
   onExpired: images => {
     log(`Kein Tiername für ${images.length} Bild(er) – nicht hochgeladen`);
@@ -214,6 +214,7 @@ async function handleMessage(message: WAMessage) {
   }
   seen.add(id);
   if (content.albumMessage) {
+    log(`Galerie ${shortId(id)} mit ${content.albumMessage.expectedImageCount ?? '?'} Bildern von ${senderId(message.key)}`);
     assigner.addAlbum(senderKey, id, sentAt);
     assigner.drop(senderKey, id);
     return;
@@ -233,7 +234,7 @@ async function handleMessage(message: WAMessage) {
       return;
     }
     const caption = image.caption ? await nameIn(image.caption) : undefined;
-    log(`Bild von ${sender}${caption ? ` mit Bildunterschrift: ${describe(caption)}` : ''}`);
+    log(`Bild von ${sender}${type === AssociationType.MEDIA_ALBUM && parentId ? ` aus Galerie ${shortId(parentId)}` : ''}${caption ? ` mit Bildunterschrift: ${describe(caption)}` : ''}`);
     assigner.addImage(senderKey, id, message, sentAt, {
       albumId: type === AssociationType.MEDIA_ALBUM ? parentId : undefined,
       caption,
@@ -263,8 +264,12 @@ async function handleMessage(message: WAMessage) {
     log(`Name von ${sender}: ${describe(name)}`);
     assigner.addName(senderKey, id, name, sentAt);
   } else {
-    assigner.addText(senderKey, id, sentAt);
+    assigner.drop(senderKey, id);
   }
+}
+
+function shortId(id: string): string {
+  return id.slice(-6);
 }
 
 function isImage(quoted: proto.IMessage): boolean {
@@ -273,7 +278,7 @@ function isImage(quoted: proto.IMessage): boolean {
 }
 
 function answerImage(message: WAMessage, imageId: string, name: SentName<AnimalRef>) {
-  const result = assigner.answer(imageId, name.animal!);
+  const result = assigner.answer(imageId, name);
   log(`Antwort auf Bild ${imageId}: ${describe(name)} (${result})`);
   if (result !== 'assigned' && name.known) {
     void reply(message, 'Dieses Bild ist schon verarbeitet. Bitte die Zuordnung in sheltify ändern oder das Bild noch einmal schicken.');

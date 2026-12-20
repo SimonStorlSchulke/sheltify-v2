@@ -12,14 +12,14 @@ für den Bot verwenden und diese in die Gruppe aufnehmen.
 
 - **Bildunterschrift**: Steht der Name als Bildunterschrift, gehört das Bild (und alle Bilder, die zusammen damit
   geschickt wurden) zu diesem Tier. Das ist der sicherste Weg.
-- **Eigene Nachricht**: Der Name kann auch als eigene Nachricht vor oder nach den Bildern stehen. Es zählt nur die
-  Reihenfolge der Nachrichten einer Person, nicht der zeitliche Abstand:
-  - Beginnt die Serie mit Bildern, gehört jeder Name zu den Bildern **davor**.
-  - Beginnt sie mit einem Namen und endet mit Bildern, gehört jeder Name zu den Bildern **danach**. Hochgeladen wird
-    dann erst, wenn 60 Sekunden nichts mehr kommt, weil die Reihenfolge vorher nicht feststeht.
-  - Innerhalb einer Serie die Reihenfolge nicht wechseln. Nach 10 Minuten Pause beginnt eine neue Serie.
-- **Nicht eindeutig**: Passen mehrere Tiere, zum Beispiel bei zwei Namen hintereinander, ordnet der Bot die Bilder nicht
-  zu, sondern fragt in der Gruppe nach. Dann auf ein Bild jedes Tieres mit dem Namen antworten (Nachricht gedrückt
+- **Eigene Nachricht**: Alle Bilder über einem Namen gehören zu ihm, bis hoch zum vorherigen Namen derselben Person. Ob
+  sie als Galerie oder einzeln geschickt wurden, ist egal. Es zählt nur die Reihenfolge, nicht der zeitliche Abstand.
+  Nach 10 Minuten Pause beginnt eine neue Serie.
+- **Mehrere Galerien auf einmal weitergeleitet**: Dabei kommen die Namen beim Bot vor den Bildern an. Er wartet dann,
+  bis 60 Sekunden nichts mehr kommt, und gibt die erste Galerie dem ersten Namen, die zweite dem zweiten und so weiter.
+  Das geht nur, wenn es genau so viele Galerien wie Namen sind.
+- **Nicht eindeutig**: Geht die Zahl der Galerien und Namen nicht auf, ordnet der Bot die Bilder nicht
+  zu, sondern fragt in der Gruppe nach. Dann auf ein Bild jeder Galerie mit dem Namen antworten (Nachricht gedrückt
   halten → Antworten). Das gilt auch für die übrigen Bilder, die zusammen mit diesem geschickt wurden.
 - Groß-/Kleinschreibung, Umlaute (`ä`/`ae`) und Satzzeichen sind egal. Der Name darf auch in einem Satz stehen
   („Bello beim Spaziergang“), solange nur ein Tier genannt wird.
