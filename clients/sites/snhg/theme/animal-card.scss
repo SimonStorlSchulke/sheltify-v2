@@ -29,7 +29,7 @@ $bubble-colors: (
   "Bald in Deutschland": var(--c-primary),
   "Notfall": #a82626,
   "Für erfahrene Hände": #017346,
-  "Dringend": #d7262f,
+  "Dringend": #a82626,
 );
 
 @each $status, $color in $bubble-colors {
