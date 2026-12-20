@@ -42,6 +42,29 @@ export function findAnimal<T extends MatchableAnimal>(text: string, animals: T[]
   return preferred(contained.filter(a => normalizeName(a.Name) === longest));
 }
 
+/** Short replies that are no animal names, normalized. */
+const CHAT_WORDS = new Set([
+  'danke', 'dankeschoen', 'ok', 'okay', 'super', 'toll', 'suess', 'ja', 'nein', 'hallo', 'hi', 'lg', 'top', 'schoen',
+  'wow', 'haha', 'gut', 'prima', 'klasse', 'cool', 'lieb', 'mega', 'perfekt', 'genau', 'stimmt', 'gerne', 'bitte',
+  'sorry', 'juhu', 'yay', 'oh', 'ach', 'hihi', 'jaa', 'jap', 'nee', 'noch', 'mehr', 'auch', 'und', 'oder',
+]);
+
+/**
+ * Whether a message that names no known animal can be the name of a new one: one to three words with letters that
+ * fit the name length of 2 to 32 characters, and no question or usual short reply like "Danke" or "Süß!".
+ */
+export function isPossibleNewAnimalName(text: string): boolean {
+  const trimmed = text.trim();
+  const normalized = normalizeName(trimmed);
+  const words = normalized.split(' ').filter(Boolean);
+  return trimmed.length >= 2 && trimmed.length <= 32
+    && words.length >= 1 && words.length <= 3
+    && /\p{L}/u.test(normalized)
+    && !trimmed.includes('?')
+    && !/https?:|www\./i.test(trimmed)
+    && !words.every(word => CHAT_WORDS.has(word));
+}
+
 function preferred<T extends MatchableAnimal>(candidates: T[]): T {
   return [...candidates].sort((a, b) => {
     const aAdopted = a.HomeFoundStatus === 'yes' ? 1 : 0;

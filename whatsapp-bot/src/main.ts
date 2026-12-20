@@ -11,8 +11,8 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import pino from 'pino';
 import qrcode from 'qrcode-terminal';
-import type { CmsAnimal } from '../../sheltify-lib/cms-types.ts';
-import { findAnimal } from './animal-matcher.ts';
+import { AnimalImages, animalRefName, type AnimalRef } from './animal-images.ts';
+import { findAnimal, isPossibleNewAnimalName } from './animal-matcher.ts';
 import { loadConfig } from './config.ts';
 import { ImageAssigner } from './image-assigner.ts';
 import { scaleImage } from './image-scaling.ts';
@@ -25,6 +25,8 @@ const logger = pino({ level: process.env.LOG_LEVEL ?? 'warn' });
 
 /** Messages that arrive later than this after being sent (bot was offline) are ignored. */
 const MAX_MESSAGE_AGE_MS = 24 * 60 * 60_000;
+/** How long after the last uploaded image of an animal the image section is added to its article. */
+const ARTICLE_SECTION_DELAY_MS = 60_000;
 /** Unknown names reload the animals at most this often, so normal chat messages don't flood the backend. */
 const ANIMAL_RELOAD_INTERVAL_MS = 30_000;
 
@@ -37,13 +39,20 @@ let watchedGroups = new Set<string>();
 const sentByBot = new Set<string>();
 const seen = new Set<string>();
 let lastAnimalReload = 0;
-let uploadQueue: Promise<void> = Promise.resolve();
+let queue: Promise<void> = Promise.resolve();
 
-const assigner = new ImageAssigner<WAMessage, CmsAnimal>({
+/** Uploads and article changes run one after another. */
+function enqueue(task: () => Promise<void>) {
+  queue = queue.then(task).catch(error => log(`Fehler: ${error}`));
+}
+
+const animalImages = new AnimalImages({ sheltify, sectionDelayMs: ARTICLE_SECTION_DELAY_MS, enqueue, log });
+
+const assigner = new ImageAssigner<WAMessage, AnimalRef>({
   graceMs: config.graceMs,
   maxWaitMs: config.maxWaitMs,
   onAssigned: ({ image, animal }) => {
-    uploadQueue = uploadQueue.then(() => upload(image, animal));
+    enqueue(() => upload(image, animal));
   },
   onWaitingForName: image => {
     void react(image, '❓');
@@ -136,7 +145,7 @@ async function handleMessage(message: WAMessage) {
     ?? (content.documentMessage?.mimetype?.startsWith('image/') ? content.documentMessage : undefined);
 
   if (image) {
-    const animal = image.caption ? await animalNamedIn(image.caption) : undefined;
+    const animal = image.caption ? await animalRefIn(image.caption) : undefined;
     if (animal) {
       assigner.addImageWithName(senderKey, message, animal, sentAt);
     } else {
@@ -149,15 +158,22 @@ async function handleMessage(message: WAMessage) {
   if (!text) {
     return;
   }
-  const animal = await animalNamedIn(text);
+  const animal = await animalRefIn(text);
   if (animal) {
     assigner.addName(senderKey, animal, sentAt);
-  } else if (assigner.hasPendingImages(senderKey) && text.trim().split(/\s+/).length <= 3) {
-    await reply(message, `Ein Tier namens „${text.trim()}“ kenne ich nicht. Bitte den Namen so schreiben wie in sheltify.`);
   }
 }
 
-async function animalNamedIn(text: string): Promise<CmsAnimal | undefined> {
+/** The known animal the text names, or a new animal if the text looks like a name. */
+async function animalRefIn(text: string): Promise<AnimalRef | undefined> {
+  const animal = await animalNamedIn(text);
+  if (animal) {
+    return { animal };
+  }
+  return isPossibleNewAnimalName(text) ? { newName: text.trim() } : undefined;
+}
+
+async function animalNamedIn(text: string) {
   const animal = findAnimal(text, await sheltify.getAnimals());
   if (animal || Date.now() - lastAnimalReload < ANIMAL_RELOAD_INTERVAL_MS) {
     return animal;
@@ -166,9 +182,13 @@ async function animalNamedIn(text: string): Promise<CmsAnimal | undefined> {
   return findAnimal(text, await sheltify.getAnimals(true));
 }
 
-async function upload(message: WAMessage, animal: CmsAnimal) {
+async function upload(message: WAMessage, ref: AnimalRef) {
   const id = message.key.id!;
   try {
+    const { animal, created } = await animalImages.resolve(ref);
+    if (created) {
+      await reply(message, `Neues Tier „${animal.Name}“ in sheltify angelegt (nicht veröffentlicht).`);
+    }
     const original = await downloadMediaMessage(message, 'buffer', {}, {
       logger,
       reuploadRequest: msg => socket!.updateMediaMessage(msg),
@@ -179,10 +199,11 @@ async function upload(message: WAMessage, animal: CmsAnimal) {
 
     const media = await sheltify.uploadImage(await scaleImage(original), fileName, `${animal.Name} (WhatsApp ${date})`, animal.ID!, config.tags);
     await processed.add(id);
+    animalImages.addUploadedImage(animal, media);
     log(`Bild ${id} bei ${animal.Name} hochgeladen (${media.ID})`);
     await react(message, '✅');
   } catch (error) {
-    log(`Bild ${id} für ${animal.Name} konnte nicht hochgeladen werden: ${error}`);
+    log(`Bild ${id} für ${animalRefName(ref)} konnte nicht hochgeladen werden: ${error}`);
     await react(message, '⚠️');
   }
 }

@@ -1,7 +1,8 @@
 # WhatsApp-Bot für sheltify
 
 Lädt Bilder, die in eine WhatsApp-Gruppe geschickt werden, in die sheltify-Medienbibliothek hoch und ordnet sie dem
-Tier zu, dessen Name dabei steht. Die Bilder bekommen das Tag `WhatsApp` und erscheinen beim Tier unter dessen Medien.
+Tier zu, dessen Name dabei steht. Die Bilder bekommen das Tag `WhatsApp`, erscheinen beim Tier unter dessen Medien und
+werden als Bildersektion in den Tierartikel eingefügt. Unbekannte Namen werden als neues, unveröffentlichtes Tier angelegt.
 
 Der Bot nutzt [Baileys](https://github.com/WhiskeySockets/Baileys) und meldet sich wie WhatsApp Web als verknüpftes Gerät
 an. Das ist keine offizielle Schnittstelle von WhatsApp: Am besten eine eigene Nummer (z. B. eine günstige Prepaid-SIM)
@@ -18,11 +19,35 @@ für den Bot verwenden und diese in die Gruppe aufnehmen.
   („Bello beim Spaziergang“), solange nur ein Tier genannt wird.
 - Gibt es mehrere Tiere mit dem Namen, gewinnt das noch nicht vermittelte, zuletzt geänderte.
 
+## Neue Tiere
+
+Passt ein Name zu keinem Tier, legt der Bot ein neues Tier an, sobald das erste Bild dazu hochgeladen wird. Das Tier
+ist nicht veröffentlicht, hat den Status „tierheim“, die Tierart (falls in sheltify nur eine eingerichtet ist) und die
+interne Notiz „Vom WhatsApp-Bot angelegt“. In der Gruppe antwortet der Bot „Neues Tier … angelegt“.
+
+Als neuer Name zählt nur eine kurze Nachricht: ein bis drei Wörter, 2 bis 32 Zeichen, keine Frage, kein Link und keine
+übliche Antwort wie „Danke“, „Süß“ oder „ok“. Ein Tippfehler im Namen erzeugt also ein neues Tier. Das lässt sich im
+Admin löschen und die Bilder dem richtigen Tier zuordnen.
+
+## Bildersektion im Artikel
+
+Etwa eine Minute nach dem letzten hochgeladenen Bild eines Tieres fügt der Bot alle diese Bilder als eine Bildersektion
+in den Artikel des Tieres ein:
+
+- Artikel mit einem Tier: über der obersten Bildersektion des Artikels. Hat der Artikel noch keine, ganz oben.
+- Artikel mit mehreren Tieren: im Abschnitt des Tieres (nach seinem Tierabschnitt bis zum nächsten), über dessen
+  oberster Bildersektion. Hat der Abschnitt noch keine, direkt unter dem Tierabschnitt.
+- Tier ohne Artikel: Der Bot legt wie der Admin einen Artikel mit dem Tierabschnitt an und verknüpft ihn.
+
+Wie jede Änderung baut der Server danach die Website automatisch neu. Bei veröffentlichten Tieren sind die neuen Bilder
+dann ohne weiteren Schritt online. Ist der Artikel gerade im Admin geöffnet, überschreibt ein späteres Speichern dort
+die Sektion des Bots.
+
 Rückmeldung in der Gruppe (abschaltbar):
 
 | Reaktion | Bedeutung |
 | --- | --- |
-| ✅ | hochgeladen |
+| ✅ | hochgeladen (die Bildersektion folgt etwa eine Minute später) |
 | ❓ | noch kein Name bekannt, der Bot wartet bis zu 10 Minuten |
 | ❌ | kein Name gekommen, nicht hochgeladen |
 | ⚠️ | Fehler beim Hochladen (siehe Log) |

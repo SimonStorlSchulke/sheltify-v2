@@ -80,10 +80,6 @@ export class ImageAssigner<TImage, TAnimal> {
     this.state(senderKey).pending.push({ image, sentAt, receivedAt: this.now(), waitingReported: false });
   }
 
-  hasPendingImages(senderKey: string): boolean {
-    return (this.senders.get(senderKey)?.pending.length ?? 0) > 0;
-  }
-
   /** Assigns the images whose grace period ended. Call regularly. */
   tick() {
     const now = this.now();

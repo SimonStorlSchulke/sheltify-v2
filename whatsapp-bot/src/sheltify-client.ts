@@ -1,4 +1,5 @@
-import type { CmsAnimal, CmsImage } from '../../sheltify-lib/cms-types.ts';
+import type { CmsArticle } from '../../sheltify-lib/article-types.ts';
+import type { CmsAnimal, CmsImage, CmsTenantConfiguration } from '../../sheltify-lib/cms-types.ts';
 import type { ScaledImage } from './image-scaling.ts';
 
 type LoginResponse = { Name: string, TenantID: string, Role: string };
@@ -48,6 +49,41 @@ export class SheltifyClient {
     const animals = (await response.json() as CmsAnimal[] | null) ?? [];
     this.animalCache = { animals, loadedAt: Date.now() };
     return animals;
+  }
+
+  /** Animal kind for new animals: the only one the tenant has configured, otherwise none like in the admin. */
+  async defaultAnimalKind(): Promise<string | undefined> {
+    const tenant = await this.tenant();
+    const response = await this.request(`/api/${encodeURIComponent(tenant)}/configuration`);
+    const config = await response.json() as Partial<CmsTenantConfiguration> | null;
+    const kinds = (config?.AnimalKinds ?? '').split(',').map(kind => kind.trim()).filter(Boolean);
+    return kinds.length === 1 ? kinds[0] : undefined;
+  }
+
+  /** Creates or updates the animal. Clears the animal cache, so the next `getAnimals` contains the change. */
+  async saveAnimal(animal: Partial<CmsAnimal>): Promise<CmsAnimal> {
+    const response = await this.request('/admin/api/animals', {
+      method: animal.ID ? 'PATCH' : 'POST',
+      body: JSON.stringify(animal),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    this.animalCache = undefined;
+    return await response.json() as CmsAnimal;
+  }
+
+  async getArticle(id: string): Promise<CmsArticle> {
+    const tenant = await this.tenant();
+    const response = await this.request(`/api/${encodeURIComponent(tenant)}/article/${encodeURIComponent(id)}`);
+    return await response.json() as CmsArticle;
+  }
+
+  async saveArticle(article: Partial<CmsArticle>): Promise<CmsArticle> {
+    const response = await this.request('/admin/api/article', {
+      method: article.ID ? 'PATCH' : 'POST',
+      body: JSON.stringify(article),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    return await response.json() as CmsArticle;
   }
 
   async uploadImage(files: ScaledImage[], fileName: string, title: string, animalId: string, tags: string[]): Promise<CmsImage> {
