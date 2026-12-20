@@ -17,6 +17,7 @@ import { loadConfig } from './config.ts';
 import { ImageAssigner } from './image-assigner.ts';
 import { scaleImage } from './image-scaling.ts';
 import { ProcessedMessages } from './processed-messages.ts';
+import { senderId, withTimeout } from './sender.ts';
 import { SheltifyClient } from './sheltify-client.ts';
 
 const listGroupsOnly = process.argv.includes('--list-groups');
@@ -27,6 +28,9 @@ const logger = pino({ level: process.env.LOG_LEVEL ?? 'warn' });
 const MAX_MESSAGE_AGE_MS = 24 * 60 * 60_000;
 /** How long after the last uploaded image of an animal the image section is added to its article. */
 const ARTICLE_SECTION_DELAY_MS = 60_000;
+/** A queued upload or article change that takes longer is given up, so it can't block the ones after it. */
+const TASK_TIMEOUT_MS = 3 * 60_000;
+const WHATSAPP_TIMEOUT_MS = 30_000;
 /** Unknown names reload the animals at most this often, so normal chat messages don't flood the backend. */
 const ANIMAL_RELOAD_INTERVAL_MS = 30_000;
 
@@ -43,7 +47,9 @@ let queue: Promise<void> = Promise.resolve();
 
 /** Uploads and article changes run one after another. */
 function enqueue(task: () => Promise<void>) {
-  queue = queue.then(task).catch(error => log(`Fehler: ${error}`));
+  queue = queue
+    .then(() => withTimeout(task(), TASK_TIMEOUT_MS, 'Upload oder Artikeländerung'))
+    .catch(error => log(`Fehler: ${error}`));
 }
 
 const animalImages = new AnimalImages({ sheltify, sectionDelayMs: ARTICLE_SECTION_DELAY_MS, enqueue, log });
@@ -160,15 +166,18 @@ async function handleMessage(message: WAMessage) {
   if (!content) {
     return;
   }
-  const senderKey = `${remoteJid}|${message.key.participant ?? (message.key.fromMe ? 'me' : 'unknown')}`;
+  const senderKey = `${remoteJid}|${senderId(message.key)}`;
+  const sender = message.pushName || senderId(message.key);
   const image = content.imageMessage
     ?? (content.documentMessage?.mimetype?.startsWith('image/') ? content.documentMessage : undefined);
 
   if (image) {
     const animal = image.caption ? await animalRefIn(image.caption) : undefined;
     if (animal) {
+      log(`Bild von ${sender} mit Bildunterschrift für ${describe(animal)}`);
       assigner.addImageWithName(senderKey, message, animal, sentAt);
     } else {
+      log(`Bild von ${sender}`);
       assigner.addImage(senderKey, message, sentAt);
     }
     return;
@@ -180,8 +189,13 @@ async function handleMessage(message: WAMessage) {
   }
   const animal = await animalRefIn(text);
   if (animal) {
+    log(`Name von ${sender}: ${describe(animal)}`);
     assigner.addName(senderKey, animal, sentAt);
   }
+}
+
+function describe(ref: AnimalRef): string {
+  return 'animal' in ref ? ref.animal.Name : `„${ref.newName}“ (neues Tier)`;
 }
 
 /** The known animal the text names, or a new animal if the text looks like a name. */
@@ -207,12 +221,12 @@ async function upload(message: WAMessage, ref: AnimalRef) {
   try {
     const { animal, created } = await animalImages.resolve(ref);
     if (created) {
-      await reply(message, `Neues Tier „${animal.Name}“ in sheltify angelegt (nicht veröffentlicht).`);
+      void reply(message, `Neues Tier „${animal.Name}“ in sheltify angelegt (nicht veröffentlicht).`);
     }
-    const original = await downloadMediaMessage(message, 'buffer', {}, {
+    const original = await withTimeout(downloadMediaMessage(message, 'buffer', {}, {
       logger,
       reuploadRequest: msg => socket!.updateMediaMessage(msg),
-    });
+    }), 2 * 60_000, 'Bild von WhatsApp laden');
     const sentAt = new Date(Number(message.messageTimestamp ?? 0) * 1000);
     const date = sentAt.toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' });
     const fileName = `whatsapp-${animal.Name}-${sentAt.toISOString().slice(0, 19).replace(/[:T]/g, '-')}-${id.slice(-6)}.jpg`;
@@ -221,10 +235,10 @@ async function upload(message: WAMessage, ref: AnimalRef) {
     await processed.add(id);
     animalImages.addUploadedImage(animal, media);
     log(`Bild ${id} bei ${animal.Name} hochgeladen (${media.ID})`);
-    await react(message, '✅');
+    void react(message, '✅');
   } catch (error) {
     log(`Bild ${id} für ${animalRefName(ref)} konnte nicht hochgeladen werden: ${error}`);
-    await react(message, '⚠️');
+    void react(message, '⚠️');
   }
 }
 
@@ -233,7 +247,7 @@ async function react(message: WAMessage, emoji: string) {
     return;
   }
   try {
-    await socket.sendMessage(message.key.remoteJid!, { react: { text: emoji, key: message.key } });
+    await withTimeout(socket.sendMessage(message.key.remoteJid!, { react: { text: emoji, key: message.key } }), WHATSAPP_TIMEOUT_MS, 'Reaktion senden');
   } catch (error) {
     log(`Reaktion nicht gesendet: ${error}`);
   }
@@ -244,7 +258,7 @@ async function reply(message: WAMessage, text: string) {
     return;
   }
   try {
-    const sent = await socket.sendMessage(message.key.remoteJid!, { text }, { quoted: message });
+    const sent = await withTimeout(socket.sendMessage(message.key.remoteJid!, { text }, { quoted: message }), WHATSAPP_TIMEOUT_MS, 'Antwort senden');
     if (sent?.key.id) {
       sentByBot.add(sent.key.id);
     }

@@ -2,6 +2,8 @@ import type { CmsArticle } from '../../sheltify-lib/article-types.ts';
 import type { CmsAnimal, CmsImage, CmsTenantConfiguration } from '../../sheltify-lib/cms-types.ts';
 import type { ScaledImage } from './image-scaling.ts';
 
+const REQUEST_TIMEOUT_MS = 60_000;
+
 type LoginResponse = { Name: string, TenantID: string, Role: string };
 
 /** Talks to the sheltify backend as a CMS user, like the admin does. */
@@ -24,7 +26,7 @@ export class SheltifyClient {
 
   async login(): Promise<LoginResponse> {
     const body = new URLSearchParams({ username: this.userName, password: this.password, stayLoggedIn: 'true' });
-    const response = await fetch(`${this.baseUrl}/admin/api/login`, { method: 'POST', body });
+    const response = await fetch(`${this.baseUrl}/admin/api/login`, { method: 'POST', body, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     if (!response.ok) {
       throw new Error(`Anmeldung bei sheltify fehlgeschlagen (${response.status}): ${await response.text()}`);
     }
@@ -116,7 +118,11 @@ export class SheltifyClient {
       await this.login();
     }
     const cookieHeader = [...this.cookies].map(([name, value]) => `${name}=${value}`).join('; ');
-    const response = await fetch(`${this.baseUrl}${path}`, { ...init, headers: { ...init.headers, Cookie: cookieHeader } });
+    const response = await fetch(`${this.baseUrl}${path}`, {
+      ...init,
+      headers: { ...init.headers, Cookie: cookieHeader },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
     if (response.status === 401 && !isRetry) {
       await this.login();
       return this.request(path, init, true);
