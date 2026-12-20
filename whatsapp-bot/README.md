@@ -11,10 +11,16 @@ für den Bot verwenden und diese in die Gruppe aufnehmen.
 ## So wird der Name erkannt
 
 - **Bildunterschrift**: Steht der Name als Bildunterschrift, gehört das Bild (und alle Bilder, die zusammen damit
-  geschickt wurden) zu diesem Tier.
-- **Eigene Nachricht**: Der Name kann auch als eigene Nachricht vor oder nach den Bildern geschickt werden. Ein Bild
-  gehört zu dem Namen derselben Person, der zeitlich am nächsten liegt: dem letzten Namen davor (höchstens 10 Minuten alt)
-  oder einem Namen, der innerhalb von 60 Sekunden danach folgt.
+  geschickt wurden) zu diesem Tier. Das ist der sicherste Weg.
+- **Eigene Nachricht**: Der Name kann auch als eigene Nachricht vor oder nach den Bildern stehen. Es zählt nur die
+  Reihenfolge der Nachrichten einer Person, nicht der zeitliche Abstand:
+  - Beginnt die Serie mit Bildern, gehört jeder Name zu den Bildern **davor**.
+  - Beginnt sie mit einem Namen und endet mit Bildern, gehört jeder Name zu den Bildern **danach**. Hochgeladen wird
+    dann erst, wenn 60 Sekunden nichts mehr kommt, weil die Reihenfolge vorher nicht feststeht.
+  - Innerhalb einer Serie die Reihenfolge nicht wechseln. Nach 10 Minuten Pause beginnt eine neue Serie.
+- **Nicht eindeutig**: Passen mehrere Tiere, zum Beispiel bei zwei Namen hintereinander, ordnet der Bot die Bilder nicht
+  zu, sondern fragt in der Gruppe nach. Dann auf ein Bild jedes Tieres mit dem Namen antworten (Nachricht gedrückt
+  halten → Antworten). Das gilt auch für die übrigen Bilder, die zusammen mit diesem geschickt wurden.
 - Groß-/Kleinschreibung, Umlaute (`ä`/`ae`) und Satzzeichen sind egal. Der Name darf auch in einem Satz stehen
   („Bello beim Spaziergang“), solange nur ein Tier genannt wird.
 - Gibt es mehrere Tiere mit dem Namen, gewinnt das noch nicht vermittelte, zuletzt geänderte.
@@ -48,9 +54,12 @@ Rückmeldung in der Gruppe (abschaltbar):
 | Reaktion | Bedeutung |
 | --- | --- |
 | ✅ | hochgeladen (die Bildersektion folgt etwa eine Minute später) |
-| ❓ | noch kein Name bekannt, der Bot wartet bis zu 10 Minuten |
-| ❌ | kein Name gekommen, nicht hochgeladen |
+| ❓ | kein eindeutiger Name bekannt, der Bot wartet bis zu 10 Minuten |
+| ❌ | kein eindeutiger Name gekommen, nicht hochgeladen |
 | ⚠️ | Fehler beim Hochladen (siehe Log) |
+
+Sobald die Bildersektion im Artikel angelegt ist, antwortet der Bot auf das letzte Bild, z. B. „📰 3 Bilder in den
+Artikel von Libby eingefügt.“ Klappt das nicht, schreibt er, dass die Bilder hochgeladen, aber nicht eingefügt sind.
 
 ## Einrichtung
 

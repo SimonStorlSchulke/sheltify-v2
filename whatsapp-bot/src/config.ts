@@ -5,9 +5,11 @@ export type BotConfig = {
   /** Group ids (…@g.us) or exact group names whose images are uploaded. */
   groups: string[],
   tags: string[],
-  graceMs: number,
+  /** How long nothing may arrive from a sender until the bot asks about images without clear name. */
+  quietMs: number,
+  /** How long images wait for a name. */
   maxWaitMs: number,
-  /** Reacts to images with ✅ when uploaded, ❓ while no name is known and ⚠️ on errors. */
+  /** Reacts to images with ✅ when uploaded, ❓ while no clear name is known and ⚠️ on errors. */
   reactions: boolean,
   /** Answers in the group when a name is unknown or images got no name. */
   replies: boolean,
@@ -50,7 +52,7 @@ export function loadConfig(requireGroups: boolean): BotConfig {
     sheltifyPassword: required('SHELTIFY_PASSWORD'),
     groups,
     tags: list(process.env.SHELTIFY_TAGS ?? 'WhatsApp'),
-    graceMs: seconds('NAME_AFTER_IMAGES_SECONDS', 60),
+    quietMs: seconds('NAME_AFTER_IMAGES_SECONDS', 60),
     maxWaitMs: seconds('NAME_VALID_SECONDS', 10 * 60),
     reactions: flag('REACTIONS', true),
     replies: flag('REPLIES', true),

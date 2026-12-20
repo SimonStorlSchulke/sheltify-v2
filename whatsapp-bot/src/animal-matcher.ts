@@ -28,11 +28,7 @@ export function findAnimal<T extends MatchableAnimal>(text: string, animals: T[]
     return preferred(exact);
   }
 
-  const paddedText = ` ${normalizedText} `;
-  const contained = animals.filter(a => {
-    const name = normalizeName(a.Name);
-    return name && paddedText.includes(` ${name} `);
-  });
+  const contained = containedAnimals(normalizedText, animals);
   // "Max und Moritz" names two animals, unless one name contains the other ("Moritz" in "Max Moritz")
   const names = new Set(contained.map(a => normalizeName(a.Name)));
   const longest = [...names].sort((a, b) => b.length - a.length)[0];
@@ -42,11 +38,27 @@ export function findAnimal<T extends MatchableAnimal>(text: string, animals: T[]
   return preferred(contained.filter(a => normalizeName(a.Name) === longest));
 }
 
-/** Short replies that are no animal names, normalized. */
+/** Whether the message names different animals, like "Bello und Luna". */
+export function namesSeveralAnimals(text: string, animals: MatchableAnimal[]): boolean {
+  return containedAnimals(normalizeName(text), animals).length > 0 && !findAnimal(text, animals);
+}
+
+function containedAnimals<T extends MatchableAnimal>(normalizedText: string, animals: T[]): T[] {
+  const paddedText = ` ${normalizedText} `;
+  return animals.filter(a => {
+    const name = normalizeName(a.Name);
+    return name && paddedText.includes(` ${name} `);
+  });
+}
+
+/** Words of short messages that are no animal names, normalized. */
 const CHAT_WORDS = new Set([
   'danke', 'dankeschoen', 'ok', 'okay', 'super', 'toll', 'suess', 'ja', 'nein', 'hallo', 'hi', 'lg', 'top', 'schoen',
   'wow', 'haha', 'gut', 'prima', 'klasse', 'cool', 'lieb', 'mega', 'perfekt', 'genau', 'stimmt', 'gerne', 'bitte',
   'sorry', 'juhu', 'yay', 'oh', 'ach', 'hihi', 'jaa', 'jap', 'nee', 'noch', 'mehr', 'auch', 'und', 'oder',
+  'so', 'sehr', 'ist', 'sind', 'das', 'die', 'der', 'den', 'dem', 'ein', 'eine', 'von', 'vom', 'mit', 'fuer', 'im', 'am',
+  'hier', 'jetzt', 'heute', 'gestern', 'morgen', 'gleich', 'fertig', 'alle', 'alles', 'weitere', 'neu', 'neue', 'neuer',
+  'neues', 'kommt', 'kommen', 'bild', 'bilder', 'foto', 'fotos', 'video', 'videos', 'hund', 'hunde', 'huendin', 'ruede',
 ]);
 
 /**

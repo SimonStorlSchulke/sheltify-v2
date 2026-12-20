@@ -2,8 +2,11 @@ import makeWASocket, {
   DisconnectReason,
   downloadMediaMessage,
   fetchLatestBaileysVersion,
+  generateMessageIDV2,
   normalizeMessageContent,
+  proto,
   useMultiFileAuthState,
+  WAMessageStubType,
   type WAMessage,
   type WASocket,
 } from 'baileys';
@@ -11,10 +14,10 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import pino from 'pino';
 import qrcode from 'qrcode-terminal';
-import { AnimalImages, animalRefName, type AnimalRef } from './animal-images.ts';
-import { findAnimal, isPossibleNewAnimalName } from './animal-matcher.ts';
+import { AnimalImages, animalRefName, type AnimalRef, type SectionResult } from './animal-images.ts';
+import { findAnimal, isPossibleNewAnimalName, namesSeveralAnimals, normalizeName } from './animal-matcher.ts';
 import { loadConfig } from './config.ts';
-import { ImageAssigner } from './image-assigner.ts';
+import { ImageAssigner, type SentName } from './image-assigner.ts';
 import { scaleImage } from './image-scaling.ts';
 import { ProcessedMessages } from './processed-messages.ts';
 import { senderId, withTimeout } from './sender.ts';
@@ -42,6 +45,12 @@ let socket: WASocket | undefined;
 let watchedGroups = new Set<string>();
 const sentByBot = new Set<string>();
 const seen = new Set<string>();
+/** HD copies, which WhatsApp sends as separate messages, by the id of the image they belong to. */
+const hdCopies = new Map<string, WAMessage>();
+/** Image each question of the bot is about, by the id of the question. */
+const questions = new Map<string, string>();
+/** Messages are handled one after another, as their order decides about the animal of an image. */
+let inbox: Promise<void> = Promise.resolve();
 let lastAnimalReload = 0;
 let queue: Promise<void> = Promise.resolve();
 
@@ -52,31 +61,63 @@ function enqueue(task: () => Promise<void>) {
     .catch(error => log(`Fehler: ${error}`));
 }
 
-const animalImages = new AnimalImages({ sheltify, sectionDelayMs: ARTICLE_SECTION_DELAY_MS, enqueue, log });
+const animalImages = new AnimalImages<WAMessage>({
+  sheltify,
+  sectionDelayMs: ARTICLE_SECTION_DELAY_MS,
+  enqueue,
+  log,
+  onSectionResult: reportSection,
+});
+
+/** Tells each group whose images were added to an article, as answer to the last of its images. */
+async function reportSection({ animal, sources, articleCreated, error }: SectionResult<WAMessage>) {
+  const byGroup = Map.groupBy(sources, message => message.key.remoteJid!);
+  for (const messages of byGroup.values()) {
+    const count = messages.length === 1 ? '1 Bild' : `${messages.length} Bilder`;
+    const name = animal?.Name ?? 'dem Tier';
+    const text = error
+      ? `⚠️ ${count} von ${name} sind hochgeladen, konnten aber nicht in den Artikel eingefügt werden.`
+      : `📰 ${count} in den ${articleCreated ? 'neu angelegten ' : ''}Artikel von ${name} eingefügt.`;
+    await reply(messages.at(-1)!, text);
+  }
+}
 
 const assigner = new ImageAssigner<WAMessage, AnimalRef>({
-  graceMs: config.graceMs,
+  quietMs: config.quietMs,
   maxWaitMs: config.maxWaitMs,
   onAssigned: ({ image, animal }) => {
     enqueue(() => upload(image, animal));
   },
-  onWaitingForName: image => {
-    void react(image, '❓');
+  onWaitingForName: images => {
+    images.forEach(image => void react(image, '❓'));
   },
-  onExpired: image => {
-    log(`Kein Tiername für Bild ${image.key.id} – nicht hochgeladen`);
-    void react(image, '❌');
-    void reply(image, 'Zu diesem Bild habe ich keinen Tiernamen gefunden, es wurde nicht hochgeladen.');
-    void processed.add(image.key.id!);
+  onUnclear: images => {
+    log(`${images.length} Bild(er) ohne eindeutigen Tiernamen`);
+    images.forEach(image => void react(image, '❓'));
+    void ask(images.at(-1)!, 'Bei den Bildern mit ❓ ist nicht eindeutig, welches Tier sie zeigen. Bitte auf ein Bild jedes Tieres mit dem Namen antworten.');
+  },
+  onExpired: images => {
+    log(`Kein Tiername für ${images.length} Bild(er) – nicht hochgeladen`);
+    for (const image of images) {
+      void react(image, '❌');
+      void processed.add(image.key.id!);
+    }
+    void reply(images.at(-1)!, 'Zu den Bildern mit ❌ habe ich keinen eindeutigen Tiernamen gefunden, sie wurden nicht hochgeladen. Bitte noch einmal mit Namen schicken.');
   },
 });
-const assignTimer = setInterval(() => assigner.tick(), 5_000);
+const assignTimer = setInterval(() => receive(async () => assigner.tick()), 2_000);
+
+function receive(task: () => Promise<void>) {
+  inbox = inbox.then(task).catch(error => log(`Nachricht nicht verarbeitet: ${error}`));
+}
 
 /** Finishes the running uploads and adds the waiting image sections before exiting. A second signal exits at once. */
 async function shutdown() {
   process.once('SIGINT', () => process.exit(1));
   log('Beende: laufende Uploads und Bildersektionen werden noch abgeschlossen …');
   clearInterval(assignTimer);
+  await inbox;
+  assigner.tick(true);
   // uploads that finish meanwhile start new sections, so this repeats until nothing is left
   while (true) {
     animalImages.flushAll();
@@ -128,7 +169,7 @@ async function connect() {
 
   sock.ev.on('messages.upsert', ({ messages }) => {
     for (const message of messages) {
-      handleMessage(message).catch(error => log(`Nachricht ${message.key.id} nicht verarbeitet: ${error}`));
+      receive(() => handleMessage(message));
     }
   });
 }
@@ -156,55 +197,111 @@ async function handleMessage(message: WAMessage) {
   if (!remoteJid || !id || !watchedGroups.has(remoteJid) || sentByBot.has(id) || processed.has(id) || seen.has(id)) {
     return;
   }
-  seen.add(id);
   const sentAt = Number(message.messageTimestamp ?? 0) * 1000;
   if (Date.now() - sentAt > MAX_MESSAGE_AGE_MS) {
     return;
   }
 
+  const senderKey = `${remoteJid}|${senderId(message.key)}`;
+  if (message.messageStubType === WAMessageStubType.CIPHERTEXT) {
+    // WhatsApp sends the message again with the same id
+    assigner.addMissing(senderKey, id, sentAt);
+    return;
+  }
   const content = normalizeMessageContent(message.message);
   if (!content) {
     return;
   }
-  const senderKey = `${remoteJid}|${senderId(message.key)}`;
+  seen.add(id);
+  if (content.albumMessage) {
+    assigner.addAlbum(senderKey, id, sentAt);
+    assigner.drop(senderKey, id);
+    return;
+  }
   const sender = message.pushName || senderId(message.key);
   const image = content.imageMessage
     ?? (content.documentMessage?.mimetype?.startsWith('image/') ? content.documentMessage : undefined);
 
   if (image) {
-    const animal = image.caption ? await animalRefIn(image.caption) : undefined;
-    if (animal) {
-      log(`Bild von ${sender} mit Bildunterschrift für ${describe(animal)}`);
-      assigner.addImageWithName(senderKey, message, animal, sentAt);
-    } else {
-      log(`Bild von ${sender}`);
-      assigner.addImage(senderKey, message, sentAt);
+    const { messageAssociation } = { ...content.messageContextInfo, ...message.message?.messageContextInfo };
+    const parentId = messageAssociation?.parentMessageKey?.id ?? undefined;
+    const { AssociationType } = proto.MessageAssociation;
+    const type = messageAssociation?.associationType;
+    if (parentId && (type === AssociationType.HD_IMAGE_DUAL_UPLOAD || type === AssociationType.ORIGINAL_IMAGE_DUAL_UPLOAD)) {
+      hdCopies.set(parentId, message);
+      assigner.drop(senderKey, id);
+      return;
     }
+    const caption = image.caption ? await nameIn(image.caption) : undefined;
+    log(`Bild von ${sender}${caption ? ` mit Bildunterschrift: ${describe(caption)}` : ''}`);
+    assigner.addImage(senderKey, id, message, sentAt, {
+      albumId: type === AssociationType.MEDIA_ALBUM ? parentId : undefined,
+      caption,
+    });
     return;
   }
 
   const text = content.conversation ?? content.extendedTextMessage?.text;
   if (!text) {
+    assigner.drop(senderKey, id);
     return;
   }
-  const animal = await animalRefIn(text);
-  if (animal) {
-    log(`Name von ${sender}: ${describe(animal)}`);
-    assigner.addName(senderKey, animal, sentAt);
+  const name = await nameIn(text);
+
+  const context = content.extendedTextMessage?.contextInfo;
+  const askedImageId = context?.stanzaId ? questions.get(context.stanzaId) : undefined;
+  const answeredImageId = askedImageId ?? (context?.quotedMessage && isImage(context.quotedMessage) ? context.stanzaId : undefined);
+  if (answeredImageId) {
+    assigner.drop(senderKey, id);
+    if (name?.animal) {
+      answerImage(message, answeredImageId, name);
+    }
+    return;
+  }
+
+  if (name) {
+    log(`Name von ${sender}: ${describe(name)}`);
+    assigner.addName(senderKey, id, name, sentAt);
+  } else {
+    assigner.addText(senderKey, id, sentAt);
   }
 }
 
-function describe(ref: AnimalRef): string {
-  return 'animal' in ref ? ref.animal.Name : `„${ref.newName}“ (neues Tier)`;
+function isImage(quoted: proto.IMessage): boolean {
+  const content = normalizeMessageContent(quoted);
+  return !!content?.imageMessage || !!content?.documentMessage?.mimetype?.startsWith('image/');
+}
+
+function answerImage(message: WAMessage, imageId: string, name: SentName<AnimalRef>) {
+  const result = assigner.answer(imageId, name.animal!);
+  log(`Antwort auf Bild ${imageId}: ${describe(name)} (${result})`);
+  if (result !== 'assigned' && name.known) {
+    void reply(message, 'Dieses Bild ist schon verarbeitet. Bitte die Zuordnung in sheltify ändern oder das Bild noch einmal schicken.');
+  }
+}
+
+function describe({ animal }: SentName<AnimalRef>): string {
+  if (!animal) {
+    return 'nicht eindeutig';
+  }
+  return 'animal' in animal ? animal.animal.Name : `„${animal.newName}“ (neues Tier)`;
 }
 
 /** The known animal the text names, or a new animal if the text looks like a name. */
-async function animalRefIn(text: string): Promise<AnimalRef | undefined> {
-  const animal = await animalNamedIn(text);
-  if (animal) {
-    return { animal };
+async function nameIn(text: string): Promise<SentName<AnimalRef> | undefined> {
+  try {
+    const animal = await animalNamedIn(text);
+    if (animal) {
+      return { animal: { animal }, id: animal.ID!, known: true };
+    }
+    if (namesSeveralAnimals(text, await sheltify.getAnimals())) {
+      return { animal: undefined, id: '', known: false };
+    }
+  } catch (error) {
+    log(`Tiere nicht geladen: ${error}`);
+    return { animal: undefined, id: '', known: false };
   }
-  return isPossibleNewAnimalName(text) ? { newName: text.trim() } : undefined;
+  return isPossibleNewAnimalName(text) ? { animal: { newName: text.trim() }, id: normalizeName(text), known: false } : undefined;
 }
 
 async function animalNamedIn(text: string) {
@@ -223,7 +320,7 @@ async function upload(message: WAMessage, ref: AnimalRef) {
     if (created) {
       void reply(message, `Neues Tier „${animal.Name}“ in sheltify angelegt (nicht veröffentlicht).`);
     }
-    const original = await withTimeout(downloadMediaMessage(message, 'buffer', {}, {
+    const original = await withTimeout(downloadMediaMessage(hdCopies.get(id) ?? message, 'buffer', {}, {
       logger,
       reuploadRequest: msg => socket!.updateMediaMessage(msg),
     }), 2 * 60_000, 'Bild von WhatsApp laden');
@@ -233,7 +330,8 @@ async function upload(message: WAMessage, ref: AnimalRef) {
 
     const media = await sheltify.uploadImage(await scaleImage(original), fileName, `${animal.Name} (WhatsApp ${date})`, animal.ID!, config.tags);
     await processed.add(id);
-    animalImages.addUploadedImage(animal, media);
+    hdCopies.delete(id);
+    animalImages.addUploadedImage(animal, media, message);
     log(`Bild ${id} bei ${animal.Name} hochgeladen (${media.ID})`);
     void react(message, '✅');
   } catch (error) {
@@ -253,15 +351,21 @@ async function react(message: WAMessage, emoji: string) {
   }
 }
 
-async function reply(message: WAMessage, text: string) {
+/** Asks about an image. Answers to the question count as answers to the image. */
+async function ask(image: WAMessage, text: string) {
+  const messageId = generateMessageIDV2(socket?.user?.id);
+  questions.set(messageId, image.key.id!);
+  await reply(image, text, messageId);
+}
+
+async function reply(message: WAMessage, text: string, messageId = generateMessageIDV2(socket?.user?.id)) {
   if (!config.replies || !socket) {
     return;
   }
+  // known before sending, so the bot never reads names from its own messages
+  sentByBot.add(messageId);
   try {
-    const sent = await withTimeout(socket.sendMessage(message.key.remoteJid!, { text }, { quoted: message }), WHATSAPP_TIMEOUT_MS, 'Antwort senden');
-    if (sent?.key.id) {
-      sentByBot.add(sent.key.id);
-    }
+    await withTimeout(socket.sendMessage(message.key.remoteJid!, { text }, { quoted: message, messageId }), WHATSAPP_TIMEOUT_MS, 'Antwort senden');
   } catch (error) {
     log(`Antwort nicht gesendet: ${error}`);
   }

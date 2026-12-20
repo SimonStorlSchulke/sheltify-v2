@@ -12,16 +12,29 @@ export function animalRefName(ref: AnimalRef): string {
 
 export const CREATED_BY_BOT_NOTE = 'Vom WhatsApp-Bot angelegt';
 
+/** Result of adding the image section of an animal, with the sources the images came from. */
+export type SectionResult<TSource> = {
+  animalId: string,
+  /** Undefined if the animal no longer exists. */
+  animal?: CmsAnimal,
+  sources: TSource[],
+  /** The article was created for the section, because the animal had none. */
+  articleCreated: boolean,
+  error?: unknown,
+};
+
 /**
  * Creates the animals named in the group and adds the uploaded images to their articles. The images of one animal
- * that are uploaded shortly after each other end up in one image section.
+ * that are uploaded shortly after each other end up in one image section. `TSource` is where an image came from,
+ * passed back with the result.
  */
-export class AnimalImages {
+export class AnimalImages<TSource> {
   private readonly sheltify: SheltifyClient;
   private readonly sectionDelayMs: number;
   private readonly enqueue: (task: () => Promise<void>) => void;
   private readonly log: (text: string) => void;
-  private batches = new Map<string, { images: CmsImage[], timer: ReturnType<typeof setTimeout> }>();
+  private readonly onSectionResult: (result: SectionResult<TSource>) => Promise<void>;
+  private batches = new Map<string, { images: CmsImage[], sources: TSource[], timer: ReturnType<typeof setTimeout> }>();
 
   constructor(options: {
     sheltify: SheltifyClient,
@@ -30,11 +43,14 @@ export class AnimalImages {
     /** Runs the task after all tasks enqueued before, so articles are not changed by two tasks at once. */
     enqueue: (task: () => Promise<void>) => void,
     log: (text: string) => void,
+    /** Awaited before the next queued task, so a message about the result is sent before the bot stops. */
+    onSectionResult: (result: SectionResult<TSource>) => Promise<void>,
   }) {
     this.sheltify = options.sheltify;
     this.sectionDelayMs = options.sectionDelayMs;
     this.enqueue = options.enqueue;
     this.log = options.log;
+    this.onSectionResult = options.onSectionResult;
   }
 
   /** The animal, created unpublished if it does not exist yet. `created` is true if it was created now. */
@@ -60,10 +76,11 @@ export class AnimalImages {
     return { animal, created: true };
   }
 
-  addUploadedImage(animal: CmsAnimal, image: CmsImage) {
-    const batch = this.batches.get(animal.ID!) ?? { images: [], timer: undefined as never };
+  addUploadedImage(animal: CmsAnimal, image: CmsImage, source: TSource) {
+    const batch = this.batches.get(animal.ID!) ?? { images: [], sources: [], timer: undefined as never };
     clearTimeout(batch.timer);
     batch.images.push(image);
+    batch.sources.push(source);
     batch.timer = setTimeout(() => this.enqueue(() => this.addSection(animal.ID!)), this.sectionDelayMs);
     this.batches.set(animal.ID!, batch);
   }
@@ -86,22 +103,26 @@ export class AnimalImages {
     if (!batch || batch.images.length === 0) {
       return;
     }
+    const result: SectionResult<TSource> = { animalId, sources: batch.sources, articleCreated: false };
     try {
-      const animal = (await this.sheltify.getAnimals(true)).find(a => a.ID === animalId);
-      if (!animal) {
+      result.animal = (await this.sheltify.getAnimals(true)).find(a => a.ID === animalId);
+      if (!result.animal) {
         throw new Error('Tier existiert nicht mehr');
       }
-      const article = animal.ArticleID ? await this.sheltify.getArticle(animal.ArticleID) : undefined;
+      const article = result.animal.ArticleID ? await this.sheltify.getArticle(result.animal.ArticleID) : undefined;
       if (article) {
         insertImageSection(article, animalId, newImageSection(batch.images));
         await this.sheltify.saveArticle(article);
       } else {
-        await this.createArticle(animal, batch.images);
+        await this.createArticle(result.animal, batch.images);
+        result.articleCreated = true;
       }
-      this.log(`Bildersektion mit ${batch.images.length} Bild(ern) im Artikel von ${animal.Name} angelegt`);
+      this.log(`Bildersektion mit ${batch.images.length} Bild(ern) im Artikel von ${result.animal.Name} angelegt`);
     } catch (error) {
+      result.error = error;
       this.log(`Bildersektion für Tier ${animalId} nicht angelegt, die Bilder sind aber hochgeladen: ${error}`);
     }
+    await this.onSectionResult(result);
   }
 
   /** Like the admin: an article that starts with the chapter of the animal, linked to the animal. */
