@@ -136,8 +136,12 @@ Anleitung für Claude, um Inhalte im Produktiv-Editor über den eingebauten Brow
 - `Description`: ein bis zwei Einleitungssätze ohne die Klammer mit den Daten. Der Rest des Textes kommt in den Artikel.
 - Bilder: Dateiname `<slug>-<galerie 2-stellig>-<bild 3-stellig>.jpg` (Titel = Dateiname ohne Endung), dem Tier zugeordnet. Bilder mehrerer Hunde allen gezeigten Tieren zuordnen. Portrait = erstes Bild der eigenen Galerie.
 - Artikel bei einem Tier: Text, h2-Überschrift (z.B. „Erste Bilder von November 2026“), Bildersektion, am Ende das `animal-chapter` des Tieres.
-- Artikel bei mehreren Tieren (gemeinsame Seite): ein Artikel für alle. Erst `animal-chapter` A, gemeinsamer Text, gemeinsame Bilder, Bilder von A. Dann `animal-chapter` B mit den Bildern von B. Alle Tiere bekommen dieselbe `ArticleID`.
-- Neue Tiere unveröffentlicht anlegen und erst nach Rückfrage beim Nutzer veröffentlichen.
+- Artikel bei mehreren Tieren (gemeinsame Seite): ein Artikel für alle. Erst `animal-chapter` A, gemeinsamer Text, gemeinsame Bilder, Bilder von A. Dann `animal-chapter` B mit den Bildern von B.
+  - Vorgabe des Nutzers: Den Artikel nur für A anlegen. Die weiteren Tiere im Tier-Editor über „Existierendem Tierartikel zuweisen*“ (`[data-testid="btn-assign-article-to-animal"]`) verknüpfen. In der Auswahl das Suchfeld „Tiere nach Name suchen“ (Platzhalter „Suche“) nutzen, dann „auswählen >“.
+  - Die Auswahl zeigt nur veröffentlichte Tiere mit Artikel. A muss also vorher veröffentlicht sein.
+  - Die Funktion speichert sofort und hängt das Kapitel von B ans Ende des Artikels. Die Bilder von B danach hinter das Kapitel setzen. Vorher zur Tierliste wechseln, damit kein offener Editor den Artikel überschreibt.
+- Neue Tiere unveröffentlicht anlegen und erst nach Rückfrage beim Nutzer veröffentlichen. Veröffentlichen = `PublishedAt: {Time: <jetzt>, Valid: true}` speichern (wie der Button „Publizieren“). Das Backend verlangt dafür einen Artikel, ein Geschlecht und eine Tierart.
+- Nach einer Änderung baut der Server die Website automatisch, sobald 20 Minuten lang nichts mehr geändert wurde (`auto-build.go`). Veröffentlichte Tiere sind dann auch ohne manuellen Bau online.
 
 ### Anlegen über die Admin-API (aus dem eingeloggten Sheltify-Tab)
 
