@@ -10,12 +10,14 @@
 #   backend  build the backend and restart it in the screen session "sheltify-backend"
 #   clients  update the dependencies of the client sites (the sites themselves are built
 #            by the backend via "Seite bauen")
+#   bot      install the WhatsApp bot and restart it in the screen session "sheltify-whatsapp-bot"
+#            (skipped until whatsapp-bot/.env exists)
 #   all      all of the above
 #
 # admin and clients also rebuild the shared packages article-renderer and sheltify-lib.
 
 usage() {
-  sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 fail() {
@@ -28,6 +30,7 @@ fail() {
 DEPLOY_ADMIN=false
 DEPLOY_BACKEND=false
 DEPLOY_CLIENTS=false
+DEPLOY_BOT=false
 
 [ $# -eq 0 ] && set -- all
 
@@ -36,29 +39,32 @@ for part in "$@"; do
     admin)   DEPLOY_ADMIN=true ;;
     backend) DEPLOY_BACKEND=true ;;
     clients) DEPLOY_CLIENTS=true ;;
-    all)     DEPLOY_ADMIN=true; DEPLOY_BACKEND=true; DEPLOY_CLIENTS=true ;;
+    bot)     DEPLOY_BOT=true ;;
+    all)     DEPLOY_ADMIN=true; DEPLOY_BACKEND=true; DEPLOY_CLIENTS=true; DEPLOY_BOT=true ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown part: $part" >&2; usage >&2; exit 1 ;;
   esac
 done
 
-echo "Deploying: $( $DEPLOY_ADMIN && printf 'admin ' )$( $DEPLOY_BACKEND && printf 'backend ' )$( $DEPLOY_CLIENTS && printf 'clients' )"
+echo "Deploying: $( $DEPLOY_ADMIN && printf 'admin ' )$( $DEPLOY_BACKEND && printf 'backend ' )$( $DEPLOY_CLIENTS && printf 'clients ' )$( $DEPLOY_BOT && printf 'bot' )"
 
 # --- update the code ------------------------------------------------------------
 
 git reset --hard origin/main || fail "git reset"
 git pull || fail "git pull"
 
-# --- node based parts (admin, clients) ------------------------------------------
+# --- node based parts (admin, clients, bot) -------------------------------------
 
-if $DEPLOY_ADMIN || $DEPLOY_CLIENTS; then
+if $DEPLOY_ADMIN || $DEPLOY_CLIENTS || $DEPLOY_BOT; then
   # nvm is a shell function - load it when the script runs in a fresh shell
   if ! command -v nvm >/dev/null 2>&1; then
     export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
     [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
   fi
   nvm use 24 || fail "nvm use 24"
+fi
 
+if $DEPLOY_ADMIN || $DEPLOY_CLIENTS; then
   # shared packages used by the admin and the client sites
   npm run --prefix ./article-renderer build || fail "article-renderer build"
   tsc -p sheltify-lib || fail "sheltify-lib build"
@@ -96,6 +102,44 @@ if $DEPLOY_BACKEND; then
   sleep 2
   screen -S sheltify-backend -X stuff "cd \"$BACKEND_DIR\" && ./sheltify-backend"$'\n'
   echo "Backend built and restarted in screen 'sheltify-backend'."
+fi
+
+# --- WhatsApp bot -----------------------------------------------------------------
+
+if $DEPLOY_BOT; then
+  # The bot runs in the screen session "sheltify-whatsapp-bot". It reads its configuration
+  # and WhatsApp login from whatsapp-bot/.env and whatsapp-bot/data, which the deploy keeps.
+  BOT_DIR="$(pwd)/whatsapp-bot"
+  BOT_SCREEN=sheltify-whatsapp-bot
+  if [ ! -f "$BOT_DIR/.env" ]; then
+    echo "WhatsApp bot skipped: $BOT_DIR/.env is missing (see whatsapp-bot/README.md)."
+  else
+    npm ci --prefix "$BOT_DIR" || fail "bot npm ci - running bot was not restarted"
+
+    if ! screen -list | grep -q "\.$BOT_SCREEN\b"; then
+      screen -dmS "$BOT_SCREEN"
+      sleep 1
+    fi
+    # Ctrl+C lets the bot finish running uploads and add waiting image sections before it exits
+    screen -S "$BOT_SCREEN" -X stuff $'\003'
+    BOT_PROCESS="--env-file-if-exists=.env src/main.ts"
+    for _ in $(seq 60); do
+      pgrep -f -- "$BOT_PROCESS" >/dev/null || break
+      sleep 1
+    done
+    if pgrep -f -- "$BOT_PROCESS" >/dev/null; then
+      screen -S "$BOT_SCREEN" -X stuff $'\003'  # a second Ctrl+C exits at once
+      sleep 2
+    fi
+    # the shell in the screen session may not have node 24 on its PATH
+    NODE_BIN_DIR="$(dirname "$(command -v node)")"
+    screen -S "$BOT_SCREEN" -X stuff "cd \"$BOT_DIR\" && PATH=\"$NODE_BIN_DIR:\$PATH\" npm start"$'\n'
+    echo "WhatsApp bot restarted in screen '$BOT_SCREEN'."
+    # Baileys stores the own account as "me" once the QR code is scanned
+    if ! grep -qs '"me"' "$BOT_DIR/data/auth/creds.json"; then
+      echo "Not linked to WhatsApp yet: scan the QR code in \"screen -r $BOT_SCREEN\" (leave with Ctrl+A, D)."
+    fi
+  fi
 fi
 
 echo "Done."

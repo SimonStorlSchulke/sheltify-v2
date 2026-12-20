@@ -64,7 +64,27 @@ const assigner = new ImageAssigner<WAMessage, AnimalRef>({
     void processed.add(image.key.id!);
   },
 });
-setInterval(() => assigner.tick(), 5_000);
+const assignTimer = setInterval(() => assigner.tick(), 5_000);
+
+/** Finishes the running uploads and adds the waiting image sections before exiting. A second signal exits at once. */
+async function shutdown() {
+  process.once('SIGINT', () => process.exit(1));
+  log('Beende: laufende Uploads und Bildersektionen werden noch abgeschlossen …');
+  clearInterval(assignTimer);
+  // uploads that finish meanwhile start new sections, so this repeats until nothing is left
+  while (true) {
+    animalImages.flushAll();
+    const current = queue;
+    await current;
+    if (current === queue && !animalImages.hasWaitingSections()) {
+      break;
+    }
+  }
+  log('Beendet.');
+  process.exit(0);
+}
+process.once('SIGINT', () => void shutdown());
+process.once('SIGTERM', () => void shutdown());
 
 if (!listGroupsOnly) {
   const user = await sheltify.login();

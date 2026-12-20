@@ -62,6 +62,16 @@ Rückmeldung in der Gruppe (abschaltbar):
 5. Namen oder ID der Gruppe in `WHATSAPP_GROUPS` eintragen.
 6. `npm start`
 
+## Auf dem Server
+
+`./deploy.sh bot` (oder `./deploy.sh` für alles) installiert die Abhängigkeiten und startet den Bot in der
+screen-Session `sheltify-whatsapp-bot` neu. Solange `whatsapp-bot/.env` fehlt, wird der Bot übersprungen. Beim
+Neustart schließt der Bot laufende Uploads ab und legt wartende Bildersektionen sofort an. Bilder, die gerade noch auf
+ihren Namen warten, gehen dabei verloren.
+
+Für die erste Verknüpfung `screen -r sheltify-whatsapp-bot` öffnen, den QR-Code scannen und mit Ctrl+A, D wieder
+verlassen. Das Log des Bots steht ebenfalls dort.
+
 Die WhatsApp-Anmeldung liegt in `data/auth`. Wer diesen Ordner hat, kann als der Bot schreiben, also nicht weitergeben.
 Wird das Gerät in WhatsApp entfernt, den Ordner löschen und neu verbinden.
 

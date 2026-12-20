@@ -68,6 +68,18 @@ export class AnimalImages {
     this.batches.set(animal.ID!, batch);
   }
 
+  hasWaitingSections(): boolean {
+    return this.batches.size > 0;
+  }
+
+  /** Adds the image sections of all animals now instead of waiting, used before the bot stops. */
+  flushAll() {
+    for (const [animalId, batch] of this.batches) {
+      clearTimeout(batch.timer);
+      this.enqueue(() => this.addSection(animalId));
+    }
+  }
+
   private async addSection(animalId: string) {
     const batch = this.batches.get(animalId);
     this.batches.delete(animalId);
