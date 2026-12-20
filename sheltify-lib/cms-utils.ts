@@ -50,21 +50,20 @@ export function sortOrderedAnimalList(order: AnimalListOrder, animals: CmsAnimal
   const middleAnimals = animals.filter(a => !order.AnimalIdsFront?.includes(a.ID) && !order.AnimalIdsBack?.includes(a.ID));
 
   sortByPriorityAndUpdatedAt(middleAnimals);
-  const isReserved = (animal: CmsAnimal) => animal.HomeFoundStatus === 'reserved';
+  const isRequested = (animal: CmsAnimal) => animal.HomeFoundStatus === 'requested';
 
   return [
     ...frontAnimals,
-    ...middleAnimals.filter(animal => !isReserved(animal)),
-    ...middleAnimals.filter(isReserved),
+    ...middleAnimals.filter(animal => !isRequested(animal)),
+    ...middleAnimals.filter(isRequested),
     ...backAnimals,
   ];
 }
 
-/** The animals of a dynamic animal list, before the website visitor filters them. Animals that can't be adopted are never listed. */
+/** The animals of a dynamic animal list, before the website visitor filters them. */
 export function animalListDynamicAnimals(content: SectionAnimalListDynamic['Content'], allAnimals: CmsAnimal[]): CmsAnimal[] {
   const animals = filterPublishedAndHasArticle(allAnimals).filter(animal =>
-    !animal.NoAdoption
-    && (!content.AnimalKind || animal.AnimalKind === content.AnimalKind)
+    (!content.AnimalKind || animal.AnimalKind === content.AnimalKind)
     && !content.HomeFoundStatusExclude?.includes(animal.HomeFoundStatus)
     && !content.StatusExclude?.some(status => hasStatus(animal, status)));
   return sortOrderedAnimalList(content, animals);

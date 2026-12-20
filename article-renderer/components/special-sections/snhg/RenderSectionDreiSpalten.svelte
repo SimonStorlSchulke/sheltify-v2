@@ -64,7 +64,7 @@
           class:has-color={!!column.color}
           class:has-image={!!column.image}
           class:light-text={column.lightText}
-          style:background-color={column.color ?? null}
+          style:--drei-spalten-column-bg={column.color ?? null}
         >
           {#if column.image}
             <img class="drei-spalten-background" src={getImageSrc(column.image, 'large')} alt="" loading="lazy" />

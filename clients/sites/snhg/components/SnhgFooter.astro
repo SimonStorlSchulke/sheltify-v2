@@ -10,10 +10,7 @@ const hasDonation = !!config.IBAN?.trim() || !!config.LinkPaypal;
 
 <div data-pagefind-ignore class="snhg-footer article">
   <div class="sui wrapper flex-y gap-4 ai-center py-4">
-    <a href="https://www.gesetze-im-internet.de/tierschg/__11.html" target="_blank" rel="noopener" class="p11-link">
-      Zertifiziert nach §11 Tierschutzgesetz
-    </a>
-    <div class="sui flex-x jc-center wrap gap-4">
+    <div class="sui flex-x jc-center wrap columns">
       <img class="logo" alt="snhg-logo" src="/Logo_rund.png" width="512" height="512" loading="lazy">
       <div>
         <h2>Kontakt</h2>
@@ -37,6 +34,27 @@ const hasDonation = !!config.IBAN?.trim() || !!config.LinkPaypal;
           </div>
         }
       </div>
+      <a href="https://www.gesetze-im-internet.de/tierschg/__11.html" target="_blank" rel="noopener" class="p11-seal"
+         aria-label="Geprüfte Organisation mit Erlaubnis nach § 11 Tierschutzgesetz">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <path id="p11-arc-top" d="M 37.65 136 A 72 72 0 1 1 162.35 136" />
+            <path id="p11-arc-bottom" d="M 12 100 A 88 88 0 0 0 188 100" />
+          </defs>
+          <circle class="ring-outer" cx="100" cy="100" r="96" />
+          <circle class="ring-inner" cx="100" cy="100" r="56" />
+          <text class="arc-text" text-anchor="middle">
+            <textPath href="#p11-arc-top" startOffset="50%">GEPRÜFTE ORGANISATION</textPath>
+          </text>
+          <text class="arc-text arc-text-bottom" text-anchor="middle">
+            <textPath href="#p11-arc-bottom" startOffset="50%">§ 11 TIERSCHUTZGESETZ</textPath>
+          </text>
+          <circle class="dot" cx="16" cy="100" r="3" />
+          <circle class="dot" cx="184" cy="100" r="3" />
+          <circle class="check-bg" cx="100" cy="100" r="36" />
+          <path class="check" d="M 84.5 101 L 95.5 112 L 116.5 88.5" />
+        </svg>
+      </a>
       {hasDonation &&
         <div>
           <h2>Spendenkonto</h2>
@@ -84,18 +102,74 @@ const hasDonation = !!config.IBAN?.trim() || !!config.LinkPaypal;
       white-space: pre-line;
     }
 
+    .columns {
+      gap: 48px 32px;
+    }
+
     .logo {
-      height: 230px;
-      width: 230px;
+      height: 200px;
+      width: 200px;
       object-fit: contain;
     }
 
-    .p11-link {
-      background: var(--c-primary);
-      padding: 6px 16px;
-      border-radius: 32px;
-      font-size: 1rem;
-      font-weight: 600;
+    .p11-seal {
+      align-self: center;
+      width: 170px;
+      height: 170px;
+      transform: rotate(-6deg);
+      transition: transform 0.3s;
+
+      &:hover {
+        transform: rotate(0deg) scale(1.04);
+      }
+
+      svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .ring-outer {
+        fill: none;
+        stroke: var(--c-primary);
+        stroke-width: 4;
+      }
+
+      .ring-inner {
+        fill: none;
+        stroke: var(--c-primary);
+        stroke-width: 1.5;
+        stroke-dasharray: 3 4;
+      }
+
+      .arc-text {
+        fill: var(--c-titles);
+        font-family: manrope, system-ui;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+      }
+
+      .arc-text-bottom {
+        font-size: 17px;
+        letter-spacing: 2.5px;
+      }
+
+      .dot {
+        fill: var(--c-primary);
+      }
+
+      .check-bg {
+        fill: var(--c-primary);
+      }
+
+      .check {
+        fill: none;
+        stroke: #fff;
+        stroke-width: 8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
     }
   }
 </style>

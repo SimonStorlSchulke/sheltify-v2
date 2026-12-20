@@ -109,14 +109,14 @@ export function animalStatusGroups(animalStati: string | undefined): string[][] 
     .filter(group => group.length > 0);
 }
 
-/** Bubble status of animals with `HomeFoundStatus` "reserved". */
-export const bubbleStatusReserved = 'Reserviert';
+/** Bubble status of animals with `HomeFoundStatus` "requested". */
+export const bubbleStatusRequested = 'Angefragt';
 /** Bubble status of animals with `NoAdoption`. */
 export const bubbleStatusNoAdoption = 'Nur Paten';
 /** The bubble of this status shows the animal's `Where` instead of the status name, if it is set. */
 const bubbleStatusWhere = 'in deutschland';
 
-export const defaultAnimalBubbleStati = [bubbleStatusReserved, 'Dringend', 'in Deutschland', 'Vermittlungshilfe'];
+export const defaultAnimalBubbleStati = [bubbleStatusRequested, 'Dringend', 'in Deutschland', 'Vermittlungshilfe'];
 
 export type AnimalBubble = {
   /** Themes color the bubble by this status, e.g. `.bubbles [data-status="Dringend"]` */
@@ -125,11 +125,11 @@ export type AnimalBubble = {
 };
 
 /** Bubbles of an animal card, in the order of `bubbleStati`. Besides animal stati, `bubbleStati` can contain
- * `bubbleStatusReserved` and `bubbleStatusNoAdoption`. */
+ * `bubbleStatusRequested` and `bubbleStatusNoAdoption`. */
 export function animalBubbles(animal: CmsAnimal, bubbleStati = defaultAnimalBubbleStati): AnimalBubble[] {
   return bubbleStati
     .filter(status => {
-      if (status === bubbleStatusReserved) return animal.HomeFoundStatus === 'reserved';
+      if (status === bubbleStatusRequested) return animal.HomeFoundStatus === 'requested';
       if (status === bubbleStatusNoAdoption) return animal.NoAdoption;
       return hasStatus(animal, status);
     })

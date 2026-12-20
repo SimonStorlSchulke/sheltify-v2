@@ -43,7 +43,7 @@ type LongTextField = 'Description' | 'Health' | 'InternalNote';
 
 const visibleColumnsStorageKey = 'animal-table-visible-columns';
 
-const homeFoundOrder: Record<CmsAnimal['HomeFoundStatus'], number> = { no: 0, reserved: 1, yes: 2 };
+const homeFoundOrder: Record<CmsAnimal['HomeFoundStatus'], number> = { no: 0, requested: 1, yes: 2 };
 
 const nullTimeValue = (time: { Valid: boolean, Time?: string | Date | null }) =>
   time?.Valid && time.Time ? new Date(time.Time).getTime() : null;

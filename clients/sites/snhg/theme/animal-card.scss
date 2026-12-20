@@ -23,12 +23,12 @@
 // bubbles of animal cards and animal updates
 // placeholder colors, keys must match the stati of the tenant configuration exactly
 $bubble-colors: (
-  "Reserviert": #6b7280,
-  "Nur Paten": #616161,
-  "in Deutschland": #3f8f5a,
-  "Bald in Deutschland": #2f7fb8,
+  "Angefragt": #6b7280,
+  "Nur Paten": #0049ac,
+  "in Deutschland": var(--c-primary),
+  "Bald in Deutschland": var(--c-primary),
   "Notfall": #a82626,
-  "Für erfahrene Hände": #8a6d3b,
+  "Für erfahrene Hände": #017346,
   "Dringend": #d7262f,
 );
 

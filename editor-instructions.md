@@ -13,7 +13,7 @@ Anleitung für Claude, um Inhalte im Produktiv-Editor über den eingebauten Brow
 
 - Menü links: Dashboard `/`, Seiten `/seiten`, Blogs `/blog`, Tiere `/tiere`, Rückmeldungen `/rueckmeldungen`, Medien `/media`, Organisationsdaten `/optionen`, Formulare `/formulare`, Administration `/administration`.
 - Ein Tier öffnet man direkt über `/tiere/<animal-id>`.
-- Die Tierliste `/tiere` zeigt standardmäßig nicht alle Tiere: Der Filter (Unvermittelt / Reserviert / Zuhause gefunden) blendet z.B. vermittelte Tiere aus. Für vollständige Durchläufe die Tier-IDs über die API holen, nicht aus der Liste.
+- Die Tierliste `/tiere` zeigt standardmäßig nicht alle Tiere: Der Filter (Unvermittelt / Angefragt / Zuhause gefunden) blendet z.B. vermittelte Tiere aus. Für vollständige Durchläufe die Tier-IDs über die API holen, nicht aus der Liste.
 
 ## Daten lesen (nur lesend, im Seitenkontext per `javascript_tool`)
 

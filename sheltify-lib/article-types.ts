@@ -212,6 +212,8 @@ export type SectionAnimalListDynamic = {
     AgeSeniorFromYears: number,
     /** Only shown if the tenant has AnimalFeaturePatrons */
     ShowPatronsFilter: boolean,
+    /** Filters animals with `NoAdoption`. Only shown if the tenant has AnimalFeatureNoAdoption */
+    ShowNoAdoptionFilter?: boolean,
   },
   TempAnimals: CmsAnimal[],
 };

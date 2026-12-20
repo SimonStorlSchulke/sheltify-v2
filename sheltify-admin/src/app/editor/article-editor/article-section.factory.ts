@@ -133,6 +133,7 @@ export function createEmptySection(SectionType: SectionType): Section {
           AgeAdultFromYears: 1,
           AgeSeniorFromYears: 7,
           ShowPatronsFilter: true,
+          ShowNoAdoptionFilter: true,
           AnimalIdsFront: [],
           AnimalIdsBack: [],
         },

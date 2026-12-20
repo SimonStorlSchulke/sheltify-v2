@@ -56,7 +56,7 @@ describe('computeAnimalStats', () => {
       animal({Birthday: {Time: '2020-01-01T00:00:00Z', Valid: true}}),
       animal({PublishedAt: {Time: null, Valid: false}}),
       animal({ArticleID: 'NoArticle'}),
-      animal({HomeFoundStatus: 'reserved', Birthday: {Time: '2020-01-01T00:00:00Z', Valid: true}}),
+      animal({HomeFoundStatus: 'requested', Birthday: {Time: '2020-01-01T00:00:00Z', Valid: true}}),
       homeFound('2026-03-01T00:00:00Z'),
       homeFound('2025-03-01T00:00:00Z'),
       homeFound('2024-03-01T00:00:00Z'),
@@ -67,7 +67,7 @@ describe('computeAnimalStats', () => {
       available: 3,
       published: 5,
       drafts: 2,
-      reserved: 1,
+      requested: 1,
       homeFoundThisYear: 1,
       homeFoundLastYear: 1,
       patronsNeeded: 1,
@@ -154,9 +154,9 @@ describe('computeAttentionItems', () => {
     expect(idsOf(items, 'unpublished')).toEqual([draft.ID]);
   });
 
-  it('flags long reservations and stale profiles', () => {
-    expect(keysOf([animal({HomeFoundStatus: 'reserved', UpdatedAt: new Date('2026-03-01T00:00:00Z')})]))
-      .toEqual(['long-reserved']);
+  it('flags long requests and stale profiles', () => {
+    expect(keysOf([animal({HomeFoundStatus: 'requested', UpdatedAt: new Date('2026-03-01T00:00:00Z')})]))
+      .toEqual(['long-requested']);
     expect(keysOf([animal({UpdatedAt: new Date('2025-06-01T00:00:00Z')})])).toEqual(['stale']);
   });
 

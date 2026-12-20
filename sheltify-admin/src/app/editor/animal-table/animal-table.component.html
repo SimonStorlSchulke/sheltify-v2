@@ -132,8 +132,8 @@
                       [idName]="animal.ID + '-vermittlungsstatus'" label=""
                       [(twoWayModel)]="animal.HomeFoundStatus"
                       (twoWayModelChange)="onHomeFoundStatusChange(animal, $event)"
-                      [options]="['no', 'reserved', 'yes']"
-                      [optionTranslations]="['unvermittelt', 'reserviert', 'Zuhause gefunden']"
+                      [options]="['no', 'requested', 'yes']"
+                      [optionTranslations]="['unvermittelt', 'angefragt', 'Zuhause gefunden']"
                     />
                   }
                   @case ('homeFoundAt') {
