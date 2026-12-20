@@ -114,6 +114,8 @@ Anleitung für Claude, um Inhalte im Produktiv-Editor über den eingebauten Brow
 
 - Hundeseiten: `/hunde/<kategorie>/<slug>/`. Kategorien: `hündinnen`, `rüden`, `junghunde-und-welpen`, `für-erfahrene-hände`, `notfälle-handicaphunde`, `schon-in-deutschland`. Dazu kommt `nur-paten`: Diese Seite hat keine Unterseiten, die Hunde stehen dort als Überschriften („Victoria, Victor & Viva“, „die Brüder Enzo und Walki“, …).
 - Vollständige Liste: Im Tab der alten Website `/hunde/` und die Kategorieseiten per `fetch` und `DOMParser` laden und alle Links mit drei Pfadteilen sammeln (gleiche Origin, kein Navigieren nötig). Nicht verlinkte Seiten findet man so nicht, z.B. `/hunde/für-erfahrene-hände/whitney/`, die nur auf der Startseite verlinkt ist.
+- `/hunde/für-erfahrene-hände/` enthält unten („.... und hier noch weitere Hunde für erfahrene Hände“) auch Hunde ohne eigene Seite: je Hund eine Überschrift, ein Text und eine Galerie. `InternalNote`: `Quelle: streunernothilfe-grenzenlos.de/hunde/für-erfahrene-hände/ | ohne eigene Seite | für erfahrene Hände`, Bilder `<name>-00-<bild 3-stellig>.jpg`.
+- Bildunterschriften der Galerien stehen in `data-title` bzw. im `alt` des Bildes („im Januar 2026“). Als `Description` des Mediums übernehmen.
 - Der Slug besteht aus den Namen, mit `-` verbunden (`connor-kay` = Connor & Kay, `mogli-mickey-mia`). Ausnahme: `atlanida-atina` = Atlantida & Atina. Der Seitentitel (`document.title` ohne „ - Streunernothilfe…“) bestätigt die Namen.
 - Inhalt einer Seite: `.j-module` in `#content_area`. `.j-text` enthält Absätze, Module mit `h1–h3` sind Überschriften, `.j-callToAction` sind „Bewerbung“-Buttons (weglassen).
   - Bilder: Die große Fassung steht in `a[data-href]`, sonst im `img src`. Bild-ID = `image/<i…>/version/<n>`. Volle Größe: `https://image.jimcdn.com/app/cms/image/transf/dimension=2048x2048:format=jpg<:rotate=90 falls im Original>/path/sfdce5541d069a958/image/<id>/version/<n>/image.jpg`. jimcdn sendet CORS-Header, also per `fetch` aus dem Sheltify-Tab ladbar.
@@ -124,6 +126,9 @@ Anleitung für Claude, um Inhalte im Produktiv-Editor über den eingebauten Brow
 ### Abgleich alte Website ↔ Sheltify
 
 - Namen vergleichen: Kleinbuchstaben ohne Akzente und Sonderzeichen. Bei Treffern prüfen, ob es wirklich derselbe Hund ist (z.B. „Balu“ ≠ „Balou“, „Kaya“ ≠ „Kayla“).
+- Nicht nur Slugs und Seitentitel vergleichen, sondern auch die Namen auf den Kacheln der Kategorieseiten (`.j-imageSubtitle`). Sie können abweichen: Die Kachel „Ruvik“ führt zu „Ruven, Rubik & Rally“ und zeigt Rubik. Manche Kacheln haben keinen Link (z.B. Pele). Abweichungen dem Nutzer melden.
+- Der WhatsApp-Bot legt unbekannte Tiere selbst an (`InternalNote` „Vom WhatsApp-Bot angelegt“, nur Fotos, keine Daten). Fotos vergleichen und bei gleichem Hund dieses Tier samt Artikel ergänzen, statt ein zweites anzulegen.
+- `InternalNote` liefert die öffentliche API nur mit gültiger Anmeldung. Ohne sie fehlt das Feld.
 - In der Gegenrichtung („in Sheltify, aber nicht mehr auf der alten Seite“) nur Tiere mit `HomeFoundStatus !== 'yes'` betrachten. Die Quell-URL in `InternalNote` per `fetch` prüfen: 404 bedeutet, die Seite gibt es nicht mehr.
 
 ### Felder in Sheltify (wie bei den importierten Tieren)
