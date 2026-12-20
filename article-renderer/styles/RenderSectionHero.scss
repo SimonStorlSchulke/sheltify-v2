@@ -142,8 +142,35 @@
 
     .hero-indicators {
       display: flex;
+      align-items: center;
       gap: .5rem;
       margin-top: 2.5rem;
+    }
+
+    .hero-play-toggle {
+      all: unset;
+      cursor: pointer;
+      display: flex;
+      margin-left: .5rem;
+      padding: .3rem;
+      border-radius: 50%;
+      opacity: .75;
+      transition: opacity .2s;
+
+      svg {
+        width: .9rem;
+        height: .9rem;
+        fill: currentColor;
+      }
+
+      &:hover {
+        opacity: 1;
+      }
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+      }
     }
 
     .hero-indicator {
@@ -172,6 +199,11 @@
 
       &.active span::after {
         animation: hero-indicator-progress var(--hero-duration, 5s) linear forwards;
+      }
+
+      .paused &.active span::after {
+        animation: none;
+        transform: none;
       }
 
       &:focus-visible span {
