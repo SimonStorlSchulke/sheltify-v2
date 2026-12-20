@@ -106,6 +106,50 @@ Anleitung für Claude, um Inhalte im Produktiv-Editor über den eingebauten Brow
 - Neue Fotos einordnen (Vorgabe des Nutzers): pro Jahreszeit eine h2-Überschrift („Frühling 2026“, „Winter 2025/26“) und darunter eine Bildersektion mit „Bildbeschreibungen im Bild anzeigen“, ältere Abschnitte unten. Bei mehreren Tieren unter das Kapitel des Tieres, Fotos mit mehreren Tieren in den gemeinsamen Teil. Fällt die Jahreszeit mitten in eine vorhandene Bildersektion, wird diese vor dem ersten älteren Bild geteilt. Das Datum vorhandener Bilder ergibt sich aus der Beschreibung, aus Überschriften mit Monat/Jahreszeit oder aus einem Duplikat-Treffer mit einem Drive-Foto.
 - Zwei direkt aufeinanderfolgende Bildersektionen (ohne Überschrift oder Text dazwischen) zu einer zusammenführen, sofern Layout, Größe, Hintergrund und Bildbeschreibungs-Einstellung gleich sind.
 - Vermittelte Tiere: ungenutzte Bilder außer dem Portrait löschen, den Artikel nicht ändern.
+- Bildersektionen der importierten Tiere: Größe `medium`, Layout `horizontal`. Neue Bildersektionen immer mit „Bildbeschreibungen im Bild anzeigen“ (`ShowCaptions: true`). Überschriften sind `title`-Sektionen mit `{Anchor: '', Centered: false, Text, Type: 'h2'}`.
+
+## Neue Tiere von der alten Website anlegen
+
+### Alte Website (streunernothilfe-grenzenlos.de, Jimdo)
+
+- Hundeseiten: `/hunde/<kategorie>/<slug>/`. Kategorien: `hündinnen`, `rüden`, `junghunde-und-welpen`, `für-erfahrene-hände`, `notfälle-handicaphunde`, `schon-in-deutschland`. Dazu kommt `nur-paten`: Diese Seite hat keine Unterseiten, die Hunde stehen dort als Überschriften („Victoria, Victor & Viva“, „die Brüder Enzo und Walki“, …).
+- Vollständige Liste: Im Tab der alten Website `/hunde/` und die Kategorieseiten per `fetch` und `DOMParser` laden und alle Links mit drei Pfadteilen sammeln (gleiche Origin, kein Navigieren nötig). Nicht verlinkte Seiten findet man so nicht, z.B. `/hunde/für-erfahrene-hände/whitney/`, die nur auf der Startseite verlinkt ist.
+- Der Slug besteht aus den Namen, mit `-` verbunden (`connor-kay` = Connor & Kay, `mogli-mickey-mia`). Ausnahme: `atlanida-atina` = Atlantida & Atina. Der Seitentitel (`document.title` ohne „ - Streunernothilfe…“) bestätigt die Namen.
+- Inhalt einer Seite: `.j-module` in `#content_area`. `.j-text` enthält Absätze, Module mit `h1–h3` sind Überschriften, `.j-callToAction` sind „Bewerbung“-Buttons (weglassen).
+  - Bilder: Die große Fassung steht in `a[data-href]`, sonst im `img src`. Bild-ID = `image/<i…>/version/<n>`. Volle Größe: `https://image.jimcdn.com/app/cms/image/transf/dimension=2048x2048:format=jpg<:rotate=90 falls im Original>/path/sfdce5541d069a958/image/<id>/version/<n>/image.jpg`. jimcdn sendet CORS-Header, also per `fetch` aus dem Sheltify-Tab ladbar.
+  - Auf Seiten mit mehreren Hunden stehen oben neben dem Text Einzelbilder, die in einem weiteren Modul doppelt vorkommen (responsive Variante). Über die Bild-ID entdoppeln.
+- Der erste Absatz beginnt meist fett mit „Name (geb. ca. MM/ JJJJ, Schulterhöhe im <Monat> ca. NNcm[, N kg])“. Daraus werden Felder, im Text entfällt die Klammer. Die Texte enthalten Tippfehler und falsche Namen (z.B. „Kyla“/„Kaya“ statt Kayla, kopierte Sätze mit den Namen anderer Hunde). Beim Übernehmen korrigieren und dem Nutzer melden.
+- Eine `navigate` im Tab der alten Website löscht alle Variablen in `window`. Ausgelesene Daten vorher sichern oder neu einlesen.
+
+### Abgleich alte Website ↔ Sheltify
+
+- Namen vergleichen: Kleinbuchstaben ohne Akzente und Sonderzeichen. Bei Treffern prüfen, ob es wirklich derselbe Hund ist (z.B. „Balu“ ≠ „Balou“, „Kaya“ ≠ „Kayla“).
+- In der Gegenrichtung („in Sheltify, aber nicht mehr auf der alten Seite“) nur Tiere mit `HomeFoundStatus !== 'yes'` betrachten. Die Quell-URL in `InternalNote` per `fetch` prüfen: 404 bedeutet, die Seite gibt es nicht mehr.
+
+### Felder in Sheltify (wie bei den importierten Tieren)
+
+- `AnimalKind: 'Hund'`, `Gender` `male`/`female`, `Birthday` = Erster des angegebenen Monats (`{Time: 'JJJJ-MM-01T00:00:00Z', Valid: true}`; nur ein Jahr → 1. Januar), `ShoulderHeightCm`, `WeightKg` nur bei klarer Angabe.
+- `Status` ist eine kommagetrennte Liste. Vorkommende Werte: `tierheim` (Standard), `Notfall`, `Dringend`, `Für erfahrene Hände`, `in Deutschland`, `Bald in Deutschland`. Notfallhunde z.B. `Notfall,Dringend`.
+- Hunde von „Nur Paten“: `NoAdoption: true`.
+- `Health` nur für knappe Angaben (z.B. „rechtes Vorderbein amputiert“).
+- `InternalNote`: `Quelle: streunernothilfe-grenzenlos.de/hunde/<kategorie>/<slug>/`, bei gemeinsamen Seiten zusätzlich ` | gemeinsame Seite: A & B`.
+- `Description`: ein bis zwei Einleitungssätze ohne die Klammer mit den Daten. Der Rest des Textes kommt in den Artikel.
+- Bilder: Dateiname `<slug>-<galerie 2-stellig>-<bild 3-stellig>.jpg` (Titel = Dateiname ohne Endung), dem Tier zugeordnet. Bilder mehrerer Hunde allen gezeigten Tieren zuordnen. Portrait = erstes Bild der eigenen Galerie.
+- Artikel bei einem Tier: Text, h2-Überschrift (z.B. „Erste Bilder von November 2026“), Bildersektion, am Ende das `animal-chapter` des Tieres.
+- Artikel bei mehreren Tieren (gemeinsame Seite): ein Artikel für alle. Erst `animal-chapter` A, gemeinsamer Text, gemeinsame Bilder, Bilder von A. Dann `animal-chapter` B mit den Bildern von B. Alle Tiere bekommen dieselbe `ArticleID`.
+- Neue Tiere unveröffentlicht anlegen und erst nach Rückfrage beim Nutzer veröffentlichen.
+
+### Anlegen über die Admin-API (aus dem eingeloggten Sheltify-Tab)
+
+- Die Admin-API authentifiziert über das Session-Cookie. `fetch` mit `credentials: 'include'` reicht, ein `Authorization`-Header ist nicht nötig.
+- Tier: `POST /admin/api/animals` mit allen Feldern aus `createNewAnimal` (`cms-type.factory.ts`) und `ID: ''`. Die Antwort enthält die neue ID. Ändern mit `PATCH /admin/api/animals?updateModificationDate=true`.
+- Das Portrait setzt man über das Feld `Portrait` (ganzes Medienobjekt). Das Backend leitet `PortraitID` daraus ab und setzt es auf `null`, wenn `Portrait` fehlt.
+- Artikel: `POST /admin/api/article` mit `{ID: '', InternalNote: '', TenantID: '', ContentUpdateNote: '', ContentUpdateAt: {Time: '0001-01-01T00:00:00Z', Valid: false}, Structure: {Rows: [...]}}`. Danach `ArticleID` am Tier per PATCH setzen. So macht es auch „Artikel erstellen“ im Tier-Editor.
+- Bilder: `POST /admin/api/media/scaled` als `FormData`.
+  - Pro Größe ein webp-Blob unter dem Größennamen: `thumbnail` 150, `small` 320, `medium` 640, `large` 1280, `xlarge` 1920 px Breite. Erzeugt per Canvas und `toBlob('image/webp', 0.85)`, von der kleinsten Größe bis zur größten, die ≤ Bildbreite ist (wie `image-converter.service.ts`).
+  - Dazu `FileName`, `Title`, `Description: ''`, `FocusX`/`FocusY` `0.5`, `Tags` und `AnimalIDs` (jeweils kommagetrennt).
+  - Wenn alle Bilder einer Gruppe denselben Tieren gehören, geht alternativ das Hochladen per `drop` in der Medienbibliothek (siehe oben).
+- Ein `javascript_tool`-Aufruf kann ohne Rückmeldung abbrechen. Vor einem erneuten Versuch über `GET /api/snhg/animals` bzw. `media-by-animals` prüfen, was schon angelegt ist. So entstehen keine Doppelten.
 
 # Google Drive bedienen (drive.google.com)
 
