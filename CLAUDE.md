@@ -23,6 +23,7 @@ Monorepo for a CMS for animal shelters. UI texts are German.
   - Layers: `routes.go` → `handlers/` (public and CMS handlers are separate files, e.g. `page-handlers-public.go` / `page-handlers-cms.go`) → `services/` → `repository/`. Shared Go types are in `shtypes/`, schema migration in `migrations/migrate.go`.
   - Section contents are stored as JSON and not validated per field, so new section fields need no backend change.
 - `whatsapp-bot/`: Node bot (Baileys) that uploads images from a WhatsApp group to the animal named in the group. Runs `.ts` directly with Node 24, `npm test`, `npm run typecheck`. Logs in as a CMS user and uploads scaled webps like the admin.
+- `landing/`: Astro landing page that promotes Sheltify (`npm run dev` on port 4210, `npm run build`). Independent of the CMS. Screenshots and photos in `src/assets/` come from the snhg production data.
 - Other folders:
   - `uitests/`: Playwright UI tests for the admin.
   - `rest-usebruno/`: Bruno request collections for the API.

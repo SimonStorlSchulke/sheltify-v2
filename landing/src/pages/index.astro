@@ -1,0 +1,1213 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import BrowserFrame from '../components/BrowserFrame.astro';
+import PhoneFrame from '../components/PhoneFrame.astro';
+import Showcase from '../components/Showcase.astro';
+import { contactEmail, demoMailto, references } from '../data/site';
+
+import editorTier from '../assets/screens/editor-tier.jpg';
+import siteHome from '../assets/screens/site-home.jpg';
+import siteTier from '../assets/screens/site-tier.jpg';
+import mobileTier from '../assets/screens/mobile-tier.jpg';
+import roof from '../assets/photos/roof.webp';
+import sweety from '../assets/photos/sweety.webp';
+import sisi from '../assets/photos/sisi.webp';
+import wiese from '../assets/photos/wiese.webp';
+
+const problems = [
+  {
+    title: 'Jedes Tier ist Handarbeit',
+    text: 'Im Baukasten wird jede Tierseite neu zusammengeklickt. Das kostet Zeit und am Ende sieht jede Seite ein bisschen anders aus.',
+  },
+  {
+    title: 'Zu viel Gestaltungsfreiheit',
+    text: 'Nach ein paar Monaten und vielen Helfern ist vom ursprünglichen Design der Website oft nicht mehr viel übrig.',
+  },
+  {
+    title: 'Infos kommen von überall',
+    text: 'Fotos vom Handy, Texte per Mail, Bewerbungen im Postfach: Alles zusammenzutragen ist mühsam.',
+  },
+];
+
+const features = [
+  {
+    icon: 'layout',
+    title: 'Baukasten mit Leitplanken',
+    text: 'Über 20 Sektionstypen von Hero bis Spalten. Ihr gestaltet frei, das Design eures Vereins bleibt trotzdem einheitlich.',
+  },
+  {
+    icon: 'list',
+    title: 'Tierlisten, die sich selbst pflegen',
+    text: 'Listen wie „Notfälle“ oder „Welpen“ füllen sich automatisch aus den Steckbriefen. Besucher filtern nach Größe, Alter, Geschlecht und Status.',
+  },
+  {
+    icon: 'inbox',
+    title: 'Formulare und Bewerbungen',
+    text: 'Adoptionsbewerbung, Patenschaft oder Mitgliedsantrag: Eingänge landen direkt im Dashboard.',
+  },
+  {
+    icon: 'news',
+    title: 'Tier-Updates und Blog',
+    text: 'Neue Fotos oder Infos zu einem Tier erscheinen auf Wunsch als „Neuigkeiten zu unseren Schützlingen“ auf der Startseite.',
+  },
+  {
+    icon: 'heart',
+    title: 'Zuhause gefunden',
+    text: 'Vermittelte Tiere wandern mit einem Klick in die Erfolgsgeschichten. Rückmeldungen aus dem neuen Zuhause zeigt ihr gleich mit.',
+  },
+  {
+    icon: 'hammer',
+    title: 'Ein Klick: Seite bauen',
+    text: 'Erst speichern, dann gesammelt veröffentlichen. So geht nichts Halbfertiges online.',
+  },
+  {
+    icon: 'palette',
+    title: 'Euer eigenes Design',
+    text: 'Jeder Verein bekommt ein eigenes Theme und bei Bedarf eigene Spezialsektionen, z.B. für eine Kastrationsstatistik.',
+  },
+  {
+    icon: 'users',
+    title: 'Für das ganze Team',
+    text: 'Mehrere Helfer arbeiten gleichzeitig. Bei jedem Tier und jeder Seite steht, wer sie zuletzt bearbeitet hat.',
+  },
+] as const;
+
+const steps = [
+  {
+    title: 'Fotos und Infos sammeln',
+    text: 'Fotos hochladen, Sheltify verkleinert und optimiert sie automatisch. In der Medienverwaltung ordnet ihr sie den Tieren zu.',
+  },
+  {
+    title: 'Tier anlegen',
+    text: 'Steckbrief ausfüllen, Portrait wählen, Text schreiben. Das Tier erscheint automatisch in den passenden Listen.',
+  },
+  {
+    title: 'Seite bauen',
+    text: 'Ein Klick auf „Seite bauen“, und kurz darauf ist alles online: schnell, mobil und gut auffindbar.',
+  },
+];
+
+const tech = [
+  { icon: 'bolt', title: 'Blitzschnell', text: 'Statisch erzeugte Seiten laden auch mit schwachem Netz sofort.' },
+  { icon: 'phone', title: 'Mobil zuerst', text: 'Die meisten Interessenten kommen vom Handy. Jede Seite ist dafür gebaut.' },
+  { icon: 'search', title: 'Gut gefunden', text: 'Sauberes HTML, SEO-Beschreibungen pro Seite und eine eingebaute Suche.' },
+  { icon: 'shield', title: 'Sparsam und sicher', text: 'Statische Seiten bieten kaum Angriffsfläche und brauchen nur einen kleinen Server.' },
+] as const;
+
+const faqs = [
+  {
+    q: 'Brauchen wir technische Kenntnisse?',
+    a: 'Nein. Wer eine E-Mail schreiben und Fotos hochladen kann, kann auch Tiere und Seiten in Sheltify pflegen. Der Editor zeigt jede Seite so, wie sie später aussieht.',
+  },
+  {
+    q: 'Können wir unsere bisherigen Inhalte übernehmen?',
+    a: 'Ja. Bei der Streunernothilfe Grenzenlos wurden Tiere, Texte und Fotos aus der alten Baukasten-Website übernommen. Wie das bei euch aussieht, klären wir gemeinsam.',
+  },
+  {
+    q: 'Wir vermitteln nicht nur Hunde. Passt Sheltify trotzdem?',
+    a: 'Ja. Tierarten, Status und Listen lassen sich für jeden Verein einstellen, egal ob Hunde, Katzen oder Kleintiere, im Ausland oder in Deutschland.',
+  },
+  {
+    q: 'Bekommen wir ein eigenes Design?',
+    a: 'Ja. Jede Website hat ihr eigenes Theme mit euren Farben, Schriften und eurem Logo. Wenn ihr etwas ganz Besonderes braucht, gibt es Spezialsektionen nur für euren Verein.',
+  },
+  {
+    q: 'Was passiert, wenn mehrere Leute gleichzeitig arbeiten?',
+    a: 'Jeder hat seinen eigenen Zugang. Änderungen werden erst gespeichert und dann gemeinsam mit „Seite bauen“ veröffentlicht.',
+  },
+];
+---
+
+<Base
+  title="Sheltify – Das CMS für Tierheime und Tierschutzvereine"
+  description="Sheltify ist das Website-System für Tierschutzvereine: Tiere in Minuten einstellen, Seiten aus Bausteinen gestalten und mit einem Klick veröffentlichen."
+>
+  <Header />
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Das CMS für Tierheime und Tierschutzvereine</span>
+          <h1>Mehr Zeit für die Tiere. <em>Weniger für die Website.</em></h1>
+          <p class="lead">
+            Mit Sheltify stellt ihr neue Tiere in wenigen Minuten online, gestaltet Seiten aus fertigen Bausteinen und
+            veröffentlicht alles mit einem Klick. Ohne Technikkenntnisse und immer im Design eures Vereins.
+          </p>
+          <div class="actions">
+            <a class="btn primary" href={demoMailto}>Demo anfragen <Icon name="arrow" /></a>
+            <a class="btn ghost" href="#editor">Editor ansehen</a>
+          </div>
+          <ul class="hero-points">
+            <li><Icon name="check" /> Gemacht für Tierschutz</li>
+            <li><Icon name="check" /> Im täglichen Einsatz</li>
+            <li><Icon name="check" /> Gehostet in Deutschland</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+          <BrowserFrame src={editorTier} alt="Der Sheltify Tier-Editor mit dem Steckbrief der Hündin Wendi" url="editor.sheltify.de/tiere/wendi" eager class="hero-browser" />
+          <PhoneFrame src={mobileTier} alt="Die fertige Tierseite von Wendi auf dem Handy" class="hero-phone" />
+          <div class="toast" aria-hidden="true">
+            <span class="toast-icon"><Icon name="check" /></span>
+            <span><strong>Seite erfolgreich gebaut</strong><small>Wendi ist jetzt online</small></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- References strip -->
+    <section class="refs-strip" aria-label="Vereine, die Sheltify nutzen">
+      <div class="container refs-inner">
+        <span class="refs-label">Im Einsatz bei</span>
+        <ul>
+          {references.map((r) => <li><a href={r.url} target="_blank" rel="noopener">{r.name}</a></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <!-- Problem -->
+    <section class="problem">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Warum Sheltify?</span>
+          <h2>Website-Baukästen sind für alle gemacht. Sheltify für den Tierschutz.</h2>
+          <p>
+            Wix, Jimdo und Co. sind flexibel, helfen aber nicht dabei, dutzende Tiere einheitlich und schnell zu
+            präsentieren. Genau dafür ist Sheltify entstanden: zusammen mit Vereinen, die täglich Tiere vermitteln.
+          </p>
+        </div>
+        <div class="problem-grid">
+          {
+            problems.map((p, i) => (
+              <article class="problem-card reveal" style={`transition-delay:${i * 80}ms`}>
+                <span class="num">0{i + 1}</span>
+                <h3>{p.title}</h3>
+                <p>{p.text}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features" id="funktionen">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Funktionen</span>
+          <h2>Alles, was eine Tierschutz-Website braucht</h2>
+          <p>Vom ersten Foto aus dem Tierheim bis zur Erfolgsgeschichte im neuen Zuhause.</p>
+        </div>
+
+        <div class="bento">
+          <article class="tile tile-animals reveal">
+            <div class="tile-copy">
+              <span class="tile-icon"><Icon name="paw" /></span>
+              <h3>Tiere in Minuten einstellen</h3>
+              <p>
+                Ein fester Steckbrief mit Alter, Größe, Verträglichkeit und Status sorgt dafür, dass jedes Tier gleich
+                gut präsentiert wird. Sheltify berechnet das Alter, zeigt Badges und verlinkt Bewerbung und Patenschaft.
+              </p>
+            </div>
+            <div class="tile-media">
+              <Image src={sweety} alt="Die Hündin Sweety" width={1000} widths={[400, 700, 1000]} sizes="(max-width: 900px) 100vw, 480px" />
+              <div class="badge-row" aria-hidden="true">
+                <span>Sweety</span><span>ca. 2 Jahre</span><span>ca. 47 cm</span><span class="hot">in Deutschland</span>
+              </div>
+            </div>
+          </article>
+
+          {
+            features.map((f, i) => (
+              <article class="tile small reveal" style={`transition-delay:${(i % 4) * 60}ms`}>
+                <span class="tile-icon">
+                  <Icon name={f.icon} />
+                </span>
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Editor showcase -->
+    <section class="editor" id="editor">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Der Editor</span>
+          <h2>So einfach sieht die Arbeit mit Sheltify aus</h2>
+          <p>Echte Ansichten aus dem Editor der Streunernothilfe Grenzenlos e.V.</p>
+        </div>
+        <Showcase />
+      </div>
+    </section>
+
+    <!-- Result -->
+    <section class="result">
+      <div class="container">
+        <div class="section-head center reveal">
+          <span class="eyebrow">Das Ergebnis</span>
+          <h2>Eine Website, die Tiere ins Herz trifft</h2>
+          <p>Aus Steckbrief und Bausteinen entsteht eine moderne Website im Design eures Vereins.</p>
+        </div>
+        <div class="result-grid reveal">
+          <BrowserFrame src={siteHome} alt="Startseite der Streunernothilfe Grenzenlos, gebaut mit Sheltify" url="streunernothilfe-grenzenlos.de" class="result-main" />
+          <BrowserFrame src={siteTier} alt="Tierseite der Hündin Wendi mit Steckbrief und Buttons zur Bewerbung" url="streunernothilfe-grenzenlos.de/tierartikel/wendi" class="result-side" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Steps -->
+    <section class="steps" id="ablauf">
+      <div class="container steps-grid">
+        <div class="steps-photo reveal">
+          <Image src={wiese} alt="Zwei Hunde auf einer Wiese" width={1100} widths={[500, 800, 1100]} sizes="(max-width: 900px) 100vw, 520px" />
+        </div>
+        <div>
+          <div class="section-head reveal">
+            <span class="eyebrow">So geht’s</span>
+            <h2>Vom Tierheim auf die Website in drei Schritten</h2>
+          </div>
+          <ol>
+            {
+              steps.map((s, i) => (
+                <li class="reveal" style={`transition-delay:${i * 90}ms`}>
+                  <span class="step-num">{i + 1}</span>
+                  <div>
+                    <h3>{s.title}</h3>
+                    <p>{s.text}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Story band -->
+    <section class="band">
+      <Image src={roof} alt="" class="band-bg" widths={[800, 1400, 1920]} sizes="100vw" />
+      <div class="container band-inner">
+        <div class="band-copy reveal">
+          <span class="eyebrow">Die Idee hinter Sheltify</span>
+          <h2>Jeder Abend, der nicht für die Website draufgeht, gehört den Tieren.</h2>
+        </div>
+        <dl class="stats reveal">
+          <div><dt>Tiere in Sheltify</dt><dd>390+</dd></div>
+          <div><dt>davon mit Zuhause</dt><dd>100+</dd></div>
+          <div><dt>Sektionstypen</dt><dd>20+</dd></div>
+        </dl>
+        <p class="stats-note">Zahlen der Streunernothilfe Grenzenlos e.V.</p>
+      </div>
+    </section>
+
+    <!-- Tech -->
+    <section class="tech">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Unter der Haube</span>
+          <h2>Moderne Technik, die ihr nicht sehen müsst</h2>
+          <p>
+            Sheltify erzeugt aus euren Inhalten eine statische Website. Das macht sie schnell, sicher und günstig zu
+            betreiben. Mehrere Vereine teilen sich einen schlanken Server in Deutschland.
+          </p>
+        </div>
+        <div class="tech-grid">
+          {
+            tech.map((t, i) => (
+              <div class="tech-item reveal" style={`transition-delay:${i * 70}ms`}>
+                <span class="tile-icon">
+                  <Icon name={t.icon} />
+                </span>
+                <h3>{t.title}</h3>
+                <p>{t.text}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- References -->
+    <section class="refs" id="referenzen">
+      <div class="container">
+        <div class="section-head center reveal">
+          <span class="eyebrow">Referenzen</span>
+          <h2>Diese Vereine setzen auf Sheltify</h2>
+        </div>
+        <div class="refs-grid">
+          {
+            references.map((r, i) => (
+              <a class="ref-card reveal" href={r.url} target="_blank" rel="noopener" style={`transition-delay:${i * 80}ms`}>
+                <Icon name="heart" class="ref-heart" />
+                <h3>{r.name}</h3>
+                <p>{r.place}</p>
+                <span class="ref-link">
+                  {new URL(r.url).hostname.replace(/^www\./, '')} <Icon name="external" />
+                </span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq" id="faq">
+      <div class="container faq-grid">
+        <div class="section-head reveal">
+          <span class="eyebrow">Häufige Fragen</span>
+          <h2>Gut zu wissen</h2>
+          <p>Eure Frage ist nicht dabei? Schreibt einfach eine Mail.</p>
+        </div>
+        <div class="faq-list">
+          {
+            faqs.map((f) => (
+              <details class="reveal">
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta" id="kontakt">
+      <div class="container">
+        <div class="cta-card reveal">
+          <div class="cta-copy">
+            <h2>Lust auf eine Demo?</h2>
+            <p>
+              Schreibt uns, wer ihr seid und welche Tiere ihr vermittelt. Wir zeigen euch Sheltify an euren eigenen
+              Beispielen und klären, wie eure Website aussehen kann.
+            </p>
+            <div class="actions">
+              <a class="btn light" href={demoMailto}><Icon name="mail" /> Demo anfragen</a>
+              <a class="cta-mail" href={`mailto:${contactEmail}`}>{contactEmail}</a>
+            </div>
+          </div>
+          <div class="cta-photo">
+            <Image src={sisi} alt="Die Hündin Sisi, die über Sheltify ein Zuhause gefunden hat" width={700} widths={[400, 700]} sizes="(max-width: 900px) 60vw, 340px" />
+            <span class="cta-badge">Sisi hat ein Zuhause gefunden ♥</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</Base>
+
+<style lang="scss">
+  section {
+    position: relative;
+  }
+
+  /* Hero */
+  .hero {
+    padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(4rem, 8vw, 7rem);
+    overflow: hidden;
+    background:
+      radial-gradient(60rem 30rem at 85% 10%, rgb(238 162 90 / 0.22), transparent 70%),
+      radial-gradient(40rem 30rem at -10% 90%, rgb(214 183 163 / 0.35), transparent 70%);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+
+  h1 {
+    font-size: clamp(2.6rem, 5.6vw, 4.6rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+
+    em {
+      display: block;
+      font-style: italic;
+      font-weight: 500;
+      color: var(--orange-600);
+    }
+  }
+
+  .lead {
+    margin-top: 1.5rem;
+    font-size: clamp(1.1rem, 1.5vw, 1.25rem);
+    max-width: 34rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: 2rem;
+  }
+
+  .hero-points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.92rem;
+    font-weight: 550;
+    color: var(--brown-500);
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    :global(svg) {
+      width: 1.05rem;
+      height: 1.05rem;
+      color: var(--green-500);
+    }
+  }
+
+  .hero-visual {
+    position: relative;
+    padding: 0 0 3rem 0;
+  }
+
+  :global(.hero-browser) {
+    transform: perspective(1800px) rotateY(-6deg) rotateX(2deg);
+    transform-origin: left center;
+  }
+
+  :global(.hero-phone) {
+    position: absolute;
+    right: -1.5rem;
+    bottom: -1rem;
+    width: clamp(140px, 30%, 210px);
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .toast {
+    position: absolute;
+    left: -1.5rem;
+    bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1.1rem 0.8rem 0.8rem;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 18px 40px -16px rgb(59 38 24 / 0.45);
+    font-size: 0.9rem;
+    line-height: 1.3;
+    animation: float 6s ease-in-out -3s infinite;
+
+    strong,
+    small {
+      display: block;
+    }
+
+    strong {
+      color: var(--brown-900);
+    }
+
+    small {
+      color: var(--brown-500);
+    }
+  }
+
+  .toast-icon {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: var(--green-500);
+    color: #fff;
+
+    :global(svg) {
+      width: 1.1rem;
+      height: 1.1rem;
+      stroke-width: 2.6;
+    }
+  }
+
+  @keyframes float {
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  /* References strip */
+  .refs-strip {
+    border-block: 1px solid rgb(59 38 24 / 0.08);
+    background: var(--cream-100);
+  }
+
+  .refs-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem 2.5rem;
+    padding-block: 1.4rem;
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem 2.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    a {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 550;
+      color: var(--brown-700);
+      text-decoration: none;
+
+      &:hover {
+        color: var(--orange-600);
+      }
+    }
+  }
+
+  .refs-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brown-500);
+  }
+
+  /* Problem */
+  .problem {
+    padding-block: var(--section-y);
+  }
+
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+
+  .problem-card {
+    padding: 2rem;
+    border-radius: var(--radius);
+    background: #fff;
+    border: 1px solid rgb(59 38 24 / 0.08);
+
+    h3 {
+      margin-top: 1rem;
+      font-size: 1.35rem;
+    }
+
+    p {
+      margin-top: 0.6rem;
+      color: var(--brown-500);
+    }
+  }
+
+  .num {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--orange-500);
+    line-height: 1;
+  }
+
+  /* Features */
+  .features {
+    padding-block: var(--section-y);
+    background: var(--cream-100);
+  }
+
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .tile {
+    padding: 1.75rem;
+    border-radius: var(--radius);
+    background: var(--cream-50);
+    border: 1px solid rgb(59 38 24 / 0.08);
+    transition:
+      box-shadow 0.3s ease,
+      transform 0.3s ease;
+
+    &:hover {
+      box-shadow: 0 20px 40px -24px rgb(59 38 24 / 0.35);
+    }
+
+    h3 {
+      margin-top: 1.1rem;
+      font-size: 1.25rem;
+    }
+
+    p {
+      margin-top: 0.55rem;
+      font-size: 0.98rem;
+      color: var(--brown-500);
+    }
+  }
+
+  .tile-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 12px;
+    background: rgb(223 124 33 / 0.12);
+    color: var(--orange-600);
+
+    :global(svg) {
+      width: 1.4rem;
+      height: 1.4rem;
+    }
+  }
+
+  .tile-animals {
+    grid-column: span 2;
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+
+    .tile-copy {
+      padding: 1.75rem 1.75rem 1.5rem;
+
+      h3 {
+        font-size: 1.6rem;
+      }
+    }
+  }
+
+  .tile-media {
+    position: relative;
+    flex: 1;
+    min-height: 260px;
+    overflow: hidden;
+
+    :global(img) {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 35%;
+      transition: transform 0.6s ease;
+    }
+  }
+
+  .tile-animals:hover .tile-media :global(img) {
+    transform: scale(1.04);
+  }
+
+  .badge-row {
+    position: absolute;
+    left: 1.25rem;
+    bottom: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+
+    span {
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      background: rgb(255 250 244 / 0.92);
+      backdrop-filter: blur(6px);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--brown-900);
+    }
+
+    .hot {
+      background: var(--orange-500);
+      color: #fff;
+    }
+  }
+
+  /* Editor */
+  .editor {
+    padding-block: var(--section-y);
+    background:
+      radial-gradient(50rem 30rem at 90% 0%, rgb(223 124 33 / 0.18), transparent 70%),
+      var(--brown-950);
+
+    .section-head h2 {
+      color: var(--cream-50);
+    }
+
+    .section-head p {
+      color: var(--sand-300);
+    }
+
+    .eyebrow {
+      color: var(--orange-400);
+    }
+  }
+
+  /* Result */
+  .result {
+    padding-block: var(--section-y);
+    overflow: hidden;
+  }
+
+  .result-grid {
+    position: relative;
+    max-width: 1000px;
+    margin-inline: auto;
+    padding-bottom: 8rem;
+  }
+
+  :global(.result-side) {
+    position: absolute;
+    right: -6%;
+    bottom: 0;
+    width: 52%;
+  }
+
+  /* Steps */
+  .steps {
+    padding-block: var(--section-y);
+    background: var(--cream-100);
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2.5rem, 6vw, 5.5rem);
+    align-items: center;
+  }
+
+  .steps-photo :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 28px 28px 28px 120px;
+    box-shadow: 0 30px 60px -30px rgb(59 38 24 / 0.5);
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 1.75rem;
+
+    li {
+      display: flex;
+      gap: 1.25rem;
+    }
+
+    h3 {
+      font-size: 1.35rem;
+    }
+
+    p {
+      margin-top: 0.35rem;
+      color: var(--brown-500);
+    }
+  }
+
+  .step-num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--orange-500);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    box-shadow: 0 0 0 6px rgb(223 124 33 / 0.15);
+  }
+
+  /* Band */
+  .band {
+    padding-block: clamp(6rem, 14vw, 11rem);
+    overflow: hidden;
+    color: var(--cream-50);
+    isolation: isolate;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(90deg, rgb(36 23 14 / 0.92) 0%, rgb(36 23 14 / 0.65) 55%, rgb(36 23 14 / 0.3) 100%);
+    }
+  }
+
+  :global(.band-bg) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -2;
+    width: 130%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 45%;
+  }
+
+  .band-copy {
+    max-width: 44rem;
+
+    .eyebrow {
+      color: var(--orange-400);
+    }
+
+    h2 {
+      color: var(--cream-50);
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      font-weight: 500;
+      font-style: italic;
+      line-height: 1.2;
+    }
+  }
+
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 3.5rem;
+    margin: 3.5rem 0 0;
+
+    div {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+
+    dd {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 5vw, 3.6rem);
+      font-weight: 600;
+      line-height: 1;
+      color: #fff;
+    }
+
+    dt {
+      margin-top: 0.4rem;
+      font-size: 0.95rem;
+      color: var(--sand-300);
+    }
+  }
+
+  .stats-note {
+    margin-top: 1.5rem;
+    font-size: 0.8rem;
+    color: rgb(255 250 244 / 0.55);
+  }
+
+  /* Tech */
+  .tech {
+    padding-block: var(--section-y);
+  }
+
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+  }
+
+  .tech-item {
+    h3 {
+      margin-top: 1rem;
+      font-size: 1.2rem;
+    }
+
+    p {
+      margin-top: 0.45rem;
+      font-size: 0.98rem;
+      color: var(--brown-500);
+    }
+  }
+
+  /* References */
+  .refs {
+    padding-block: var(--section-y);
+    background: var(--cream-100);
+  }
+
+  .refs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+
+  .ref-card {
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+    border-radius: var(--radius);
+    background: var(--cream-50);
+    border: 1px solid rgb(59 38 24 / 0.08);
+    text-decoration: none;
+    transition:
+      box-shadow 0.3s ease,
+      transform 0.3s ease;
+
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 24px 40px -24px rgb(59 38 24 / 0.4);
+    }
+
+    :global(.ref-heart) {
+      width: 1.6rem;
+      height: 1.6rem;
+      color: var(--orange-500);
+      fill: rgb(223 124 33 / 0.15);
+    }
+
+    h3 {
+      margin-top: 1rem;
+      font-size: 1.3rem;
+    }
+
+    p {
+      margin-top: 0.3rem;
+      color: var(--brown-500);
+    }
+  }
+
+  .ref-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding-top: 1.5rem;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--orange-600);
+
+    :global(svg) {
+      width: 0.95rem;
+      height: 0.95rem;
+    }
+  }
+
+  /* FAQ */
+  .faq {
+    padding-block: var(--section-y);
+  }
+
+  .faq-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .faq-list {
+    border-top: 1px solid rgb(59 38 24 / 0.12);
+  }
+
+  details {
+    border-bottom: 1px solid rgb(59 38 24 / 0.12);
+
+    summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.3rem 0;
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 550;
+      color: var(--brown-900);
+      cursor: pointer;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::after {
+        content: '+';
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 50%;
+        background: var(--cream-200);
+        font-family: var(--font-body);
+        font-size: 1.3rem;
+        font-weight: 400;
+        color: var(--orange-600);
+        transition: transform 0.3s ease;
+      }
+    }
+
+    &[open] summary::after {
+      transform: rotate(45deg);
+    }
+
+    p {
+      padding: 0 3rem 1.5rem 0;
+      color: var(--brown-500);
+    }
+  }
+
+  /* CTA */
+  .cta {
+    padding: 0 0 var(--section-y);
+  }
+
+  .cta-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+    align-items: center;
+    gap: 3rem;
+    padding: clamp(2.5rem, 6vw, 4.5rem);
+    border-radius: 32px;
+    background:
+      radial-gradient(40rem 20rem at 100% 0%, rgb(255 255 255 / 0.18), transparent 70%),
+      linear-gradient(135deg, var(--orange-500), #b85a14);
+    color: #fff;
+    overflow: hidden;
+
+    h2 {
+      color: #fff;
+      font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+    }
+
+    p {
+      margin-top: 1rem;
+      max-width: 34rem;
+      font-size: 1.15rem;
+      color: rgb(255 255 255 / 0.9);
+    }
+  }
+
+  .cta-mail {
+    font-weight: 600;
+    color: #fff;
+    text-underline-offset: 4px;
+  }
+
+  .cta-photo {
+    position: relative;
+
+    :global(img) {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      border-radius: 24px;
+      transform: rotate(3deg);
+      box-shadow: 0 30px 50px -25px rgb(36 23 14 / 0.7);
+    }
+  }
+
+  .cta-badge {
+    position: absolute;
+    left: -1.5rem;
+    bottom: 1.5rem;
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--brown-900);
+    font-weight: 650;
+    font-size: 0.9rem;
+    box-shadow: 0 12px 30px -12px rgb(36 23 14 / 0.6);
+  }
+
+  /* Responsive */
+  @media (max-width: 1000px) {
+    .bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tech-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .hero-grid,
+    .steps-grid,
+    .faq-grid,
+    .cta-card {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-visual {
+      margin-inline: 0.5rem;
+    }
+
+    :global(.hero-browser) {
+      transform: none;
+    }
+
+    :global(.hero-phone) {
+      right: -0.5rem;
+    }
+
+    .toast {
+      left: -0.5rem;
+    }
+
+    .problem-grid,
+    .refs-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .result-grid {
+      padding-bottom: 5rem;
+    }
+
+    :global(.result-side) {
+      right: -2%;
+      width: 60%;
+    }
+
+    .steps-photo {
+      max-width: 420px;
+    }
+
+    .cta-photo {
+      max-width: 260px;
+      margin-inline: auto;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .bento,
+    .tech-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .tile-animals {
+      grid-column: auto;
+    }
+
+    .toast {
+      display: none;
+    }
+  }
+</style>

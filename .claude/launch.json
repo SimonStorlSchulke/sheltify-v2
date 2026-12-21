@@ -13,6 +13,28 @@
       "port": 4202
     },
     {
+      "name": "snhg-prod",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "clients",
+        "run",
+        "snhg-prod"
+      ],
+      "port": 4202
+    },
+    {
+      "name": "landing",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "landing",
+        "run",
+        "dev"
+      ],
+      "port": 4210
+    },
+    {
       "name": "hhg",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

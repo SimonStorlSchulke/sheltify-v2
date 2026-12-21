@@ -1,0 +1,240 @@
+---
+import BrowserFrame from './BrowserFrame.astro';
+import Icon from './Icon.astro';
+import editorTier from '../assets/screens/editor-tier.jpg';
+import editorSeite from '../assets/screens/editor-seite.jpg';
+import editorSektion from '../assets/screens/editor-sektion.jpg';
+import editorTabelle from '../assets/screens/editor-tiertabelle.jpg';
+import editorDashboard from '../assets/screens/editor-dashboard.jpg';
+import editorMedien from '../assets/screens/editor-medien.jpg';
+
+const tabs = [
+  {
+    id: 'tiere',
+    label: 'Tier-Editor',
+    title: 'Ein Steckbrief, eine Seite',
+    text: 'Name, Portrait, Beschreibung, Alter, Schulterhöhe, Verträglichkeit und Status: Die Felder sind fest vorgegeben und landen immer am gleichen Platz der Website. Darunter baut ihr den ausführlichen Tierartikel mit Fotos und Videos.',
+    points: ['Status wie „Notfall“ oder „in Deutschland“', 'Geschwister teilen sich einen Artikel', 'Vermittelt? Ein Klick auf „Zuhause gefunden“'],
+    image: editorTier,
+    url: 'editor.sheltify.de/tiere/wendi',
+    alt: 'Der Sheltify Tier-Editor mit dem Steckbrief der Hündin Wendi',
+  },
+  {
+    id: 'seiten',
+    label: 'Seiten-Editor',
+    title: 'Seiten aus Bausteinen',
+    text: 'Jede Seite besteht aus Sektionen: Hero, Text, Bilder, Spalten, Tierlisten, Formulare, Blog und mehr. Ihr seht die Seite im Editor so, wie sie später auf der Website aussieht.',
+    points: ['Über 20 Sektionstypen', 'Sektionen kopieren, verschieben, ablegen', 'Live-Vorschau im Design eures Vereins'],
+    image: editorSeite,
+    url: 'editor.sheltify.de/seiten',
+    alt: 'Der Sheltify Seiten-Editor mit der Startseite und ihren Sektionen',
+  },
+  {
+    id: 'sektion',
+    label: 'Sektionen',
+    title: 'Ein Klick zum Bearbeiten',
+    text: 'Ein Klick auf eine Sektion öffnet ihren Editor. Texte schreibt ihr wie in einem Mailprogramm, mit Links, Buttons und Verweisen auf Tiere.',
+    points: ['Einfacher Texteditor', 'Buttons und Tierlinks per Klick', 'Änderungen sofort in der Vorschau'],
+    image: editorSektion,
+    url: 'editor.sheltify.de/seiten',
+    alt: 'Der Dialog zum Bearbeiten einer Textsektion im Sheltify Seiten-Editor',
+  },
+  {
+    id: 'tabelle',
+    label: 'Tiertabelle',
+    title: 'Viele Tiere auf einmal pflegen',
+    text: 'In der Tiertabelle bearbeitet ihr Geschlecht, Größe, Kastration, Vermittlungsstatus und mehr für alle Tiere in einer Übersicht. Die Spalten wählt ihr selbst.',
+    points: ['Schnelle Massenpflege', 'Spalten frei wählbar', 'Filter nach Geschlecht und Vermittlungsstatus'],
+    image: editorTabelle,
+    url: 'editor.sheltify.de/tiertabelle',
+    alt: 'Die Sheltify Tiertabelle mit mehreren Hunden und ihren Angaben',
+  },
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    title: 'Sehen, was zu tun ist',
+    text: 'Das Dashboard zeigt, welchen Tieren noch Angaben fehlen, welche noch nicht veröffentlicht sind und welche Bewerbungen neu eingegangen sind.',
+    points: ['Hinweise auf fehlende Angaben', 'Neue Formulare auf einen Blick', 'Zuletzt bearbeitete Tiere'],
+    image: editorDashboard,
+    url: 'editor.sheltify.de',
+    alt: 'Das Sheltify Dashboard mit offenen Aufgaben und eingegangenen Formularen',
+  },
+  {
+    id: 'medien',
+    label: 'Medien',
+    title: 'Alle Fotos an einem Ort',
+    text: 'Fotos werden beim Hochladen automatisch verkleinert und als WebP gespeichert. Ihr ordnet sie Tieren zu und verwendet sie überall wieder.',
+    points: ['Automatisch optimierte Bildgrößen', 'Nach Tieren und Tags filtern', 'Ungenutzte Dateien finden und aufräumen'],
+    image: editorMedien,
+    url: 'editor.sheltify.de/media',
+    alt: 'Die Sheltify Medienverwaltung mit Fotos der Hunde',
+  },
+];
+---
+
+<div class="showcase" data-showcase>
+  <div class="tablist" role="tablist" aria-label="Bereiche des Editors">
+    {
+      tabs.map((t, i) => (
+        <button
+          role="tab"
+          id={`tab-${t.id}`}
+          aria-controls={`panel-${t.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {t.label}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    tabs.map((t, i) => (
+      <div class="panel" role="tabpanel" id={`panel-${t.id}`} aria-labelledby={`tab-${t.id}`} hidden={i !== 0}>
+        <div class="copy">
+          <h3>{t.title}</h3>
+          <p>{t.text}</p>
+          <ul>
+            {t.points.map((p) => (
+              <li>
+                <Icon name="check" />
+                {p}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <BrowserFrame src={t.image} alt={t.alt} url={t.url} class="frame" />
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-showcase]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (tab: HTMLButtonElement) => {
+      for (const t of tabs) {
+        const active = t === tab;
+        t.setAttribute('aria-selected', String(active));
+        t.tabIndex = active ? 0 : -1;
+        root.querySelector<HTMLElement>('#' + t.getAttribute('aria-controls'))!.hidden = !active;
+      }
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (e) => {
+        const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!dir) return;
+        const next = tabs[(i + dir + tabs.length) % tabs.length];
+        select(next);
+        next.focus();
+      });
+    });
+  });
+</script>
+
+<style lang="scss">
+  .tablist {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    margin-bottom: 2.5rem;
+    border-radius: 999px;
+    background: rgb(255 250 244 / 0.08);
+    border: 1px solid rgb(255 250 244 / 0.12);
+  }
+
+  [role='tab'] {
+    padding: 0.6rem 1.2rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--sand-300);
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+
+    &:hover {
+      color: var(--cream-50);
+    }
+
+    &[aria-selected='true'] {
+      background: var(--orange-500);
+      color: #fff;
+    }
+  }
+
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: center;
+    animation: fade 0.45s ease;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  h3 {
+    color: var(--cream-50);
+    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  }
+
+  .copy p {
+    margin-top: 1rem;
+    color: var(--sand-300);
+  }
+
+  ul {
+    margin: 1.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    color: var(--cream-100);
+    font-weight: 500;
+
+    :global(svg) {
+      flex: none;
+      width: 1.2rem;
+      height: 1.2rem;
+      margin-top: 0.2rem;
+      color: var(--orange-400);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .panel {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .tablist {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      border-radius: 22px;
+    }
+  }
+</style>

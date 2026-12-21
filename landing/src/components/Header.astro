@@ -1,0 +1,103 @@
+---
+import Logo from './Logo.astro';
+import { demoMailto } from '../data/site';
+
+const links = [
+  { href: '/#funktionen', label: 'Funktionen' },
+  { href: '/#editor', label: 'Editor' },
+  { href: '/#ablauf', label: 'So geht’s' },
+  { href: '/#referenzen', label: 'Referenzen' },
+  { href: '/#faq', label: 'FAQ' },
+];
+---
+
+<header class="header" data-header>
+  <div class="container inner">
+    <a href="/" class="home" aria-label="Sheltify – zur Startseite"><Logo /></a>
+    <nav aria-label="Hauptmenü">
+      <ul>
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="btn primary cta" href={demoMailto}>Demo anfragen</a>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector('[data-header]')!;
+  const update = () => header.classList.toggle('scrolled', window.scrollY > 8);
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+</script>
+
+<style lang="scss">
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(255 250 244 / 0.8);
+    backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid transparent;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
+
+    &:global(.scrolled) {
+      border-color: rgb(59 38 24 / 0.08);
+      box-shadow: 0 6px 24px -18px rgb(59 38 24 / 0.5);
+    }
+  }
+
+  .inner {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 4.5rem;
+  }
+
+  .home {
+    text-decoration: none;
+  }
+
+  nav {
+    margin-left: auto;
+  }
+
+  ul {
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  nav a {
+    display: block;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    font-weight: 550;
+    font-size: 0.95rem;
+    text-decoration: none;
+    color: var(--brown-700);
+    transition: background-color 0.2s;
+
+    &:hover {
+      background: var(--cream-200);
+    }
+  }
+
+  .cta {
+    padding: 0.6rem 1.15rem;
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 900px) {
+    nav {
+      display: none;
+    }
+
+    .cta {
+      margin-left: auto;
+    }
+  }
+</style>

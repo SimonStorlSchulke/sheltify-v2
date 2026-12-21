@@ -6,6 +6,7 @@
 />
 
 <script lang="ts">
+  import { SqlNullTime } from 'sheltify-lib/dist/cms-types';
   import Image from './shared/Image.svelte';
   import { onMount } from 'svelte';
   import type { SectionBlogs } from "sheltify-lib/article-types";
@@ -57,11 +58,9 @@
 
   const dateFormat = new Intl.DateTimeFormat('de-DE', {day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin'});
 
-  function formatDate(date: string | Date | undefined): string {
-    return date ? dateFormat.format(new Date(date)) : '';
+  function formatDate(date: SqlNullTime | undefined): string {
+    return date?.Valid ? dateFormat.format(new Date(date.Time!)) : '';
   }
-
-
 </script>
 
 <div class="sui flex-y gap-3">
@@ -99,7 +98,7 @@
           <Image img={entry.Thumbnail} size={"medium"}/>
         </div>
         <div class="tile-content sui flex-y pb-2 pt-3 pl-3 pr-3">
-          <p class="sui pb-2">{formatDate(entry.CreatedAt)}</p>
+          <p class="sui pb-2">{formatDate(entry.PublishedAt)}</p>
           <h2 class="blog-title">{entry.Title}</h2>
           <span>{entry.Description}</span>
           <div class="sui grow-1"></div>

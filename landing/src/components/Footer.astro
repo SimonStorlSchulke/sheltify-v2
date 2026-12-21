@@ -1,0 +1,56 @@
+---
+import Logo from './Logo.astro';
+import { contactEmail, imprintUrl } from '../data/site';
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a href="/" class="home" aria-label="Sheltify – zur Startseite"><Logo inverted /></a>
+    <p>Das CMS für Tierheime und Tierschutzvereine.</p>
+    <nav aria-label="Rechtliches und Kontakt">
+      <a href={`mailto:${contactEmail}`}>Kontakt</a>
+      <a href={imprintUrl}>Impressum</a>
+      <a href="/datenschutz">Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+
+<style lang="scss">
+  .site-footer {
+    padding-block: 2.5rem;
+    background: var(--brown-950);
+    color: var(--sand-300);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+
+    p {
+      font-size: 0.95rem;
+    }
+  }
+
+  .home {
+    text-decoration: none;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-left: auto;
+
+    a {
+      font-weight: 600;
+      color: var(--cream-50);
+      text-decoration: none;
+
+      &:hover {
+        color: var(--orange-400);
+      }
+    }
+  }
+</style>
