@@ -10,7 +10,8 @@ const titleLikeSections: SectionType[] = ['title', 'animal-chapter'];
 export function sectionSpacingClasses(sectionTypes: SectionType[], i: number, firstReducedTopIndex = 1): string {
   const isTitleLike = titleLikeSections.includes(sectionTypes[i]);
   const isAfterTitleLike = i > 0 && titleLikeSections.includes(sectionTypes[i - 1]);
-  return (isAfterTitleLike && i >= firstReducedTopIndex ? ' reduced-top-padding' : '')
+  const startsChapter = sectionTypes[i] === 'animal-chapter';
+  return (isAfterTitleLike && !startsChapter && i >= firstReducedTopIndex ? ' reduced-top-padding' : '')
     + (isTitleLike ? ' reduced-bot-padding' : '')
-    + (isTitleLike && isAfterTitleLike ? ' title-after-title' : '');
+    + (sectionTypes[i] === 'title' && isAfterTitleLike ? ' title-after-title' : '');
 }
