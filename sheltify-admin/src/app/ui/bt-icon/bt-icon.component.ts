@@ -58,6 +58,7 @@ import {
   bootstrapEyeSlash,
   bootstrapFloppy,
   bootstrapSliders,
+  bootstrapDownload,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 
@@ -122,6 +123,7 @@ export type IconName =
   | 'EyeSlash'
   | 'Floppy'
   | 'Sliders'
+  | 'Download'
 
 @Component({
   selector: 'app-bt-icon',
@@ -190,6 +192,7 @@ export type IconName =
       bootstrapEyeSlash,
       bootstrapFloppy,
       bootstrapSliders,
+      bootstrapDownload,
     }
   )]
 })

@@ -14,6 +14,7 @@ import { AlertService } from '@app/services/alert.service';
 import { AnimalService, validateAnimalName } from '@app/services/animal.service';
 import { AskSaveService } from '@app/services/ask-save.service';
 import { CmsRequestService } from '@app/services/cms-request.service';
+import { downloadImagesAsZip, safeFileName } from '@app/services/images-zip-download';
 import { ModalService } from '@app/services/modal.service';
 import { TenantConfigurationService } from '@app/services/tenant-configuration.service';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
@@ -83,6 +84,9 @@ export class AnimalTableComponent implements OnInit {
   selectedAnimalKind = model<string>('alle');
 
   animalStatusGroups = signal<string[][]>([]);
+
+  /** IDs of the animals whose images are being downloaded */
+  downloadingImages = signal<ReadonlySet<string>>(new Set());
 
   /** All columns except the name, which is always shown and not editable. */
   private readonly allColumns: AnimalColumn[] = [
@@ -301,6 +305,30 @@ export class AnimalTableComponent implements OnInit {
     await firstValueFrom(this.cmsRequestService.deleteAnimals([animal.ID]));
     this.askSaveService.cleanId(animal.ID);
     await this.animalService.reloadAnimals();
+  }
+
+  async downloadImages(animal: CmsAnimal) {
+    if (this.downloadingImages().has(animal.ID)) return;
+    this.downloadingImages.update(ids => new Set(ids).add(animal.ID));
+    try {
+      const media = await firstValueFrom(this.cmsRequestService.getMediaByAnimalIDs([animal.ID]));
+      const images = (media ?? []).filter(image => !image.NonImage);
+      if (images.length === 0) {
+        this.alertService.openToast(`${animal.Name} ist keinem Bild zugeordnet.`, 'Bilder herunterladen');
+        return;
+      }
+      const failed = await downloadImagesAsZip(images, `${safeFileName(animal.Name, 'Tier')} - Bilder.zip`);
+      if (failed.length > 0) {
+        const names = failed.map(image => image.OriginalFileName || image.ID).join(', ');
+        this.alertService.openToast(`${failed.length} von ${images.length} Bildern konnten nicht geladen werden: ${names}`, 'Bilder herunterladen', 'warning');
+      }
+    } finally {
+      this.downloadingImages.update(ids => {
+        const remaining = new Set(ids);
+        remaining.delete(animal.ID);
+        return remaining;
+      });
+    }
   }
 
   async newAnimal() {

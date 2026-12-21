@@ -185,6 +185,16 @@
             <td>
               <div class="sui flex-y gap-1">
                 <a [routerLink]="'/tiere/' + animal.ID" class="link"><button class="secondary small">{{ isReadonly() ? 'Artikel ansehen' : 'Artikel bearbeiten' }}</button></a>
+                <button
+                  class="secondary small sui flex-x ai-center jc-center gap-1"
+                  [attr.data-testid]="'btn-download-images-' + animal.ID"
+                  title="Alle Bilder, denen das Tier zugeordnet ist, in der größten verfügbaren Auflösung als ZIP herunterladen"
+                  [disabled]="downloadingImages().has(animal.ID)"
+                  (click)="downloadImages(animal)"
+                >
+                  <app-bt-icon name="Download" size="s"/>
+                  {{ downloadingImages().has(animal.ID) ? 'Lädt…' : 'Bilder' }}
+                </button>
                 @if (!isReadonly()) {
                   <button class="secondary small" (click)="deleteAnimal(animal)">Löschen</button>
                 }
