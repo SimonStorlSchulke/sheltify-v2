@@ -6,7 +6,7 @@
 />
 
 <script lang="ts">
-  import { SqlNullTime } from 'sheltify-lib/cms-types';
+  import type { SqlNullTime } from 'sheltify-lib/cms-types';
   import Image from './shared/Image.svelte';
   import { onMount } from 'svelte';
   import type { SectionBlogs } from "sheltify-lib/article-types";
