@@ -134,8 +134,8 @@
             idName="homeFoundStatus" label="Vermittlungsstatus"
             [(twoWayModel)]="animal.HomeFoundStatus"
             (twoWayModelChange)="setHomeFoundAt($event)"
-            [options]="['no', 'reserved', 'yes']"
-            [optionTranslations]="['unvermittelt', 'reserviert', animal.HomeFoundStatus == 'yes' ? 'Zuhause gefunden ♥' : 'Zuhause gefunden']"
+            [options]="['no', 'requested', 'yes']"
+            [optionTranslations]="['unvermittelt', 'angefragt', animal.HomeFoundStatus == 'yes' ? 'Zuhause gefunden ♥' : 'Zuhause gefunden']"
           />
           <app-last-edited class="sui grow-1" [entry]="animal"/>
       </div>

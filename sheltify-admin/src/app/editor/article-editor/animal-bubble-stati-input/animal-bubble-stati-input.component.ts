@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, output, signal } from '@angular/core';
 import { RadioButtonsInputComponent } from '@app/forms/radio-buttons-input/radio-buttons-input.component';
 import { TenantConfigurationService } from '@app/services/tenant-configuration.service';
-import { bubbleStatusNoAdoption, bubbleStatusReserved, defaultAnimalBubbleStati } from 'sheltify-lib/animal-util';
+import { bubbleStatusNoAdoption, bubbleStatusRequested, defaultAnimalBubbleStati } from 'sheltify-lib/animal-util';
 import { AnimalCardOptions } from 'sheltify-lib/article-types';
 
 /** Chooses the stati an animal list shows as bubbles on its animal cards. */
@@ -34,7 +34,7 @@ export class AnimalBubbleStatiInputComponent implements OnInit {
 
   options = computed(() => {
     const noAdoption = this.tenantConfigurationService.config()?.AnimalFeatureNoAdoption ? [bubbleStatusNoAdoption] : [];
-    return [...new Set([bubbleStatusReserved, ...noAdoption, ...this.animalStati()])];
+    return [...new Set([bubbleStatusRequested, ...noAdoption, ...this.animalStati()])];
   });
 
   ngOnInit() {

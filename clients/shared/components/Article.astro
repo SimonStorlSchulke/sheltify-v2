@@ -73,6 +73,7 @@ await populateDynamicData();
 article.Structure.Rows = article.Structure.Rows.filter(section => section.SectionType !== 'animal-chapter' || (section.TempAnimalName && !hideAnimalChapters));
 
 const rowTypes = article.Structure.Rows.map(section => section.SectionType);
+const bottomPadding = rowTypes.at(-1) == 'hero' ? '0px' : 'calc(var(--section-gap-y) / 2)';
 
 /** For interactive sections, which send their props to the browser: only the articles needed to link these animals. */
 function animalsByArticleOf(animals: CmsAnimal[]): Record<string, CmsAnimal[]> {
@@ -111,7 +112,7 @@ async function populateDynamicData() {
 }
 
 ---
-<div style={'margin-top: ' + topPadding + 'px'} class:list={cssClasses}>
+<div style={`margin-top: ${topPadding}px; padding-bottom: ${bottomPadding}`} class:list={cssClasses}>
 {
   article.Structure.Rows.map((section, i) =>
     {

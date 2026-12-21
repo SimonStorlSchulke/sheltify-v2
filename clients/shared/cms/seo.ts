@@ -102,7 +102,7 @@ function animalSentence(animal: CmsAnimal, defaultAnimalKind: string): string {
 }
 
 function animalSearchText(animal: CmsAnimal): string {
-  if (animal.HomeFoundStatus === 'reserved') return 'reserviert';
+  if (animal.HomeFoundStatus === 'requested') return 'angefragt';
   if (animal.NoAdoption) return isLookingForPatrons(animal) ? 'sucht Paten' : '';
   return 'sucht ein Zuhause';
 }

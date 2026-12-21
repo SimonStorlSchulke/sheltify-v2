@@ -6,15 +6,15 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Animals not touched for this many days are flagged as "stale" on the dashboard. */
 export const STALE_AFTER_DAYS = 180;
-/** Reservations older than this many days are flagged on the dashboard. */
-export const LONG_RESERVED_AFTER_DAYS = 60;
+/** Requests older than this many days are flagged on the dashboard. */
+export const LONG_REQUESTED_AFTER_DAYS = 60;
 
 export type AnimalStats = {
   total: number;
   available: number;
   published: number;
   drafts: number;
-  reserved: number;
+  requested: number;
   homeFoundThisYear: number;
   homeFoundLastYear: number;
   patronsNeeded: number;
@@ -61,10 +61,10 @@ export function computeAnimalStats(animals: CmsAnimal[], now = new Date()): Anim
 
   return {
     total: animals.length,
-    available: notHomeFound.filter(a => a.HomeFoundStatus !== 'reserved').length,
+    available: notHomeFound.filter(a => a.HomeFoundStatus !== 'requested').length,
     published: animals.filter(isAnimalPublished).length,
     drafts: notHomeFound.filter(a => !isAnimalPublished(a)).length,
-    reserved: animals.filter(a => a.HomeFoundStatus === 'reserved').length,
+    requested: animals.filter(a => a.HomeFoundStatus === 'requested').length,
     homeFoundThisYear: animals.filter(a => homeFoundYear(a) === year).length,
     homeFoundLastYear: animals.filter(a => homeFoundYear(a) === year - 1).length,
     patronsNeeded: animals.filter(a => isLookingForPatrons(a, now)).length,
@@ -154,11 +154,11 @@ export function computeAttentionItems(animals: CmsAnimal[], blogs: CmsBlogEntry[
       entries: animalEntries(inCare.filter(a => !isAnimalPublished(a))),
     },
     {
-      key: 'long-reserved',
-      label: `Seit über ${LONG_RESERVED_AFTER_DAYS} Tagen reserviert`,
+      key: 'long-requested',
+      label: `Seit über ${LONG_REQUESTED_AFTER_DAYS} Tagen angefragt`,
       hint: 'Ist die Vermittlung abgeschlossen? Dann den Status auf "Zuhause gefunden" setzen.',
-      entries: animalEntries(inCare.filter(a => a.HomeFoundStatus === 'reserved'
-        && (daysSince(a.UpdatedAt, now) ?? 0) > LONG_RESERVED_AFTER_DAYS)),
+      entries: animalEntries(inCare.filter(a => a.HomeFoundStatus === 'requested'
+        && (daysSince(a.UpdatedAt, now) ?? 0) > LONG_REQUESTED_AFTER_DAYS)),
     },
     {
       key: 'stale',

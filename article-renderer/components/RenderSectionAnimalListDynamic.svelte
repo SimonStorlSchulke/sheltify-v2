@@ -32,6 +32,7 @@
   let gender = $state<CmsAnimal['Gender']>('');
   let age = $state<Age | ''>('');
   let patrons = $state(false);
+  let noAdoption = $state(false);
   let activeStati = $state<string[]>([]);
 
   const content = $derived(section.Content);
@@ -49,6 +50,7 @@
     .filter(group => group.length > 0));
 
   const showPatronsFilter = $derived(content.ShowPatronsFilter && !!tenantConfig?.AnimalFeaturePatrons);
+  const showNoAdoptionFilter = $derived(!!content.ShowNoAdoptionFilter && !!tenantConfig?.AnimalFeatureNoAdoption);
 
   const sizeTexts = $derived<Record<Size, string>>({
     klein: `mit bis zu ${content.SizeSmallMaxCm} cm Schulterhöhe`,
@@ -93,16 +95,18 @@
       && (!gender || animal.Gender === gender)
       && (!age || matchesAge(animal))
       && (!patrons || isLookingForPatrons(animal))
+      && (!noAdoption || animal.NoAdoption)
       && activeStati.every(status => hasStatus(animal, status)));
   });
 
   const explainer = $derived.by(() => {
-    const anyFilterActive = size || gender || age || patrons || activeStati.length > 0;
+    const anyFilterActive = size || gender || age || patrons || noAdoption || activeStati.length > 0;
     if (!anyFilterActive) return '';
 
     const text = [gender ? labels[gender] : labels.plural, size ? sizeTexts[size] : '', age ? ageTexts[age] : '']
       .filter(part => part)
-      .join(' ') + (patrons ? ', die Paten suchen' : '');
+      .join(' ')
+      + (noAdoption ? ', die nur Paten suchen' : patrons ? ', die Paten suchen' : '');
     return activeStati.length > 0 ? `${text} – ${activeStati.join(', ')}` : text;
   });
 
@@ -117,6 +121,7 @@
     gender = '';
     age = '';
     patrons = false;
+    noAdoption = false;
     activeStati = [];
   }
 </script>
@@ -169,6 +174,10 @@
 
     {#if showPatronsFilter}
       <button class={patrons ? 'primary' : 'secondary'} onclick={() => patrons = !patrons}>Paten gesucht</button>
+    {/if}
+
+    {#if showNoAdoptionFilter}
+      <button class={noAdoption ? 'primary' : 'secondary'} onclick={() => noAdoption = !noAdoption}>Nur Paten</button>
     {/if}
   </div>
 

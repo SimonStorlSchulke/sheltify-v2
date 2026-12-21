@@ -10,10 +10,7 @@ const hasDonation = !!config.IBAN?.trim() || !!config.LinkPaypal;
 
 <div data-pagefind-ignore class="snhg-footer article">
   <div class="sui wrapper flex-y gap-4 ai-center py-4">
-    <a href="https://www.gesetze-im-internet.de/tierschg/__11.html" target="_blank" rel="noopener" class="p11-link">
-      Zertifiziert nach §11 Tierschutzgesetz
-    </a>
-    <div class="sui flex-x jc-center wrap gap-4">
+    <div class="sui flex-x jc-center wrap columns">
       <img class="logo" alt="snhg-logo" src="/Logo_rund.png" width="512" height="512" loading="lazy">
       <div>
         <h2>Kontakt</h2>
@@ -37,12 +34,61 @@ const hasDonation = !!config.IBAN?.trim() || !!config.LinkPaypal;
           </div>
         }
       </div>
+      <a href="https://www.gesetze-im-internet.de/tierschg/__11.html" target="_blank" rel="noopener" class="p11-seal"
+         aria-label="Geprüfte Organisation mit Erlaubnis nach § 11 Tierschutzgesetz">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <path id="p11-arc-top" d="M 37.65 136 A 72 72 0 1 1 162.35 136" />
+            <path id="p11-arc-bottom" d="M 12 100 A 88 88 0 0 0 188 100" />
+          </defs>
+          <circle class="ring-outer" cx="100" cy="100" r="96" />
+          <circle class="ring-inner" cx="100" cy="100" r="56" />
+          <text class="arc-text" text-anchor="middle">
+            <textPath href="#p11-arc-top" startOffset="50%">GEPRÜFTE ORGANISATION</textPath>
+          </text>
+          <text class="arc-text arc-text-bottom" text-anchor="middle">
+            <textPath href="#p11-arc-bottom" startOffset="50%">§ 11 TIERSCHUTZGESETZ</textPath>
+          </text>
+          <circle class="dot" cx="16" cy="100" r="3" />
+          <circle class="dot" cx="184" cy="100" r="3" />
+          <circle class="check-bg" cx="100" cy="100" r="36" />
+          <path class="check" d="M 84.5 101 L 95.5 112 L 116.5 88.5" />
+        </svg>
+      </a>
       {hasDonation &&
         <div>
           <h2>Spendenkonto</h2>
           {config.IBAN?.trim() &&
             <div class="multiline">{config.IBAN.trim()}</div>
           }
+
+          <!--- TEMP PAYPAL WORKAROUND -->
+          <form class="snhg-button-accent" action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top" style="display: inline-block; margin: 0;">
+            <input type="hidden" name="cmd" value="_donations">
+            <input type="hidden" name="business" value="christine@streunernothilfe-grenzenlos.de">
+            <input type="hidden" name="lc" value="DE">
+            <input type="hidden" name="item_name" value="Streunernothilfe Grenzenlos e.V.">
+            <input type="hidden" name="no_note" value="0">
+            <input type="hidden" name="currency_code" value="EUR">
+            <input type="hidden" name="bn" value="PP-DonationsBF:btn_donateCC_LG.gif:NonHostedGuest">
+            <button type="submit" name="submit"
+                    aria-label="Jetzt einfach, schnell und sicher online bezahlen – mit PayPal."
+                    style="display: inline-flex; align-items: stretch; height: 40px; padding: 0; border: none; border-radius: 6px; overflow: hidden; cursor: pointer; font-family: inherit; box-shadow: 0 1px 3px rgba(0,0,0,.15); transition: filter .15s;"
+                    onmouseover="this.style.filter='brightness(1.06)'" onmouseout="this.style.filter='none'">
+        <span style="display: flex; align-items: center; justify-content: center; width: 40px; background: #6366f1;">
+            <svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true">
+                <path fill="#fff" fill-opacity=".6" d="M6.2 4h5.6c2.9 0 4.6 1.6 4.1 4.3-.5 3-2.8 4.6-5.8 4.6H8.4l-.9 5.1H4.3z"/>
+                <path fill="#fff" d="M4.2 1h5.6c2.9 0 4.6 1.6 4.1 4.3-.5 3-2.8 4.6-5.8 4.6H6.4L5.5 15H2.3z"/>
+            </svg>
+        </span>
+              <span style="display: flex; align-items: center; padding: 0 22px 0 16px; background: #ffa94d; color: #1f1f3a; font-size: 18px; font-weight: 500; letter-spacing: .2px;">
+            PayPal
+        </span>
+            </button>
+            <img alt="" src="https://www.paypalobjects.com/de_DE/i/scr/pixel.gif" width="1" height="1" border="0" style="position: absolute;">
+          </form>
+          <!--- TEMP PAYPAL WORKAROUND -->
+
           {config.LinkPaypal &&
             <div>
               <br>
@@ -84,18 +130,74 @@ const hasDonation = !!config.IBAN?.trim() || !!config.LinkPaypal;
       white-space: pre-line;
     }
 
+    .columns {
+      gap: 48px 32px;
+    }
+
     .logo {
-      height: 230px;
-      width: 230px;
+      height: 200px;
+      width: 200px;
       object-fit: contain;
     }
 
-    .p11-link {
-      background: var(--c-primary);
-      padding: 6px 16px;
-      border-radius: 32px;
-      font-size: 1rem;
-      font-weight: 600;
+    .p11-seal {
+      align-self: center;
+      width: 170px;
+      height: 170px;
+      transform: rotate(-6deg);
+      transition: transform 0.3s;
+
+      &:hover {
+        transform: rotate(0deg) scale(1.04);
+      }
+
+      svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .ring-outer {
+        fill: none;
+        stroke: var(--c-primary);
+        stroke-width: 4;
+      }
+
+      .ring-inner {
+        fill: none;
+        stroke: var(--c-primary);
+        stroke-width: 1.5;
+        stroke-dasharray: 3 4;
+      }
+
+      .arc-text {
+        fill: var(--c-titles);
+        font-family: manrope, system-ui;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+      }
+
+      .arc-text-bottom {
+        font-size: 17px;
+        letter-spacing: 2.5px;
+      }
+
+      .dot {
+        fill: var(--c-primary);
+      }
+
+      .check-bg {
+        fill: var(--c-primary);
+      }
+
+      .check {
+        fill: none;
+        stroke: #fff;
+        stroke-width: 8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
     }
   }
 </style>

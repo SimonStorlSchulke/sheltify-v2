@@ -1,3 +1,4 @@
+@charset "UTF-8";
 :root {
   --c-primary: #FFAB47;
   --c-primary-desaturated: #cfa170;
@@ -42,6 +43,34 @@
 .themable.animal-card .gender-icon {
   font-family: fantasy, sans-serif;
   font-size: 1.2rem;
+}
+
+.bubbles span[data-status=Angefragt] {
+  background-color: #6b7280;
+}
+
+.bubbles span[data-status="Nur Paten"] {
+  background-color: #0049ac;
+}
+
+.bubbles span[data-status="in Deutschland"] {
+  background-color: var(--c-primary);
+}
+
+.bubbles span[data-status="Bald in Deutschland"] {
+  background-color: var(--c-primary);
+}
+
+.bubbles span[data-status=Notfall] {
+  background-color: #a82626;
+}
+
+.bubbles span[data-status="Für erfahrene Hände"] {
+  background-color: #017346;
+}
+
+.bubbles span[data-status=Dringend] {
+  background-color: #d7262f;
 }
 
 @media (max-width: 600px) {
@@ -112,7 +141,7 @@
 .snhg-footer button.primary,
 .snhg-footer button.paypal {
   background: var(--c-primary);
-  color: var(--c-text);
+  color: #000;
 }
 .themable.article button.primary:hover, .themable.article button.paypal:hover,
 .themable.article .article-button.primary:hover,
@@ -120,14 +149,13 @@
 .snhg-footer button.primary:hover,
 .snhg-footer button.paypal:hover {
   background: var(--c-primary-h);
-  color: var(--c-titles);
 }
 .themable.article button.secondary,
 .themable.article .article-button.secondary,
 .snhg-footer button.secondary {
   background: transparent;
-  color: var(--c-text);
-  border: 1px solid var(--c-text);
+  color: #000;
+  border: 1px solid currentColor;
 }
 .themable.article button.secondary:hover,
 .themable.article .article-button.secondary:hover,
@@ -305,14 +333,14 @@
   font-weight: bolder;
 }
 .themable.article h1 {
-  font-size: clamp(2.4rem, 6vw, 4.5rem);
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
   color: var(--c-cto);
 }
 .themable.article h1::first-line {
   color: var(--c-titles);
 }
 .themable.article h2 {
-  font-size: clamp(1.6rem, 3.1vw, 2.3rem);
+  font-size: clamp(1.6rem, 2.4vw, 2rem);
   color: var(--c-titles);
 }
 .themable.article h3 {
@@ -446,6 +474,9 @@
 .themable.article .section-blogs .blogtile:hover {
   box-shadow: var(--card-shadow);
 }
+.themable.article .section-blogs .blogtile .blog-title {
+  color: var(--c-cto);
+}
 .themable.article .section-blogs .blogtile .blogtile-image {
   height: auto;
   position: relative;
@@ -544,14 +575,61 @@
     left: var(--feedback-image-size);
   }
 }
+.themable.article .section-team-member {
+  --portrait-size: 200px;
+  --portrait-overhang: 56px;
+  --team-card-radius: 16px;
+}
 .themable.article .section-team-member .teammember {
   align-items: center;
   text-align: center;
+  max-width: 420px;
+  margin: var(--portrait-overhang) auto 0;
+  background: #fff;
+  border-radius: var(--team-card-radius);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1215686275);
+}
+.themable.article .section-team-member .teammember > :not(.portrait) {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+.themable.article .section-team-member .teammember::after {
+  content: "";
+  width: 100%;
+  height: 32px;
+  margin-top: 28px;
+  background: var(--c-accent);
+  border-radius: 0 0 var(--team-card-radius) var(--team-card-radius);
 }
 .themable.article .section-team-member .portrait {
+  box-sizing: border-box;
+  width: var(--portrait-size);
+  height: var(--portrait-size);
+  margin-top: calc(-1 * var(--portrait-overhang));
+  padding: 12px;
+  background: #fff;
+  border: 2px solid var(--c-cto);
   border-radius: 50%;
-  width: 140px;
-  height: 140px;
+}
+.themable.article .section-team-member .name {
+  color: var(--c-cto);
+  font-family: manrope, system-ui;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.themable.article .section-team-member .role {
+  color: var(--c-titles);
+}
+.themable.article .section-team-member .email {
+  margin-top: 16px;
+}
+.themable.article .column:has(> .section-team-member:only-child) {
+  display: flex;
+  flex-direction: column;
+}
+.themable.article .column:has(> .section-team-member:only-child) > .section-team-member {
+  flex-grow: 1;
 }
 
 /*# sourceMappingURL=provided-article-theme.css.map */

@@ -24,7 +24,7 @@ export function matchesAnimalFilter(animal: CmsAnimal, filter: AnimalFilter): bo
     </select>
     <select aria-label="Nach Vermittlungsstatus filtern" [value]="filter().homeFoundStatus" (change)="set('homeFoundStatus', $any($event.target).value)">
       <option value="no">Unvermittelt</option>
-      <option value="reserved">Reserviert</option>
+      <option value="requested">Angefragt</option>
       <option value="yes">Zuhause gefunden</option>
     </select>
   `,

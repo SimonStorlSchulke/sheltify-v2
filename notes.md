@@ -12,5 +12,5 @@ design:
     - "Paten gesucht" option raus. Einfach immer wenns keinen paten gibt (außer bei < 12m Alter)
   - "Bald auf Pflegestelle in Deutschland" als Option
 
-- Hundesortierung -> reservierte zueltzt
+- Hundesortierung -> angefragte zueltzt
 

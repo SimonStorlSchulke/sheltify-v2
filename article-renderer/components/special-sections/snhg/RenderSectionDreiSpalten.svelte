@@ -10,7 +10,7 @@
   import type { CmsAnimal, CmsImage, CmsTenantConfiguration } from "sheltify-lib/cms-types";
   import { getImageDimensions, isSvgImage } from 'sheltify-lib/image-utils';
   import { resolveTenantPlaceholders } from "sheltify-lib/tenant-placeholders";
-  import { resolveLinkTargets } from "sheltify-lib/link-targets";
+  import { linkTargetAttributes, resolveLinkTargets } from "sheltify-lib/link-targets";
   import { getImageSrc, resolveAnimalLinks } from '../../../util';
   import { getPropValue } from '../special-section-utils';
 
@@ -24,6 +24,8 @@
     color?: string,
     image?: CmsImage,
     html: string,
+    buttonText: string,
+    buttonLink: string,
     lightText: boolean,
   };
 
@@ -50,9 +52,11 @@
       color,
       image,
       html: resolveLinkTargets(resolveTenantPlaceholders(resolveAnimalLinks(rawHtml, allAnimalsByArticle), tenantConfig)),
+      buttonText: getPropValue<string>(section, `${prefix} Button Text`)?.trim() ?? '',
+      buttonLink: getPropValue<string>(section, `${prefix} Button Link`)?.trim() ?? '',
       lightText: !!image || (!!color && isDarkColor(color)),
     };
-  }).filter(column => column.icon || column.image || hasText(column.html)));
+  }).filter(column => column.icon || column.image || hasText(column.html) || column.buttonText));
 </script>
 
 {#if columns.length}
@@ -64,7 +68,7 @@
           class:has-color={!!column.color}
           class:has-image={!!column.image}
           class:light-text={column.lightText}
-          style:background-color={column.color ?? null}
+          style:--drei-spalten-column-bg={column.color ?? null}
         >
           {#if column.image}
             <img class="drei-spalten-background" src={getImageSrc(column.image, 'large')} alt="" loading="lazy" />
@@ -88,6 +92,15 @@
             />
           {/if}
           <div class="drei-spalten-text section-text">{@html column.html}</div>
+          {#if column.buttonText}
+            <a
+              class="article-button drei-spalten-button"
+              class:primary={!!column.image}
+              class:secondary={!column.image}
+              href={column.buttonLink || undefined}
+              {...linkTargetAttributes(column.buttonLink)}
+            >{column.buttonText}</a>
+          {/if}
         </div>
       {/each}
     </div>

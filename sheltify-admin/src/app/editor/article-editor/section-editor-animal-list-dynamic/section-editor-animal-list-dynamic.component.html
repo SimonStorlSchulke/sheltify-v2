@@ -2,7 +2,7 @@
 @let config = tenantConfigurationService.config();
 <div class="sui flex-y gap-3">
   <p class="sui text-secondary">
-    Zeigt alle veröffentlichten, vermittelbaren Tiere mit Artikel an (ohne Tiere mit „Keine Adoption“). Besucher der Webseite können die Liste mit den unten gewählten Filtern selbst eingrenzen.
+    Zeigt alle veröffentlichten Tiere mit Artikel an. Besucher der Webseite können die Liste mit den unten gewählten Filtern selbst eingrenzen.
   </p>
 
   @if (animalKinds().length > 1) {
@@ -18,8 +18,8 @@
   <app-radio-buttons-input
     idName="homeFoundStatusExclude"
     label="Ausgeschlossene Vermittlungsstati"
-    [options]="['no', 'reserved', 'yes']"
-    [optionTranslations]="['unvermittelt', 'reserviert', 'Zuhause gefunden']"
+    [options]="['no', 'requested', 'yes']"
+    [optionTranslations]="['unvermittelt', 'angefragt', 'Zuhause gefunden']"
     [multiSelect]="true"
     [(twoWayModelMulti)]="content.HomeFoundStatusExclude"
     (twoWayModelMultiChange)="changed()"
@@ -78,6 +78,15 @@
         idName="showPatronsFilter" label="Paten gesucht"
         [showYesNo]="false"
         [(twoWayModel)]="content.ShowPatronsFilter"
+        (twoWayModelChange)="changed()"
+      />
+    }
+    @if (config?.AnimalFeatureNoAdoption) {
+      <app-checkbox-input
+        idName="showNoAdoptionFilter" label="Nur Paten"
+        explanation="Grenzt die Liste auf Tiere mit „Keine Adoption (nur Paten)“ ein."
+        [showYesNo]="false"
+        [(twoWayModel)]="content.ShowNoAdoptionFilter"
         (twoWayModelChange)="changed()"
       />
     }

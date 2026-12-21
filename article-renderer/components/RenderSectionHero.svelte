@@ -30,6 +30,8 @@
   const hasSlideContent = $derived(slides.some(slide => slide && (slide.Title || slide.Subtitle || slide.Text || slide.CtoText || slide.SecondaryCtoText)));
 
   let currentSlide = $state(0);
+  /** Autoplay stops for good after a manual slide change and can be toggled with the pause button. */
+  let playing = $state(true);
   let scroller: HTMLDivElement;
   let nextTimer: ReturnType<typeof setTimeout> | undefined;
   let resetTimer: ReturnType<typeof setTimeout> | undefined;
@@ -40,8 +42,9 @@
   }
 
   /** Position `imageCount` is the copy of the first image, so the carousel always moves forward. */
-  function goTo(position: number) {
+  function goTo(position: number, manual = false) {
     if (!scroller) return;
+    if (manual) playing = false;
     clearTimeout(nextTimer);
     clearTimeout(resetTimer);
     setPosition(position, true);
@@ -49,7 +52,17 @@
     if (position === imageCount) {
       resetTimer = setTimeout(() => scroller && setPosition(0, false), TRANSITION_MS);
     }
-    nextTimer = setTimeout(() => goTo(currentSlide + 1), durationMs);
+    if (playing) {
+      nextTimer = setTimeout(() => goTo(currentSlide + 1), durationMs);
+    }
+  }
+
+  function togglePlaying() {
+    clearTimeout(nextTimer);
+    playing = !playing;
+    if (playing) {
+      nextTimer = setTimeout(() => goTo(currentSlide + 1), durationMs);
+    }
   }
 
   $effect(() => {
@@ -130,7 +143,7 @@
           </div>
         {/if}
         {#if imageCount > 1}
-          <div class="hero-indicators" style={`--hero-duration: ${durationMs}ms`}>
+          <div class="hero-indicators" class:paused={!playing} style={`--hero-duration: ${durationMs}ms`}>
             {#each section.Content.MediaFiles as image, index}
               <button
                 type="button"
@@ -138,9 +151,21 @@
                 class:active={index === currentSlide}
                 aria-label={`Bild ${index + 1} anzeigen`}
                 aria-current={index === currentSlide}
-                onclick={() => goTo(index)}
+                onclick={() => goTo(index, true)}
               ><span></span></button>
             {/each}
+            <button
+              type="button"
+              class="hero-play-toggle"
+              aria-label={playing ? 'Automatisches Weiterblättern stoppen' : 'Automatisches Weiterblättern starten'}
+              onclick={togglePlaying}
+            >
+              {#if playing}
+                <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>
+              {:else}
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L5.7 2.1a.8.8 0 0 0-1.2.7z"/></svg>
+              {/if}
+            </button>
           </div>
         {/if}
       </div>

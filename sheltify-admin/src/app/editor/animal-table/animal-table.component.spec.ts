@@ -115,10 +115,10 @@ describe('AnimalTableComponent', () => {
       animals.set([
         animal('yes', { HomeFoundStatus: 'yes' }),
         animal('no', { HomeFoundStatus: 'no' }),
-        animal('reserved', { HomeFoundStatus: 'reserved' }),
+        animal('requested', { HomeFoundStatus: 'requested' }),
       ]);
       component.toggleSort('homeFoundStatus');
-      expect(names()).toEqual(['no', 'reserved', 'yes']);
+      expect(names()).toEqual(['no', 'requested', 'yes']);
     });
 
     it('only allows sorting columns with a sort value', () => {
