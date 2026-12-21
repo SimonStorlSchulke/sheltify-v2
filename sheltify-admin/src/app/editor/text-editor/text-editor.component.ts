@@ -9,6 +9,7 @@ import {
   ElementRef,
   EnvironmentInjector,
   inject,
+  InjectionToken,
   model,
   NgZone,
   OnInit,
@@ -66,6 +67,13 @@ const myLink: MarkSpec = {
 /** ngx-editor's default link pattern, extended by internal links like "/Hunde" */
 const linkValidationPattern = String.raw`^(?:(https?://)?([\da-z.-]+)\.([a-z.]{2,6})[/\w .-]*/??([^#\n\r]*)?#?([^\n\r]*)|mailto:.*@.*|/[^\n\r]*)$`;
 
+type HeadingLevel = 1 | 2 | 3;
+
+/** Heading levels the text editor offers. Article types without an H1 (e.g. animal articles) provide fewer. */
+export const TEXT_EDITOR_HEADING_LEVELS = new InjectionToken<HeadingLevel[]>('TEXT_EDITOR_HEADING_LEVELS', {
+  factory: () => [1, 2, 3],
+});
+
 const schema = new Schema({
   nodes: {
     ...defaultNodes,
@@ -75,6 +83,25 @@ const schema = new Schema({
     link: myLink,
   }
 });
+
+/**
+ * Keeps "# " etc. as text where the heading level isn't offered. Must run before ngx-editor's
+ * input rules, which turn "#" to "######" followed by a space into a heading of any level.
+ */
+function blockHeadingInputRules(allowedLevels: number[]): Plugin {
+  return new Plugin({
+    props: {
+      handleTextInput(view, from, to, text) {
+        if (text !== ' ') return false;
+        const $from = view.state.doc.resolve(from);
+        const textBefore = $from.parent.textBetween(0, $from.parentOffset, undefined, '\ufffc');
+        if (!/^#{1,6}$/.test(textBefore) || allowedLevels.includes(textBefore.length)) return false;
+        view.dispatch(view.state.tr.insertText(text, from, to));
+        return true;
+      },
+    },
+  });
+}
 
 @Component({
   selector: 'app-text-editor',
@@ -107,11 +134,13 @@ export class TextEditorComponent implements OnInit {
   html: string = "";
   htmlInput = output<string>();
 
+  private readonly headingLevels = inject(TEXT_EDITOR_HEADING_LEVELS);
+
   toolbar: Toolbar = [
     ['bold', 'italic'],
     ['underline', 'strike'],
     // ['ordered_list', 'bullet_list'],
-    [{ heading: ['h1', 'h2', 'h3'] }],
+    [{ heading: this.headingLevels.map(level => `h${level}` as const) }],
     [{ link: { showOpenInNewTab: false } }],
     ['text_color'],
     ['align_left', 'align_center', 'align_right', 'align_justify'],
@@ -146,6 +175,10 @@ export class TextEditorComponent implements OnInit {
       inputRules: true,
       linkValidationPattern,
     });
+    const state = this.editor.view.state;
+    this.editor.view.updateState(state.reconfigure({
+      plugins: [blockHeadingInputRules(this.headingLevels), ...state.plugins],
+    }));
 
     this.observeLinkPopup();
   }

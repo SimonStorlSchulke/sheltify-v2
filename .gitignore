@@ -40,3 +40,6 @@ yarn-error.log*
 
 # Backups (backup.sh)
 backups/
+
+# Local paths for the mindestinfos-import skill
+.claude/skills/mindestinfos-import/.env

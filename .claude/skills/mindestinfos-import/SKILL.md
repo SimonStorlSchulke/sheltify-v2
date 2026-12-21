@@ -1,6 +1,6 @@
 ---
 name: mindestinfos-import
-description: Überträgt "Mindest-Infos über die Hunde" (zweisprachige Word-Formulare deutsch/bulgarisch, ein Hund pro .docx, Dateiname = Hundename, z.B. in D:\snhg\mindestinfos) in den Steckbrief und die Beschreibung der Hunde im Produktiv-Editor editor.sheltify.de. Legt fehlende Hunde neu an. Verwenden, wenn der Nutzer Mindest-Infos, Hunde-Infos aus Word-Dateien oder Infos aus dem Tierheim eintragen lassen will.
+description: Überträgt "Mindest-Infos über die Hunde" (zweisprachige Word-Formulare deutsch/bulgarisch, ein Hund pro .docx, Dateiname = Hundename, Ordner aus MINDESTINFOS_DIR in der .env des Skills) in den Steckbrief und die Beschreibung der Hunde im Produktiv-Editor editor.sheltify.de. Legt fehlende Hunde neu an. Verwenden, wenn der Nutzer Mindest-Infos, Hunde-Infos aus Word-Dateien oder Infos aus dem Tierheim eintragen lassen will.
 ---
 
 # Mindest-Infos aus Word in Sheltify eintragen
@@ -10,9 +10,10 @@ Vorher `editor-instructions.md` im Repo lesen (Produktiv-Editor, API, Felder, Re
 ## 1. Dateien lesen
 
 ```bash
-node .claude/skills/mindestinfos-import/docx-to-text.mjs "D:/snhg/mindestinfos/"*.docx
+node .claude/skills/mindestinfos-import/docx-to-text.mjs
 ```
 
+- Der Ordner steht als `MINDESTINFOS_DIR` in `.claude/skills/mindestinfos-import/.env` (nicht im Git, Vorlage `.env.example`). Das Skript liest ihn selbst und gibt ihn in der ersten Zeile aus. Fehlt die `.env`, den Nutzer nach dem Ordner fragen und sie anlegen. Nennt der Nutzer beim Aufruf einen anderen Ordner, gilt dieser: die Dateien dann als Argumente übergeben.
 - Nur die Dateien direkt im Ordner bearbeiten. Im Unterordner `erledigt` liegen bereits übertragene Dateien (siehe Schritt 6).
 - Der Hundename ist der Dateiname. Der Name im Formular kann abweichen (z.B. Datei `jennifer.docx`, im Formular „Jeniffer“). Abweichungen dem Nutzer melden.
 - Ein `x` hinter einem Feld heißt „angekreuzt“. Text hinter dem `x` ist eine Ergänzung (z.B. „може да пътува през януари“ = kann im Januar ausreisen).
@@ -26,7 +27,7 @@ node .claude/skills/mindestinfos-import/docx-to-text.mjs "D:/snhg/mindestinfos/"
 | kastriert / nicht kastriert | `Castrated` `{Bool: true/false, Valid: true}`, nichts angekreuzt → `Valid: false` |
 | geboren ca. (TT.MM.JJJJ) | `Birthday` `{Time: 'JJJJ-MM-TTT00:00:00Z', Valid: true}`, genaues Datum übernehmen |
 | Schulterhöhe ca. / Gewicht ca. | `ShoulderHeightCm` / `WeightKg` (leer → 0) |
-| Gesund / Handicap | `Health`: `gesund` bzw. knapp das Handicap |
+| Gesund / Handicap | `Health`: nur bei einem gesundheitlichen Problem, knapp das Handicap. Bei „Gesund“ leer lassen, nie `gesund` eintragen. |
 | Seit wann im Tierheim? | `InternalNote` (`im Tierheim seit TT.MM.JJJJ`), Monat und Jahr auch in der Beschreibung |
 | Vorgeschichte, Wesensmerkmale | `Description` (übersetzt) |
 | Verträglich mit Artgenossen | `Compatibility`: `verträglich mit anderen Hunden` |
