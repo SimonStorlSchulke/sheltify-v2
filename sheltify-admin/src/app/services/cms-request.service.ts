@@ -216,9 +216,9 @@ export class CmsRequestService {
       .pipe(map(animals => sortOrderedAnimalList(filter, filterPublishedAndHasArticle(animals))));
   }
 
-  getAnimalUpdates(days: number): Observable<CmsAnimal[]> {
-    return this.get<CmsAnimal[]>(`${this.publicTenantsUrl}/animals/updates/${days}`)
-      .pipe(map(response => sortByPriorityAndUpdatedAt(filterPublishedAndHasArticle(response))));
+  /** Most recently updated articles first. maxArticles limits the result to the animals of that many articles, 0 or undefined returns all. */
+  getAnimalUpdates(days: number, maxArticles?: number): Observable<CmsAnimal[]> {
+    return this.get<CmsAnimal[]>(`${this.publicTenantsUrl}/animals/updates/${days}?max=${maxArticles ?? 0}`);
   }
 
   saveAnimal(animal: CmsAnimal, updateModificationDate = true): Observable<CmsAnimal> {

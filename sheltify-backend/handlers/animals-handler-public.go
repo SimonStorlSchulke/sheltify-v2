@@ -69,9 +69,18 @@ func GetAnimalUpdates(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	maxArticles := 0
+	if maxParam := r.URL.Query().Get("max"); maxParam != "" {
+		maxArticles, err = strconv.Atoi(maxParam)
+		if err != nil || maxArticles < 0 {
+			badRequestResponse(w, r, "invalid max parameter")
+			return
+		}
+	}
+
 	date := time.Now().AddDate(0, 0, -daysInt)
 
-	animals, err := repository.GetAnimalsByArticleContentUpdatedAt(date, tenant)
+	animals, err := repository.GetAnimalsByArticleContentUpdatedAt(date, maxArticles, tenant)
 	if err != nil {
 		internalServerErrorResponse(w, r, "could not fetch animals")
 		return

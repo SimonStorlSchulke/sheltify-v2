@@ -125,9 +125,9 @@ export class SheltifyAccess {
     return sortOrderedAnimalList(filter, animals);
   }
 
-  async getAnimalUpdates(days: number): Promise<CmsAnimal[]> {
-    const animals = await this.get<CmsAnimal[]>(`animals/updates/${days}`)
-    return sortByPriorityAndUpdatedAt(filterPublishedAndHasArticle(animals));
+  /** Most recently updated articles first. maxArticles limits the result to the animals of that many articles, 0 or undefined returns all. */
+  async getAnimalUpdates(days: number, maxArticles?: number): Promise<CmsAnimal[]> {
+    return await this.get<CmsAnimal[]>(`animals/updates/${days}?max=${maxArticles ?? 0}`);
   }
 
   async getBlogEntries(categories: string[] = []): Promise<CmsBlogEntry[]> {

@@ -134,11 +134,15 @@ func DeleteAnimalsByIds(ids []int) error {
 	return db.Unscoped().Delete(&shtypes.Animal{}, ids).Error
 }
 
-func GetAnimalsByArticleContentUpdatedAt(updatedAt time.Time, tenant string) (*[]shtypes.Animal, error) {
+// Returns the published animals of articles with a content update since updatedAt.
+// Sorted by the article's update, most recent first, and within an article by priority and modification date.
+// maxArticles > 0 limits the result to the animals of that many most recently updated articles.
+func GetAnimalsByArticleContentUpdatedAt(updatedAt time.Time, maxArticles int, tenant string) (*[]shtypes.Animal, error) {
 	var animals []shtypes.Animal
 	if err := db.Where("animals.tenant_id = ?", tenant).Joins("JOIN articles ON articles.id = animals.article_id").
 		Where("articles.content_update_at >= ?", updatedAt).
 		Where(`articles.content_update_note ~ '\S'`).
+		Order("articles.content_update_at DESC, articles.id, animals.priority DESC, animals.updated_at DESC").
 		Preload("Article").
 		Preload("Portrait").
 		Find(&animals).Error; err != nil {
@@ -152,9 +156,16 @@ func GetAnimalsByArticleContentUpdatedAt(updatedAt time.Time, tenant string) (*[
 
 	updatedAnimals := make([]shtypes.Animal, 0, len(animals))
 	imageIDs := make(map[string]string)
+	includedArticles := make(map[string]bool)
 	for _, animal := range animals {
-		if !animal.Article.IsContentUpdateAbout(animal.ID) {
+		if !animal.PublishedAt.Valid || !animal.Article.IsContentUpdateAbout(animal.ID) {
 			continue
+		}
+		if !includedArticles[*animal.ArticleID] {
+			if maxArticles > 0 && len(includedArticles) >= maxArticles {
+				continue
+			}
+			includedArticles[*animal.ArticleID] = true
 		}
 		var imageID string
 		var ok bool

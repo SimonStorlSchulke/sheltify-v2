@@ -1,9 +1,19 @@
 <p>In diesem Bereich werden die zuletzt bearbeiteten Tierartikel, mitsamt dem beim Speichern angegebenen Update Textes angezeigt.</p><br>
-<div class="sui flex-x gap-2" (input)="onInput.next()">
+<div class="sui flex-x gap-2">
   <app-number-input
     idName="amount" label="Updates der letzten x Tage"
     [(twoWayModel)]="section().Content.days"
+    (twoWayModelChange)="onInput.next()"
     [integer]="true" [max]="365"
+  />
+
+  <app-number-input
+    idName="MaxEntries" label="Anzahl angezeigter Einträge"
+    [(twoWayModel)]="section().Content.MaxEntries"
+    (twoWayModelChange)="onInput.next()"
+    [integer]="true" [max]="300" [zeroMeansUnknown]="true"
+    placeholder="alle"
+    explanation="Zeigt nur die zuletzt aktualisierten Einträge an. Leer lassen, um alle anzuzeigen."
   />
 
   <app-select-input
