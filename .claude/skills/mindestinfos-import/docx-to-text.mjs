@@ -1,8 +1,26 @@
 // Prints the text of .docx files: one line per paragraph, table cells separated by " | ".
-// Usage: node docx-to-text.mjs <file.docx> [...]
+// Usage: node docx-to-text.mjs [<file.docx> ...]
+// Without arguments: all .docx files directly in MINDESTINFOS_DIR (from .env next to this script).
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+
+function mindestinfosDir() {
+  const envFile = path.join(path.dirname(fileURLToPath(import.meta.url)), '.env');
+  if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
+  const dir = process.env.MINDESTINFOS_DIR;
+  if (!dir) throw new Error(`MINDESTINFOS_DIR is not set (see ${envFile}.example)`);
+  return dir;
+}
+
+function defaultFiles() {
+  const dir = mindestinfosDir();
+  console.log(`Ordner: ${dir}\n`);
+  return fs.readdirSync(dir, { withFileTypes: true })
+    .filter(e => e.isFile() && e.name.toLowerCase().endsWith('.docx') && !e.name.startsWith('~$'))
+    .map(e => path.join(dir, e.name));
+}
 
 function readZipEntry(buffer, wantedName) {
   const eocd = buffer.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
@@ -40,7 +58,10 @@ function documentText(xml) {
     .replace(/\n{3,}/g, '\n\n');
 }
 
-for (const file of process.argv.slice(2)) {
+const args = process.argv.slice(2);
+const files = args.length ? args : defaultFiles();
+if (!files.length) console.log('Keine .docx-Dateien gefunden.');
+for (const file of files) {
   const xml = readZipEntry(fs.readFileSync(file), 'word/document.xml').toString('utf8');
   console.log(`===== ${path.basename(file)}`);
   console.log(documentText(xml));

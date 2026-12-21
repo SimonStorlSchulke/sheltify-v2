@@ -1,5 +1,6 @@
 import { Service } from '@angular/core';
 import { imageSizeWidths, isSvgFileName } from 'sheltify-lib/image-utils';
+import { applyAdjustments, CropRect, hasAdjustments, ImageAdjustments } from '@app/services/image-adjustments';
 
 const WEBP_QUALITY = 0.85;
 
@@ -51,7 +52,36 @@ export class ImageConverterService {
     return new File([blob], fileName, { type: 'image/png' });
   }
 
-  private async loadImage(image: Blob, name: string): Promise<HTMLImageElement> {
+  /** Crops an image and applies color adjustments. Returned as lossless png. */
+  async cropAndAdjust(image: Blob, crop: CropRect, adjustments: ImageAdjustments, fileName: string): Promise<File> {
+    const img = await this.loadImage(image, fileName);
+    const sx = Math.round(crop.x * img.width);
+    const sy = Math.round(crop.y * img.height);
+    const width = Math.max(1, Math.min(img.width - sx, Math.round(crop.width * img.width)));
+    const height = Math.max(1, Math.min(img.height - sy, Math.round(crop.height * img.height)));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) {
+      throw new Error('Unable to obtain 2D rendering context.');
+    }
+    ctx.drawImage(img, sx, sy, width, height, 0, 0, width, height);
+
+    if (hasAdjustments(adjustments)) {
+      const imageData = ctx.getImageData(0, 0, width, height);
+      applyAdjustments(imageData, adjustments);
+      ctx.putImageData(imageData, 0, 0);
+    }
+
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(b => b ? resolve(b) : reject(new Error('Failed to encode edited image.')), 'image/png');
+    });
+    return new File([blob], fileName, { type: 'image/png' });
+  }
+
+  async loadImage(image: Blob, name: string): Promise<HTMLImageElement> {
     const img = new Image();
     const url = URL.createObjectURL(image);
     img.src = url;

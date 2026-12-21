@@ -175,6 +175,11 @@ button:disabled {
   opacity: 0.5;
 }
 
+// Buttons that show a state (selected or not) stay readable when they can't be changed.
+button.shows-state:disabled {
+  opacity: 1;
+}
+
 .button-group {
   button {
     border-radius: 0;

@@ -96,7 +96,7 @@ async function populateDynamicData() {
         section.TempData = await cms.getHomeFoundEntries();
         break;
       case 'animal-updates':
-        section.TempAnimalsByArticle = animalsByArticleId(await cms.getAnimalUpdates(section.Content.days));
+        section.TempAnimalsByArticle = animalsByArticleId(await cms.getAnimalUpdates(section.Content.days, section.Content.MaxEntries));
         break;
       case 'image':
           section.Content.MediaFiles = await cms.getMediaFilesByIds((section.Content.MediaFiles ?? []).map(i => i.ID));

@@ -23,6 +23,7 @@ import { getNonImageFileName, isSvgImage } from 'sheltify-lib/image-utils';
 import { getImageFormatUrl } from '@app/services/article-renderer';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 import { AuthService } from '@app/services/auth.service';
+import { ImageAdjustDialogComponent } from '@app/media-library/image-editor/image-adjust-dialog/image-adjust-dialog.component';
 
 @Component({
   selector: 'app-image-editor',
@@ -219,35 +220,61 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
   }
 
   /** Rotates the stored image files by 90°, clockwise for 1 and counterclockwise for -1 */
-  async rotateImage(quarterTurn: 1 | -1) {
-    const loaderText = 'Bild drehen...';
-    this.loaderService.setLoading(loaderText);
+  rotateImage(quarterTurn: 1 | -1) {
+    return this.transformStoredImage(
+      { loader: 'Bild drehen...', error: 'Das Bild konnte nicht gedreht werden.', done: 'gedreht' },
+      (blob, fileName) => this.imageConverterService.rotate(blob, quarterTurn, fileName),
+      (x, y) => quarterTurn === 1 ? [1 - y, x] : [y, 1 - x],
+    );
+  }
+
+  async openAdjustDialog() {
+    const edit = await this.modalService.openFinishable(ImageAdjustDialogComponent, { image: this.image() }, 'modal-lg', true);
+    if (!edit) return;
+    const { crop, adjustments } = edit;
+    await this.transformStoredImage(
+      { loader: 'Bild bearbeiten...', error: 'Das Bild konnte nicht bearbeitet werden.', done: 'bearbeitet' },
+      (blob, fileName) => this.imageConverterService.cropAndAdjust(blob, crop, adjustments, fileName),
+      (x, y) => {
+        const cropX = (x - crop.x) / crop.width;
+        const cropY = (y - crop.y) / crop.height;
+        const insideCrop = cropX >= 0 && cropX <= 1 && cropY >= 0 && cropY <= 1;
+        return insideCrop ? [cropX, cropY] : [0.5, 0.5];
+      },
+    );
+  }
+
+  /** Replaces the stored image files with a transformed version and moves the focus point along. */
+  private async transformStoredImage(
+    texts: { loader: string, error: string, done: string },
+    transform: (blob: Blob, fileName: string) => Promise<File>,
+    mapFocusPoint: (x: number, y: number) => [number, number],
+  ) {
+    this.loaderService.setLoading(texts.loader);
     try {
       const img = this.image();
       const response = await fetch(getImageFormatUrl(img, img.LargestAvailableSize), { cache: 'no-store' });
       if (!response.ok) {
         throw new Error(`Bild konnte nicht geladen werden (${response.status})`);
       }
-      const rotated = await this.imageConverterService.rotate(await response.blob(), quarterTurn, img.OriginalFileName);
-      const scaledImages = await this.imageConverterService.prepareUpload(rotated, true);
+      const transformed = await transform(await response.blob(), img.OriginalFileName);
+      const scaledImages = await this.imageConverterService.prepareUpload(transformed, true);
       const replaced = await lastValueFrom(this.cmsRequestSv.replaceScaledImage(scaledImages, img.ID));
 
-      const { FocusX: x, FocusY: y } = img;
-      img.FocusX = quarterTurn === 1 ? 1 - y : y;
-      img.FocusY = quarterTurn === 1 ? x : 1 - x;
+      [img.FocusX, img.FocusY] = mapFocusPoint(img.FocusX, img.FocusY);
       img.LargestAvailableSize = replaced.LargestAvailableSize;
       this.editFocusMode = false;
 
       const saved = await this.saveNow();
       if (!saved) {
-        this.alertService.openAlert('Fehler', 'Das Bild wurde gedreht, der Fokuspunkt konnte aber nicht gespeichert werden.');
+        this.alertService.openAlert('Fehler', `Das Bild wurde ${texts.done}, der Fokuspunkt konnte aber nicht gespeichert werden.`);
       }
       this.image.set({ ...img });
     } catch (error) {
       console.error(error);
-      this.alertService.openAlert('Fehler', 'Das Bild konnte nicht gedreht werden.');
+      this.alertService.openAlert('Fehler', texts.error);
     } finally {
-      this.loaderService.unsetLoading(loaderText);
+      this.loaderService.unsetLoading(texts.loader);
     }
   }
 

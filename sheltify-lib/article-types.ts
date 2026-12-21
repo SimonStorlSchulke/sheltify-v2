@@ -224,6 +224,8 @@ export type SectionAnimalUpdates = {
   Content: AnimalCardOptions & {
     days: number,
     layout: 'compact' | 'large',
+    /** Only the n most recently updated entries are shown, 0 or undefined shows all. */
+    MaxEntries?: number,
   },
   TempAnimalsByArticle: Record<string, CmsAnimal[]>,
 };

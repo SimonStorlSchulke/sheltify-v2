@@ -26,6 +26,7 @@ import { ManageEntryButtonsComponent } from '@app/ui/manage-entry-buttons/manage
 import { TextInputComponent } from '../../forms/text-input/text-input.component';
 import { CmsRequestService } from '../../services/cms-request.service';
 import { AuthService } from '@app/services/auth.service';
+import { TEXT_EDITOR_HEADING_LEVELS } from '@app/editor/text-editor/text-editor.component';
 
 @Component({
   selector: 'app-animal-editor',
@@ -45,6 +46,8 @@ import { AuthService } from '@app/services/auth.service';
   templateUrl: './animal-editor.component.html',
   styleUrl: './animal-editor.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // The animal's name is the article's H1.
+  providers: [{ provide: TEXT_EDITOR_HEADING_LEVELS, useValue: [2, 3] }],
 })
 export class AnimalEditorComponent implements OnInit {
   private authService = inject(AuthService);

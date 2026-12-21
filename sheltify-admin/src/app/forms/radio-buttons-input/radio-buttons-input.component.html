@@ -8,6 +8,7 @@
 
   @for (option of options(); track option) {
     <button
+      class="shows-state"
       [class]="multiSelect() ?
        twoWayModelMulti()?.includes(option) ? 'primary' : 'white'
        : twoWayModel() == option ? 'primary' : 'white'

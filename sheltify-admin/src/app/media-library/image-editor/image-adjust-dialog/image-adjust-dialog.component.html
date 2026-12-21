@@ -1,0 +1,107 @@
+@let current = adjustments();
+@let c = crop();
+<div class="adjust-dialog">
+  <div class="header">
+    <h3>Bild bearbeiten</h3>
+    <span class="hint">Die Änderungen gelten überall, wo das Bild verwendet wird.</span>
+  </div>
+
+  <div class="body">
+    <div class="stage-area">
+      @if (state() === 'loading') {
+        <span class="status">Bild wird geladen...</span>
+      } @else if (state() === 'error') {
+        <span class="status error">Das Bild konnte nicht geladen werden.</span>
+      }
+      <div
+        #stage
+        class="stage"
+        [class.hidden]="state() !== 'ready'"
+        [class.dragging]="dragging()"
+        (pointerdown)="startDrag($event, 'new')"
+        (pointermove)="onDrag($event)"
+        (pointerup)="endDrag()"
+        (pointercancel)="endDrag()"
+      >
+        <canvas #canvas></canvas>
+        <div
+          class="crop-box"
+          data-testid="crop-box"
+          [style.left.%]="c.x * 100"
+          [style.top.%]="c.y * 100"
+          [style.width.%]="c.width * 100"
+          [style.height.%]="c.height * 100"
+          (pointerdown)="startDrag($event, 'move')"
+        >
+          <div class="thirds"></div>
+          @if (ratio() === null) {
+            <div class="handle edge n" (pointerdown)="startDrag($event, 'n')"></div>
+            <div class="handle edge e" (pointerdown)="startDrag($event, 'e')"></div>
+            <div class="handle edge s" (pointerdown)="startDrag($event, 's')"></div>
+            <div class="handle edge w" (pointerdown)="startDrag($event, 'w')"></div>
+          }
+          <div class="handle corner nw" (pointerdown)="startDrag($event, 'nw')"></div>
+          <div class="handle corner ne" (pointerdown)="startDrag($event, 'ne')"></div>
+          <div class="handle corner se" (pointerdown)="startDrag($event, 'se')"></div>
+          <div class="handle corner sw" (pointerdown)="startDrag($event, 'sw')"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="group">
+        <span class="group-title">Zuschneiden</span>
+        <div class="ratios" role="radiogroup" aria-label="Seitenverhältnis">
+          @for (r of ratios; track r.label) {
+            <button
+              class="small secondary"
+              role="radio"
+              [attr.aria-checked]="ratio() === r.value"
+              [class.active]="ratio() === r.value"
+              (click)="setRatio(r.value)"
+            >{{ r.label }}</button>
+          }
+        </div>
+        <span class="crop-size">{{ cropPixelSize().width }} × {{ cropPixelSize().height }} px</span>
+      </div>
+
+      <div class="group">
+        <span class="group-title">Farben</span>
+        @for (slider of sliders; track slider.key) {
+          <label class="slider" [class]="slider.key" title="Doppelklick setzt den Wert zurück">
+            <span class="slider-label">
+              <span>{{ slider.label }}</span>
+              <span class="value">{{ current[slider.key] > 0 ? '+' : '' }}{{ current[slider.key] }}</span>
+            </span>
+            <input
+              type="range"
+              min="-100"
+              max="100"
+              step="1"
+              [attr.data-testid]="'slider-' + slider.key"
+              [value]="current[slider.key]"
+              (input)="setAdjustment(slider.key, $any($event.target).value)"
+              (dblclick)="setAdjustment(slider.key, 0)"
+            >
+          </label>
+        }
+      </div>
+
+      <div class="sui flex-x gap-1">
+        <button
+          class="small secondary sui grow-1"
+          (pointerdown)="showOriginal.set(true)"
+          (pointerup)="showOriginal.set(false)"
+          (pointerleave)="showOriginal.set(false)"
+          title="Gedrückt halten, um die Farben des Originals zu sehen"
+        >Original zeigen</button>
+        <button class="small secondary sui grow-1" [disabled]="!hasChanges()" (click)="resetAll()">Zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sui flex-x jc-end gap-2">
+    <button class="secondary" (click)="cancel()">Abbrechen</button>
+    <button class="primary" data-testid="btn-apply-image-edit" [disabled]="!hasChanges() || state() !== 'ready'" (click)="apply()">Übernehmen</button>
+  </div>
+</div>

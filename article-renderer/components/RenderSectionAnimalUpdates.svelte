@@ -19,17 +19,12 @@
   /** Wider cards take the full row, the grid always has at least this many columns on desktop. */
   const MAX_SPAN = 3;
 
-  function updatedAt(animals: CmsAnimal[]): number {
-    const time = animals[0].Article?.ContentUpdateAt;
-    return time?.Valid && time.Time ? new Date(time.Time).getTime() : 0;
-  }
-
-  /** Most recently updated first. */
-  const entries = $derived(
-    Object.values(section.TempAnimalsByArticle ?? {})
-      .filter(animals => animals.length > 0)
-      .sort((a, b) => updatedAt(b) - updatedAt(a))
-  );
+  /** In the order of the API: most recently updated first. */
+  const entries = $derived.by(() => {
+    const all = Object.values(section.TempAnimalsByArticle ?? {}).filter(animals => animals.length > 0);
+    const max = section.Content?.MaxEntries;
+    return max ? all.slice(0, max) : all;
+  });
 </script>
 
 <div class="animal-updates-grid" class:large={section.Content?.layout === 'large'}>

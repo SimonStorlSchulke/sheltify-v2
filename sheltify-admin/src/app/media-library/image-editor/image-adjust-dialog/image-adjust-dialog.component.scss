@@ -1,0 +1,229 @@
+@use "colors" as *;
+@use "breakpoints" as *;
+
+.adjust-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(1100px, calc(100vw - 64px));
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  h3 {
+    margin: 0;
+  }
+
+  .hint {
+    font-size: 0.8rem;
+    color: $neutral600;
+  }
+}
+
+.body {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+
+  @media (max-width: $breakpoint-sm) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.stage-area {
+  flex: 1;
+  min-width: 0;
+  min-height: 200px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: $neutral150;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.status {
+  color: $neutral600;
+
+  &.error {
+    color: $warning;
+  }
+}
+
+.stage {
+  position: relative;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 0;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+
+  &.hidden {
+    display: none;
+  }
+
+  canvas {
+    display: block;
+    max-width: 100%;
+    max-height: min(65dvh, 720px);
+  }
+}
+
+.crop-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid #ffffffdd;
+  box-shadow: 0 0 0 9999px #00000088;
+  cursor: move;
+
+  .thirds {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.15s;
+    pointer-events: none;
+    background:
+      linear-gradient(to right, transparent calc(33.33% - 0.5px), #ffffff99 calc(33.33% - 0.5px), #ffffff99 calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px),
+        transparent calc(66.66% - 0.5px), #ffffff99 calc(66.66% - 0.5px), #ffffff99 calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px)),
+      linear-gradient(to bottom, transparent calc(33.33% - 0.5px), #ffffff99 calc(33.33% - 0.5px), #ffffff99 calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px),
+        transparent calc(66.66% - 0.5px), #ffffff99 calc(66.66% - 0.5px), #ffffff99 calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px));
+  }
+
+  .dragging & .thirds {
+    opacity: 1;
+  }
+}
+
+.handle {
+  position: absolute;
+  box-sizing: border-box;
+
+  // handles sit inside the crop box, so they stay visible when it touches the image border
+  &.corner {
+    width: 28px;
+    height: 28px;
+
+    &::after {
+      content: '';
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border: 0 solid #fff;
+      filter: drop-shadow(0 0 1px #00000099);
+    }
+  }
+
+  &.nw { top: -6px; left: -6px; cursor: nwse-resize; &::after { top: 6px; left: 6px; border-top-width: 4px; border-left-width: 4px; } }
+  &.ne { top: -6px; right: -6px; cursor: nesw-resize; &::after { top: 6px; right: 6px; border-top-width: 4px; border-right-width: 4px; } }
+  &.se { bottom: -6px; right: -6px; cursor: nwse-resize; &::after { bottom: 6px; right: 6px; border-bottom-width: 4px; border-right-width: 4px; } }
+  &.sw { bottom: -6px; left: -6px; cursor: nesw-resize; &::after { bottom: 6px; left: 6px; border-bottom-width: 4px; border-left-width: 4px; } }
+
+  &.edge {
+    &::after {
+      content: '';
+      position: absolute;
+      background: #fff;
+      border-radius: 2px;
+      box-shadow: 0 0 1px #00000099;
+    }
+
+    &.n, &.s {
+      left: 22px;
+      right: 22px;
+      height: 16px;
+      cursor: ns-resize;
+
+      &::after {
+        left: calc(50% - 12px);
+        width: 24px;
+        height: 4px;
+      }
+    }
+
+    &.e, &.w {
+      top: 22px;
+      bottom: 22px;
+      width: 16px;
+      cursor: ew-resize;
+
+      &::after {
+        top: calc(50% - 12px);
+        height: 24px;
+        width: 4px;
+      }
+    }
+
+    &.n { top: -6px; &::after { top: 6px; } }
+    &.s { bottom: -6px; &::after { bottom: 6px; } }
+    &.e { right: -6px; &::after { right: 6px; } }
+    &.w { left: -6px; &::after { left: 6px; } }
+  }
+}
+
+.controls {
+  width: 260px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  @media (max-width: $breakpoint-sm) {
+    width: auto;
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.group-title {
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.ratios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+
+  button.active {
+    background: $primary;
+    border-color: $primary;
+    color: #fff;
+  }
+}
+
+.crop-size {
+  font-size: 0.8rem;
+  color: $neutral600;
+}
+
+.slider {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+  }
+
+  .value {
+    font-variant-numeric: tabular-nums;
+    color: $neutral600;
+  }
+
+  input {
+    width: 100%;
+    accent-color: $primary;
+  }
+}

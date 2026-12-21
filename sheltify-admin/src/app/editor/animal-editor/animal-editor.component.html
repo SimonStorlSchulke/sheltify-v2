@@ -94,6 +94,7 @@
               } @else {
                 @let isStatusActive = animal.Status.split(',').includes(group[0]);
                 <button
+                  class="shows-state"
                   [disabled]="isReadonly()"
                   (click)="setStatus(group[0], !isStatusActive)"
                   [class]="isStatusActive ? 'primary' : 'white'">

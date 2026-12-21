@@ -20,7 +20,7 @@ export async function loadSectionTempData(section: Section, cmsRequestService: C
       return true;
     }
     case 'animal-updates':
-      section.TempAnimalsByArticle = animalsByArticleId(await firstValueFrom(cmsRequestService.getAnimalUpdates(section.Content.days)));
+      section.TempAnimalsByArticle = animalsByArticleId(await firstValueFrom(cmsRequestService.getAnimalUpdates(section.Content.days, section.Content.MaxEntries)));
       return true;
     case 'home-found': {
       const animals = (await firstValueFrom(cmsRequestService.getAnimals())).results ?? [];
