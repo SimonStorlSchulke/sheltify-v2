@@ -17,39 +17,50 @@
   >
 
   @for (group of visibleGroups(); track group.key) {
+    @let collapsed = group.key === 'looking' && lookingCollapsed();
     <section [attr.data-testid]="'patrons-' + group.key">
-      <h2>{{ group.label }} ({{ group.animals.length }})</h2>
-      <ul>
-        @for (animal of group.animals; track animal.ID) {
-          <li>
-            <a class="animal" [routerLink]="['/tiere', animal.ID]">
-              <span class="portrait">
-                @if (animal.Portrait) {
-                  <img [cmsImage]="animal.Portrait" cmsImageSize="thumbnail" alt="">
-                } @else {
-                  <app-bt-icon name="CardImage"/>
-                }
-              </span>
-              <span>
-                <span class="name">{{ animal.Name }}</span>
-                @if (animal.HomeFoundStatus === 'yes') {
-                  <span class="text-meta">Zuhause gefunden</span>
-                }
-              </span>
-            </a>
-            <app-text-input
-              class="input"
-              [editedId]="animal.ID"
-              [idName]="animal.ID + '-patrons'"
-              [label]="'Paten von ' + animal.Name"
-              placeholder="Name der Paten"
-              [(twoWayModel)]="animal.Patrons"
-            />
-          </li>
-        } @empty {
-          <li><i>Keine Tiere</i></li>
+      <h2>
+        @if (group.key === 'looking') {
+          <button class="unstyled toggle" [attr.aria-expanded]="!collapsed" (click)="lookingCollapsed.set(!collapsed)">
+            {{ group.label }} ({{ group.animals.length }})
+            <app-bt-icon [name]="collapsed ? 'ChevronDown' : 'ChevronUp'" size="ms"/>
+          </button>
+        } @else {
+          {{ group.label }} ({{ group.animals.length }})
         }
-      </ul>
+      </h2>
+      @if (!collapsed) {
+        <ul>
+          @for (animal of group.animals; track animal.ID) {
+            <li>
+              <a class="animal" [routerLink]="['/tiere', animal.ID]">
+                <span class="portrait">
+                  @if (animal.Portrait) {
+                    <img [cmsImage]="animal.Portrait" cmsImageSize="thumbnail" alt="">
+                  } @else {
+                    <app-bt-icon name="CardImage"/>
+                  }
+                </span>
+                <span>
+                  <span class="name">{{ animal.Name }}</span>
+                  @if (animal.HomeFoundStatus === 'yes') {
+                    <span class="text-meta">Zuhause gefunden</span>
+                  }
+                </span>
+              </a>
+              <app-text-input
+                [editedId]="animal.ID"
+                [idName]="animal.ID + '-patrons'"
+                label=""
+                placeholder="Name der Paten"
+                [(twoWayModel)]="animal.Patrons"
+              />
+            </li>
+          } @empty {
+            <li><i>Keine Tiere</i></li>
+          }
+        </ul>
+      }
     </section>
   }
 </div>

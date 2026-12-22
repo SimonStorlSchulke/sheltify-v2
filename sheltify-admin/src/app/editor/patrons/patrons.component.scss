@@ -39,20 +39,38 @@ li {
   border-bottom: 1px solid $neutral200;
 
   @media (max-width: $breakpoint-md) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;
   }
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
 .animal {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
+
+  @media (max-width: $breakpoint-md) {
+    gap: 8px;
+  }
 }
 
 .name {
   display: block;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .portrait {

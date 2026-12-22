@@ -29,6 +29,7 @@ export class PatronsComponent {
   private alertService = inject(AlertService);
 
   search = signal('');
+  lookingCollapsed = signal(false);
 
   // Edits mutate the animals in place and don't re-trigger this computed. It must not depend on the search,
   // otherwise searching would move animals with unsaved edits to the other group.
