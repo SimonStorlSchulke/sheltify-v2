@@ -24,6 +24,9 @@
   @case ('animal-updates') {
     <app-section-editor-animal-updates [section]="sectionVal" (triggerRerender)="triggerRerender.emit()"/>
   }
+  @case ('animal-patrons') {
+    <p>Zeigt alle veröffentlichten Tiere, bei denen Paten eingetragen sind, mit Portrait, Name und Paten.</p>
+  }
   @case ('html') {
     <app-section-editor-html [section]="sectionVal"/>
   }

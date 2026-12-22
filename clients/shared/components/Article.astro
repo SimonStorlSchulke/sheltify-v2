@@ -13,6 +13,7 @@ import RenderSectionImages from 'article-renderer/components/RenderSectionImages
 import RenderSectionHero from 'article-renderer/components/RenderSectionHero.svelte';
 import RenderSectionForm from 'article-renderer/components/RenderSectionForm.svelte';
 import RenderSectionAnimalUpdates from 'article-renderer/components/RenderSectionAnimalUpdates.svelte';
+import RenderSectionAnimalPatrons from 'article-renderer/components/RenderSectionAnimalPatrons.svelte';
 import RenderSectionBlogs from 'article-renderer/components/RenderSectionBlogs.svelte';
 import RenderSectionVideo from 'article-renderer/components/RenderSectionVideo.svelte';
 import RenderSectionHomeFound from 'article-renderer/components/RenderSectionHomeFound.svelte';
@@ -22,7 +23,7 @@ import RenderSectionTileLink from 'article-renderer/components/RenderSectionTile
 import RenderSectionSocialLinks from 'article-renderer/components/RenderSectionSocialLinks.svelte';
 import "article-renderer/styles/_index.scss"
 import { animalsByArticleId, isAnimalHomeFoundBetween } from 'sheltify-lib/animal-util.ts';
-import { animalListDynamicAnimals } from 'sheltify-lib/cms-utils.ts';
+import { animalListDynamicAnimals, animalsWithPatrons } from 'sheltify-lib/cms-utils.ts';
 import type { CmsAnimal } from 'sheltify-lib/cms-types.ts';
 import SpecialSectionRenderer from './SpecialSectionRenderer.astro';
 import { sectionSpacingClasses } from './sections/section-spacing.ts';
@@ -98,6 +99,9 @@ async function populateDynamicData() {
       case 'animal-updates':
         section.TempAnimalsByArticle = animalsByArticleId(await cms.getAnimalUpdates(section.Content.days, section.Content.MaxEntries));
         break;
+      case 'animal-patrons':
+        section.TempAnimals = animalsWithPatrons(allAnimals);
+        break;
       case 'image':
           section.Content.MediaFiles = await cms.getMediaFilesByIds((section.Content.MediaFiles ?? []).map(i => i.ID));
           break;
@@ -171,6 +175,9 @@ async function populateDynamicData() {
           case 'animal-updates':
             comp = <RenderSectionAnimalUpdates section={section}  allAnimalsByArticle={allAnimalsByArticle}/>;
           break;
+          case 'animal-patrons':
+            comp = <RenderSectionAnimalPatrons section={section} allAnimalsByArticle={allAnimalsByArticle}/>;
+            break;
           case 'blogs':
             comp = <RenderSectionBlogs section={section} client:visible/>;
           break;

@@ -68,3 +68,10 @@ export function animalListDynamicAnimals(content: SectionAnimalListDynamic['Cont
     && !content.StatusExclude?.some(status => hasStatus(animal, status)));
   return sortOrderedAnimalList(content, animals);
 }
+
+/** The animals of the patrons section: all published animals with patrons, sorted by name. */
+export function animalsWithPatrons(allAnimals: CmsAnimal[]): CmsAnimal[] {
+  return filterPublishedAndHasArticle(allAnimals)
+    .filter(animal => !!animal.Patrons?.trim())
+    .sort((a, b) => a.Name.localeCompare(b.Name, 'de', { numeric: true }));
+}

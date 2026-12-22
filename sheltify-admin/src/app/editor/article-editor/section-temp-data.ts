@@ -1,7 +1,7 @@
 import { firstValueFrom } from 'rxjs';
 import { Section } from 'sheltify-lib/article-types';
 import { animalsByArticleId, isAnimalHomeFoundBetween } from 'sheltify-lib/animal-util';
-import { animalListDynamicAnimals, filterPublished, sortByPriorityAndPublishedAt } from 'sheltify-lib/cms-utils';
+import { animalListDynamicAnimals, animalsWithPatrons, filterPublished, sortByPriorityAndPublishedAt } from 'sheltify-lib/cms-utils';
 import { CmsRequestService } from '@app/services/cms-request.service';
 
 /**
@@ -21,6 +21,9 @@ export async function loadSectionTempData(section: Section, cmsRequestService: C
     }
     case 'animal-updates':
       section.TempAnimalsByArticle = animalsByArticleId(await firstValueFrom(cmsRequestService.getAnimalUpdates(section.Content.days, section.Content.MaxEntries)));
+      return true;
+    case 'animal-patrons':
+      section.TempAnimals = animalsWithPatrons((await firstValueFrom(cmsRequestService.getAnimals())).results ?? []);
       return true;
     case 'home-found': {
       const animals = (await firstValueFrom(cmsRequestService.getAnimals())).results ?? [];

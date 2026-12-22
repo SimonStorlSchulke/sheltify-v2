@@ -210,6 +210,20 @@
     }
   }
 
+  .section-animal-patrons {
+    .patron-portrait {
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 20px));
+    }
+
+    .patron-text {
+      padding-top: 4px;
+    }
+
+    .patron-animal {
+      color: var(--c-cto);
+    }
+  }
+
   .section-file {
     a {
       outline: none;

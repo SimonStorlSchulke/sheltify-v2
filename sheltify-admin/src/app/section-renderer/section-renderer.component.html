@@ -59,6 +59,10 @@
       <!--suppress AngularUndefinedBinding -->
       <section-animal-updates [section]="sectionVal"/>
     }
+    @case ('animal-patrons') {
+      <!--suppress AngularUndefinedBinding -->
+      <section-animal-patrons [section]="sectionVal"/>
+    }
     @case ('html') {
       <app-render-trusted-html [html]="sectionVal.Content.Html"/>
     }

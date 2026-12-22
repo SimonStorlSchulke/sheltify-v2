@@ -14,6 +14,7 @@ export { default as RenderSectionTileLink } from './RenderSectionTileLink.svelte
 export { default as RenderSectionSocialLinks } from './RenderSectionSocialLinks.svelte';
 export { default as RenderSectionVideo } from './RenderSectionVideo.svelte';
 export { default as RenderSectionAnimalUpdates } from './RenderSectionAnimalUpdates.svelte';
+export { default as RenderSectionAnimalPatrons } from './RenderSectionAnimalPatrons.svelte';
 export { default as RenderSectionBlogs } from './RenderSectionBlogs.svelte';
 export { default as RenderSectionSponsor } from './special-sections/mft/RenderSectionSponsor.svelte';
 export { default as RenderSectionTierlisteAuswahl } from './special-sections/mft/RenderSectionTierlisteAuswahl.svelte';

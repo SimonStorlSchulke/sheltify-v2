@@ -19,6 +19,7 @@ export const sectionLabels = new Map<SectionType, string>([
   ['home-found','Vermittelte Tiere'],
   ['home-found-feedback','Rückmeldungen'],
   ['animal-updates','Tier-Updates'],
+  ['animal-patrons','Tiere mit Paten'],
   ['blogs','Blogeinträge Übersicht'],
   ['team-member','Teammitglied'],
   ['tile-link','Kachellink'],

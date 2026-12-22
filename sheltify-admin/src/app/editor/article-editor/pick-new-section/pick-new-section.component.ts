@@ -23,7 +23,7 @@ export class PickNewSectionComponent extends FinishableDialog<SectionType | Sect
   readonly sectionGroups: SectionGroup[] = [
     { label: 'Text & Layout', types: ['title', 'text', 'columns', 'separator-x', 'spacer', 'html'] },
     { label: 'Medien', types: ['image', 'video', 'hero', 'file'] },
-    { label: 'Tiere', types: ['animal-list', 'animal-list-dynamic', 'home-found', 'home-found-feedback', 'animal-updates'] },
+    { label: 'Tiere', types: ['animal-list', 'animal-list-dynamic', 'home-found', 'home-found-feedback', 'animal-updates', 'animal-patrons'] },
     { label: 'Sonstiges', types: ['form', 'blogs', 'team-member', 'tile-link', 'social-links'] },
   ];
 
@@ -43,6 +43,7 @@ export class PickNewSectionComponent extends FinishableDialog<SectionType | Sect
     'home-found': 'HouseHeart',
     'home-found-feedback': 'ChatQuote',
     'animal-updates': 'Megaphone',
+    'animal-patrons': 'PersonHeart',
     'form': 'UiChecks',
     'blogs': 'Newspaper',
     'team-member': 'PersonBadge',
@@ -57,8 +58,13 @@ export class PickNewSectionComponent extends FinishableDialog<SectionType | Sect
 
   visibleGroups(): SectionGroup[] {
     return this.sectionGroups
-      .map(group => ({ ...group, types: group.types.filter(type => !this.excludedTypes.includes(type)) }))
+      .map(group => ({ ...group, types: group.types.filter(type => this.isAvailable(type)) }))
       .filter(group => group.types.length > 0);
+  }
+
+  private isAvailable(type: SectionType): boolean {
+    if (type === 'animal-patrons' && !this.tenantConfigurationService.config()?.AnimalFeaturePatrons) return false;
+    return !this.excludedTypes.includes(type);
   }
 
   private tenantConfigurationService = inject(TenantConfigurationService);

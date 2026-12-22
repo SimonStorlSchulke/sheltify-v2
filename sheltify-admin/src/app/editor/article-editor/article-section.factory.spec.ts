@@ -4,7 +4,7 @@ import { createEmptySection, newSpecialSection } from './article-section.factory
 describe('createEmptySection', () => {
   const types: SectionType[] = [
     'columns', 'form', 'title', 'text', 'video', 'image', 'hero', 'html', 'animal-list', 'animal-list-dynamic', 'home-found',
-    'home-found-feedback', 'separator-x', 'file', 'animal-updates', 'blogs', 'special', 'team-member', 'spacer', 'tile-link',
+    'home-found-feedback', 'separator-x', 'file', 'animal-updates', 'animal-patrons', 'blogs', 'special', 'team-member', 'spacer', 'tile-link',
     'social-links', 'animal-chapter',
   ];
 

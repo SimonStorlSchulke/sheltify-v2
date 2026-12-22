@@ -191,6 +191,12 @@ export function createEmptySection(SectionType: SectionType): Section {
           },
           TempAnimalsByArticle: {},
         };
+    case 'animal-patrons':
+        return {
+          SectionType,
+          BackgroundColor: '',
+          TempAnimals: [],
+        };
     case 'blogs':
         return {
           SectionType,

@@ -1,6 +1,6 @@
 import { CmsAnimal, CmsBlogEntry, CmsHomeFoundEntry, CmsImage, CmsType, SqlNullTime } from './cms-types';
 
-export const SectionTypes = ['title', 'text', 'video', 'image', 'hero', 'animal-list', 'animal-list-dynamic', 'html', 'separator-x', 'home-found', 'home-found-feedback', 'columns', 'form', 'file', 'animal-updates', 'special', 'blogs', 'team-member', 'spacer', 'tile-link', 'social-links', 'animal-chapter'] as const;
+export const SectionTypes = ['title', 'text', 'video', 'image', 'hero', 'animal-list', 'animal-list-dynamic', 'html', 'separator-x', 'home-found', 'home-found-feedback', 'columns', 'form', 'file', 'animal-updates', 'animal-patrons', 'special', 'blogs', 'team-member', 'spacer', 'tile-link', 'social-links', 'animal-chapter'] as const;
 
 export type SectionType = (typeof SectionTypes)[number];
 
@@ -40,6 +40,7 @@ export type Section = SectionCommon & (
   | SectionForm
   | SectionFile
   | SectionAnimalUpdates
+  | SectionAnimalPatrons
   | SectionSpecial
   | SectionBlogs
   | SectionTeamMember
@@ -228,6 +229,12 @@ export type SectionAnimalUpdates = {
     MaxEntries?: number,
   },
   TempAnimalsByArticle: Record<string, CmsAnimal[]>,
+};
+
+export type SectionAnimalPatrons = {
+  SectionType: 'animal-patrons',
+  BackgroundColor: string,
+  TempAnimals: CmsAnimal[],
 };
 
 /** For sections that are very specific to an organisations website */
