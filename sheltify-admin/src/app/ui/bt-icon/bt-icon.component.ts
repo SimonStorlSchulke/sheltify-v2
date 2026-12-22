@@ -59,6 +59,7 @@ import {
   bootstrapFloppy,
   bootstrapSliders,
   bootstrapDownload,
+  bootstrapPersonHeart,
 } from '@ng-icons/bootstrap-icons';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 
@@ -124,6 +125,7 @@ export type IconName =
   | 'Floppy'
   | 'Sliders'
   | 'Download'
+  | 'PersonHeart'
 
 @Component({
   selector: 'app-bt-icon',
@@ -193,6 +195,7 @@ export type IconName =
       bootstrapFloppy,
       bootstrapSliders,
       bootstrapDownload,
+      bootstrapPersonHeart,
     }
   )]
 })

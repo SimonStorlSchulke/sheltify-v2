@@ -5,9 +5,11 @@ import { PageListComponent, pageResolver } from '@app/editor/blog-list/page-list
 import { HomeFoundListComponent, homeFoundResolver } from '@app/editor/home-found-list/home-found-list.component';
 import { BlogListComponent, blogResolver } from '@app/editor/page-list/blog-list.component';
 import { ExportPdfComponent } from '@app/export/export-pdf/export-pdf.component';
+import { PatronsComponent } from '@app/editor/patrons/patrons.component';
 import { DefaultLayoutComponent } from '@app/layouts/default-layout/default-layout.component';
 import { MediaLibraryComponent } from '@app/media-library/media-library.component';
 import { askSaveGuard } from '@app/services/ask-save.guard';
+import { patronsFeatureGuard } from '@app/services/patrons-feature.guard';
 import { TenantConfigurationComponent } from '@app/tenant-configuration/tenant-configuration.component';
 import { LoginComponent } from './pages/login/login.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
@@ -35,6 +37,7 @@ export const routes: Routes = [
       {path: "optionen", component: TenantConfigurationComponent, canActivate: [AuthGuard], canDeactivate: [askSaveGuard]},
       {path: "tiere", component: AnimalListComponent, canActivate: [AuthGuard]},
       {path: "tiertabelle", component: AnimalTableComponent, canActivate: [AuthGuard], canDeactivate: [askSaveGuard]},
+      {path: "patenschaften", component: PatronsComponent, canActivate: [patronsFeatureGuard], canDeactivate: [askSaveGuard]},
       {path: "tiere/:id", component: AnimalListComponent, canActivate: [AuthGuard], canDeactivate: [askSaveGuard], resolve: {animal: animalResolver}},
       {path: "formulare", component: SubmittedFormsComponent, canActivate: [AuthGuard]},
       {path: "formulare/:id", component: SubmittedFormsComponent, canActivate: [AuthGuard], resolve: {form: formResolver}},

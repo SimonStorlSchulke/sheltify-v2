@@ -1,0 +1,55 @@
+<div class="patrons sui p-3 flex-y gap-3">
+  <header class="sui flex-x jc-space-between ai-center">
+    <h1>Patenschaften</h1>
+    @if (!isReadonly()) {
+      <button class="primary" (click)="askSaveService.save()" [disabled]="!askSaveService.dirty() || askSaveService.saving()">Speichern</button>
+    }
+  </header>
+
+  <!-- plain input instead of app-text-input: searching must not mark the page as unsaved -->
+  <input
+    class="search"
+    type="search"
+    placeholder="Tier oder Pate suchen"
+    aria-label="Nach Tier oder Pate suchen"
+    [value]="search()"
+    (input)="search.set($any($event.target).value)"
+  >
+
+  @for (group of visibleGroups(); track group.key) {
+    <section [attr.data-testid]="'patrons-' + group.key">
+      <h2>{{ group.label }} ({{ group.animals.length }})</h2>
+      <ul>
+        @for (animal of group.animals; track animal.ID) {
+          <li>
+            <a class="animal" [routerLink]="['/tiere', animal.ID]">
+              <span class="portrait">
+                @if (animal.Portrait) {
+                  <img [cmsImage]="animal.Portrait" cmsImageSize="thumbnail" alt="">
+                } @else {
+                  <app-bt-icon name="CardImage"/>
+                }
+              </span>
+              <span>
+                <span class="name">{{ animal.Name }}</span>
+                @if (animal.HomeFoundStatus === 'yes') {
+                  <span class="text-meta">Zuhause gefunden</span>
+                }
+              </span>
+            </a>
+            <app-text-input
+              class="input"
+              [editedId]="animal.ID"
+              [idName]="animal.ID + '-patrons'"
+              [label]="'Paten von ' + animal.Name"
+              placeholder="Name der Paten"
+              [(twoWayModel)]="animal.Patrons"
+            />
+          </li>
+        } @empty {
+          <li><i>Keine Tiere</i></li>
+        }
+      </ul>
+    </section>
+  }
+</div>
