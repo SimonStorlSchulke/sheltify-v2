@@ -32,11 +32,11 @@ export class LeftSidebarLayoutComponent {
   private route = inject(ActivatedRoute).snapshot;
   private area = this.route.routeConfig?.path?.split('/')[0] ?? '';
 
-  // A link that opens the app directly on an entry shows that entry, not the list.
   private navigation = this.router.currentNavigation() ?? this.router.lastSuccessfulNavigation();
+  // The url of an entry shows that entry, not the list, wherever it was opened from.
   mobileOpen = signal(
-    (this.state.openArea === this.area && this.navigation?.trigger !== 'popstate')
-    || (!!this.navigation && !this.navigation.previousNavigation && this.route.paramMap.keys.length > 0)
+    this.route.paramMap.keys.length > 0
+    || (this.state.openArea === this.area && this.navigation?.trigger !== 'popstate')
   );
 
   constructor() {
