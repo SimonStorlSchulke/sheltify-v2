@@ -29,7 +29,7 @@
     </div>
   </dl>
 
-  @if (isSuperAdmin() && usageValue.LargestTables?.length) {
+  @if (usageValue.LargestTables?.length) {
     <h3 class="sui mt-2 mb-1">Größte Tabellen</h3>
     <dl class="sui flex-y">
       @for (table of usageValue.LargestTables; track table.Name) {

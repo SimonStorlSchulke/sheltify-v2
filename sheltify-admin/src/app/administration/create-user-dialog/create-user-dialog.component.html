@@ -2,10 +2,11 @@
   <h3>Nutzer erstellen</h3>
 
   <app-select-input idName="new-user-tenant" label="Tenant" placeholder="Auswählen" [tracksChanges]="false" [clearable]="false" [options]="tenantIds()" [optionTranslations]="tenantLabels()" [(twoWayModel)]="tenant" />
-  <app-select-input idName="new-user-role" label="Rolle" placeholder="Auswählen" [tracksChanges]="false" [clearable]="false" [options]="roles" [(twoWayModel)]="role" />
   <app-text-input idName="new-user-name" label="Benutzername" placeholder="mindestens 3 Zeichen" [tracksChanges]="false" [(twoWayModel)]="username" />
   <app-text-input idName="new-user-email" label="E-Mail" [isEmail]="true" [tracksChanges]="false" [(twoWayModel)]="email" />
   <app-text-input idName="new-user-password" label="Passwort" placeholder="mindestens 8 Zeichen" [tracksChanges]="false" [(twoWayModel)]="password" />
+
+  <app-user-access idName="new-user-access" [(role)]="role" [(permissions)]="permissions" />
 
   @if (error(); as error) {
     <small class="error" role="alert">{{ error }}</small>

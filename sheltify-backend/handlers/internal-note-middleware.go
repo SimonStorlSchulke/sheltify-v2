@@ -46,7 +46,7 @@ func mayReadInternalNotes(r *http.Request) bool {
 	if err != nil || user == nil {
 		return false
 	}
-	if user.Role == "SUPERADMIN" {
+	if user.IsSuperadmin() {
 		return true
 	}
 	tenant := chi.URLParam(r, "tenant")

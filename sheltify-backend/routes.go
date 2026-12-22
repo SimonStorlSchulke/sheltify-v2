@@ -2,6 +2,7 @@ package main
 
 import (
 	"sheltify-backend/handlers"
+	"sheltify-backend/shtypes"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -19,7 +20,6 @@ func initRoutes(r *chi.Mux) {
 
 	rAdminApi := chi.NewRouter()
 	rAdminApi.Use(handlers.AuthMiddleware)
-	rAdminApi.Use(handlers.RejectReadonlyWrites)
 	rAdminApi.Use(handlers.SetNeedsRebuild)
 	adminRoutes(rAdminApi)
 	r.Mount("/admin/api", rAdminApi)
@@ -56,62 +56,75 @@ func publicRoutes(r *chi.Mux) {
 	r.Get("/animals/last-modified", handlers.GetLastModifiedAnimals)
 }
 
+// adminRoutes: every route that changes data needs a permission, or its handler checks for a superadmin.
 func adminRoutes(r *chi.Mux) {
+	animals := r.With(handlers.RequirePermission(shtypes.PermissionAnimals))
+	patrons := r.With(handlers.RequirePermission(shtypes.PermissionPatrons))
+	media := r.With(handlers.RequirePermission(shtypes.PermissionMedia))
+	pages := r.With(handlers.RequirePermission(shtypes.PermissionPages))
+	blogs := r.With(handlers.RequirePermission(shtypes.PermissionBlogs))
+	homeFound := r.With(handlers.RequirePermission(shtypes.PermissionHomeFound))
+	organisation := r.With(handlers.RequirePermission(shtypes.PermissionOrganisation))
+	articles := r.With(handlers.RequirePermission(shtypes.PermissionAnimals, shtypes.PermissionPages, shtypes.PermissionBlogs))
+	anyPermission := r.With(handlers.RequireAnyPermission)
+
 	r.Get("/configuration", handlers.GetTenantConfigurationCms)
 	r.Get("/tenants", handlers.GetTenants)
 	r.Post("/create-tenant", handlers.CreateTenant)
 	r.Post("/create-user", handlers.Register)
 
-	r.Post("/animals", handlers.SaveAnimal)
-	r.Patch("/animals", handlers.SaveAnimal)
-	r.Delete("/animals", handlers.DeleteAnimalsByIds)
+	animals.Post("/animals", handlers.SaveAnimal)
+	patrons.Patch("/animals", handlers.UpdateAnimal)
+	animals.Delete("/animals", handlers.DeleteAnimalsByIds)
 
-	r.Post("/home-found-entries", handlers.SaveHomeFoundEntry)
-	r.Patch("/home-found-entries", handlers.SaveHomeFoundEntry)
-	r.Delete("/home-found-entries", handlers.DeleteHomeFoundEntriesByIds)
+	homeFound.Post("/home-found-entries", handlers.SaveHomeFoundEntry)
+	homeFound.Patch("/home-found-entries", handlers.SaveHomeFoundEntry)
+	homeFound.Delete("/home-found-entries", handlers.DeleteHomeFoundEntriesByIds)
 
-	r.Post("/blogs", handlers.SaveBlogEntry)
-	r.Patch("/blogs", handlers.SaveBlogEntry)
-	r.Delete("/blogs", handlers.DeleteBlogEntriesById)
+	blogs.Post("/blogs", handlers.SaveBlogEntry)
+	blogs.Patch("/blogs", handlers.SaveBlogEntry)
+	blogs.Delete("/blogs", handlers.DeleteBlogEntriesById)
 
 	r.Get("/users", handlers.GetUsers)
 	r.Patch("/users", handlers.SaveUser)
 	r.Patch("/change-password", handlers.ChangePassword)
 	r.Delete("/users/{id}", handlers.DeleteUserById)
 
-	r.Post("/media/scaled", handlers.UploadScaledWebps)
-	r.Post("/media/replace-scaled/{id}", handlers.ReplaceWebps)
-	r.Post("/files", handlers.UploadFiles)
-	r.Post("/media", handlers.SaveMedia)
-	r.Patch("/media", handlers.SaveMedia)
-	r.Patch("/media/tags", handlers.BulkUpdateMediaTags)
+	media.Post("/media/scaled", handlers.UploadScaledWebps)
+	media.Post("/media/replace-scaled/{id}", handlers.ReplaceWebps)
+	media.Post("/files", handlers.UploadFiles)
+	media.Post("/media", handlers.SaveMedia)
+	media.Patch("/media", handlers.SaveMedia)
+	media.Patch("/media/tags", handlers.BulkUpdateMediaTags)
 	r.Get("/media/unused", handlers.FindUnusedMediaFiles)
-	r.Delete("/media", handlers.DeleteMedia)
+	media.Delete("/media", handlers.DeleteMedia)
 
-	r.Post("/tags", handlers.CreateTag)
-	r.Patch("/tags/{id}", handlers.UpdateTagColor)
-	r.Delete("/tags/{id}", handlers.DeleteTag) //Todo make into DeletebyIds like DeleteAnimalsByIds
+	media.Post("/tags", handlers.CreateTag)
+	media.Patch("/tags/{id}", handlers.UpdateTagColor)
+	media.Delete("/tags/{id}", handlers.DeleteTag) //Todo make into DeletebyIds like DeleteAnimalsByIds
 
 	r.Get("/relogin", handlers.Relogin)
 
-	r.Post("/article", handlers.SaveArticle)
-	r.Patch("/article", handlers.SaveArticle)
-	r.Delete("/article", handlers.DeleteArticles)
+	articles.Post("/article", handlers.SaveArticle)
+	articles.Patch("/article", handlers.SaveArticle)
+	articles.Delete("/article", handlers.DeleteArticles)
 
-	r.Post("/pages", handlers.SavePage)
-	r.Patch("/pages", handlers.SavePage)
+	pages.Post("/pages", handlers.SavePage)
+	pages.Patch("/pages", handlers.SavePage)
 
-	r.Delete("/pages", handlers.DeletePagesByIds)
+	pages.Delete("/pages", handlers.DeletePagesByIds)
 
-	r.Patch("/configuration", handlers.SaveTenantConfiguration)
+	organisation.Patch("/configuration", handlers.SaveTenantConfiguration)
+	blogs.Post("/configuration/blog-categories", handlers.AddBlogCategory)
+	articles.Post("/configuration/form-recipients", handlers.AddFormRecipients)
 
-	r.Get("/trigger-build", handlers.TriggerAstroSiteBuild)
+	anyPermission.Get("/trigger-build", handlers.TriggerAstroSiteBuild)
 
 	r.Get("/forms/submitted", handlers.GetSubmittedForms)
 	r.Get("/forms/recent", handlers.GetRecentForms)
 	r.Get("/forms/submitted/{id}", handlers.GetFormById)
-	r.Delete("/forms/submitted", handlers.DeleteFormByIds)
-	r.Post("/forms/read/{id}", handlers.FormRead)
+	organisation.Delete("/forms/submitted", handlers.DeleteFormByIds)
+	anyPermission.Post("/forms/read/{id}", handlers.FormRead)
 
 	r.Get("/logs", handlers.GetLogs)
 	r.Delete("/logs", handlers.DeleteOldLogs)

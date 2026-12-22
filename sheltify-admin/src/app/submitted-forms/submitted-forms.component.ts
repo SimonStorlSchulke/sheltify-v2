@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ActivatedRouteSnapshot, ResolveFn, Router } from '@angular/router';
 import { AuthService } from '@app/services/auth.service';
@@ -22,8 +22,8 @@ export const formResolver: ResolveFn<CmsFormSubmission> = (route: ActivatedRoute
   styleUrl: './submitted-forms.component.scss',
 })
 export class SubmittedFormsComponent {
-  readonly isReadonly = inject(AuthService).isReadonly;
   private authService = inject(AuthService);
+  readonly canDelete = computed(() => this.authService.hasPermission('ORGANISATION'));
   private cmsRequestService = inject(CmsRequestService);
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
@@ -65,7 +65,7 @@ export class SubmittedFormsComponent {
   }
 
   private async setFormRead(id: string) {
-    if(this.isReadonly() || this.selectedForm()?.LastModifiedBy) {
+    if(!this.authService.hasAnyPermission() || this.selectedForm()?.LastModifiedBy) {
       //already set to read
       return;
     }

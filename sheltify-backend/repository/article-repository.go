@@ -21,6 +21,35 @@ func SaveArticle(article *shtypes.Article) error {
 	return nil
 }
 
+// ArticleUsage tells which kinds of entries an article belongs to.
+type ArticleUsage struct {
+	ByAnimals bool
+	ByPages   bool
+	ByBlogs   bool
+}
+
+func GetArticleUsage(ids []string) (ArticleUsage, error) {
+	var usage ArticleUsage
+	if len(ids) == 0 {
+		return usage, nil
+	}
+	for _, check := range []struct {
+		model any
+		used  *bool
+	}{
+		{&shtypes.Animal{}, &usage.ByAnimals},
+		{&shtypes.Page{}, &usage.ByPages},
+		{&shtypes.BlogEntry{}, &usage.ByBlogs},
+	} {
+		var count int64
+		if err := db.Model(check.model).Where("article_id IN ?", ids).Count(&count).Error; err != nil {
+			return usage, err
+		}
+		*check.used = count > 0
+	}
+	return usage, nil
+}
+
 // DeleteArticles unlinks the animals of the articles itself instead of relying on the
 // ON DELETE SET NULL constraint, which databases created before it was introduced lack.
 func DeleteArticles(ids []string, tenantId string) error {

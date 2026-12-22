@@ -53,27 +53,21 @@ export class TenantConfigurationService {
   }
 
   async addBlogCategoryAndSave(category: string): Promise<string[]> {
-    const config = await firstValueFrom(this.cmsRequestService.getTenantConfiguration());
-    const categories = config.BlogCategories ? config.BlogCategories.split(',') : [];
-    if (!categories.includes(category)) {
-      categories.push(category);
-      await firstValueFrom(this.cmsRequestService.saveTenantConfiguration({...config, BlogCategories: categories.join(',')}));
-      await this.reloadConfig();
-    }
-    return categories;
+    await firstValueFrom(this.cmsRequestService.addBlogCategory(category));
+    await this.reloadConfig();
+    return this.blogCategories();
   }
 
   async addAllowedFormRecipientsAndSave(mails: string[]): Promise<void> {
     const config = await firstValueFrom(this.cmsRequestService.getTenantConfiguration());
-    const recipients = (config.AllowedFormRecipients ?? '').split(',').map(m => m.trim()).filter(m => !!m);
-    const known = new Set(recipients.map(m => m.toLowerCase()));
+    const known = new Set((config.AllowedFormRecipients ?? '').split(',').map(m => m.trim().toLowerCase()));
     const added = mails.map(m => m.trim()).filter(m => {
       if (!m || known.has(m.toLowerCase())) return false;
       known.add(m.toLowerCase());
       return true;
     });
     if (added.length === 0) return;
-    await firstValueFrom(this.cmsRequestService.saveTenantConfiguration({...config, AllowedFormRecipients: [...recipients, ...added].join(',')}));
+    await firstValueFrom(this.cmsRequestService.addAllowedFormRecipients(added));
     await this.reloadConfig();
   }
 

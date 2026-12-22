@@ -1,0 +1,10 @@
+.edit-permissions-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(480px, calc(100vw - 64px));
+
+  h3 {
+    margin: 0;
+  }
+}

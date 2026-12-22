@@ -116,6 +116,15 @@ func SaveAnimal(animal *shtypes.Animal, skipUpdateModicationDate bool) error {
 	return tx.Save(animal).Error
 }
 
+func UpdateAnimalPatrons(id string, tenant string, patrons string, modifiedBy string, keepModificationDate bool) error {
+	query := db.Model(&shtypes.Animal{}).Where("tenant_id = ? AND id = ?", tenant, id)
+	values := map[string]any{"patrons": patrons, "last_modified_by": modifiedBy}
+	if keepModificationDate {
+		return query.UpdateColumns(values).Error
+	}
+	return query.Updates(values).Error
+}
+
 func SaveHomeFoundEntry(entry *shtypes.HomeFoundEntry) error {
 	if err := db.Save(&entry).Error; err != nil {
 		return err

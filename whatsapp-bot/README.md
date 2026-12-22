@@ -63,7 +63,7 @@ Artikel von Libby eingefügt.“ Klappt das nicht, schreibt er, dass die Bilder 
 
 ## Einrichtung
 
-1. In sheltify einen eigenen Benutzer für den Bot anlegen, Rolle `UPLOADER` reicht.
+1. In sheltify einen eigenen Benutzer für den Bot anlegen, mit den Berechtigungen „Tiere (und deren Artikel) bearbeiten“ und „Medien hochladen und bearbeiten“.
 2. `npm install`
 3. `.env.example` nach `.env` kopieren und ausfüllen.
 4. `npm run list-groups`: Zeigt beim ersten Start einen QR-Code. Mit dem Bot-Handy in WhatsApp unter

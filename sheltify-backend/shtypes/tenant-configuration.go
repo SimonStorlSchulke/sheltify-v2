@@ -2,6 +2,7 @@ package shtypes
 
 import (
 	"database/sql"
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -90,6 +91,33 @@ func (m *TenantConfiguration) AddAllowedFormRecipients(mails []string) bool {
 		changed = true
 	}
 	return changed
+}
+
+// AddBlogCategory adds the category if it is not in the list yet and reports whether the list changed.
+func (m *TenantConfiguration) AddBlogCategory(category string) bool {
+	if m.BlogCategories == "" {
+		m.BlogCategories = category
+		return true
+	}
+	if slices.Contains(strings.Split(m.BlogCategories, ","), category) {
+		return false
+	}
+	m.BlogCategories += "," + category
+	return true
+}
+
+// KeepAdministrationOf resets everything that only superadmins may change to the values of the stored configuration.
+func (m *TenantConfiguration) KeepAdministrationOf(stored *TenantConfiguration) {
+	m.ID = stored.ID
+	m.TenantID = stored.TenantID
+	m.SiteUrl = stored.SiteUrl
+	m.BlogCategories = stored.BlogCategories
+	m.AnimalFeaturePatrons = stored.AnimalFeaturePatrons
+	m.AnimalFeatureRace = stored.AnimalFeatureRace
+	m.AnimalFeatureWhere = stored.AnimalFeatureWhere
+	m.AnimalFeatureNoAdoption = stored.AnimalFeatureNoAdoption
+	m.AnimalKinds = stored.AnimalKinds
+	m.AnimalStati = stored.AnimalStati
 }
 
 func (m *TenantConfiguration) GetTenantId() string {

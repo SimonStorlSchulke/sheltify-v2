@@ -24,7 +24,7 @@
 <div class="panel-body">
   <ng-content/>
 
-  @if (isAdmin() && section(); as sectionVal) {
+  @if (isSuperAdmin() && section(); as sectionVal) {
     <details class="advanced-settings" [open]="advancedInitiallyOpen()">
       <summary>Erweitert</summary>
       <app-text-input

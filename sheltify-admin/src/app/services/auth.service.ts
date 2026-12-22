@@ -1,13 +1,16 @@
-import { Service, inject, computed } from '@angular/core';
+import { Service, inject, computed, signal, Signal } from '@angular/core';
 import { HttpClient, HttpContext, HttpContextToken } from '@angular/common/http';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRouteSnapshot, GuardsCheckEnd, NavigationCancel, NavigationEnd, NavigationError, Router } from '@angular/router';
+import { hasPermission, Permission, PERMISSIONS } from '@app/services/permissions';
 import { Observable, tap, BehaviorSubject, catchError, of, Subject } from 'rxjs';
 
 export type CmsUser = {
   CreatedAt: string,
   Name: string,
   Email: string,
-  Role: 'SUPERADMIN' | 'ADMIN' | 'EDITOR' | 'UPLOADER' | 'READONLY',
+  Role: 'SUPERADMIN' | 'USER',
+  Permissions: Permission[] | null,
   UpdatedAt: string,
   DeletedAt: any,
   ID: string,
@@ -23,6 +26,12 @@ export type AuthEvent = { type: 'login', user: CmsUser } | { type: 'logout' };
 export const SKIP_SESSION_CHECK = new HttpContextToken<boolean>(() => false);
 
 const adminApiUrl = '/admin/api/';
+
+/** The permission needed to edit the content of a page, from the `editPermission` in the data of its route. */
+function editPermissionOf(route: ActivatedRouteSnapshot): Permission | undefined {
+  while (route.firstChild) route = route.firstChild;
+  return route.data['editPermission'];
+}
 
 @Service()
 export class AuthService {
@@ -112,13 +121,37 @@ export class AuthService {
 
   isSuperAdmin = computed(() => this.userSignal()?.Role == 'SUPERADMIN');
 
-  /** May look at everything but change nothing. The backend rejects its writes as well. */
-  isReadonly = computed(() => this.userSignal()?.Role == 'READONLY');
+  private readonly pagePermission = signal<Permission | undefined>(undefined);
 
-  isAdmin = computed(() => {
-    const role = this.userSignal()?.Role;
-    return role == 'SUPERADMIN' || role == 'ADMIN';
-  })
+  constructor() {
+    const router = inject(Router);
+    router.events.subscribe(event => {
+      // the components of the new page are created before NavigationEnd and need its permission already
+      if (event instanceof GuardsCheckEnd && event.shouldActivate) {
+        this.pagePermission.set(editPermissionOf(event.state.root));
+      } else if (event instanceof NavigationEnd || event instanceof NavigationCancel || event instanceof NavigationError) {
+        this.pagePermission.set(editPermissionOf(router.routerState.snapshot.root));
+      }
+    });
+  }
+
+  hasPermission(permission: Permission): boolean {
+    const user = this.userSignal();
+    return !!user && hasPermission(user, permission);
+  }
+
+  hasAnyPermission = computed(() => PERMISSIONS.some(permission => this.hasPermission(permission)));
+
+  /** The user may look at the current page but not edit it. The backend rejects such changes as well. */
+  isReadonly = computed(() => {
+    if (!this.userSignal()) return false;
+    const permission = this.pagePermission();
+    return permission ? !this.hasPermission(permission) : !this.hasAnyPermission();
+  });
+
+  isReadonlyWithout(permission: Permission): Signal<boolean> {
+    return computed(() => !this.hasPermission(permission));
+  }
 
   getTenantID() {
     return this.getLoggedInUser()?.TenantID ?? "";

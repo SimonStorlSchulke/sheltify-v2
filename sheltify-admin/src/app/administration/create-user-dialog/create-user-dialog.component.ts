@@ -1,25 +1,24 @@
 import { Component, ChangeDetectionStrategy, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { USER_ROLES } from '@app/administration/user-roles';
+import { UserAccessComponent } from '@app/administration/user-access/user-access.component';
 import { SelectInputComponent } from '@app/forms/select-input/select-input.component';
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
 import { CmsUser } from '@app/services/auth.service';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { FinishableDialog } from '@app/services/modal.service';
+import { Permission } from '@app/services/permissions';
 import { lastValueFrom } from 'rxjs';
 import { CmsTenantConfiguration } from 'sheltify-lib/cms-types';
 
 @Component({
   selector: 'app-create-user-dialog',
-  imports: [FormsModule, SelectInputComponent, TextInputComponent],
+  imports: [FormsModule, SelectInputComponent, TextInputComponent, UserAccessComponent],
   templateUrl: './create-user-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './create-user-dialog.component.scss',
 })
 export class CreateUserDialogComponent extends FinishableDialog<CmsUser> {
   private cmsRequestService = inject(CmsRequestService);
-
-  readonly roles = USER_ROLES;
 
   private tenantConfigs = signal<CmsTenantConfiguration[]>([]);
   tenantIds = computed(() => this.tenantConfigs().map(tenant => tenant.TenantID ?? ''));
@@ -28,7 +27,8 @@ export class CreateUserDialogComponent extends FinishableDialog<CmsUser> {
   ));
 
   tenant = signal<string | undefined>('');
-  role = signal<string | undefined>('EDITOR');
+  role = signal<CmsUser['Role']>('USER');
+  permissions = signal<Permission[] | null>([]);
   username = signal<string | undefined>('');
   email = signal<string | undefined>('');
   password = signal<string | undefined>('');
@@ -45,17 +45,16 @@ export class CreateUserDialogComponent extends FinishableDialog<CmsUser> {
     if (this.saving()) return;
 
     const tenant = this.tenant() ?? '';
-    const role = this.role() ?? '';
     const username = this.username()?.trim() ?? '';
     const email = this.email()?.trim() ?? '';
     const password = this.password() ?? '';
 
-    this.error.set(this.validate(tenant, role, username, email, password));
+    this.error.set(this.validate(tenant, username, email, password));
     if (this.error()) return;
 
     this.saving.set(true);
     try {
-      this.finishWith(await lastValueFrom(this.cmsRequestService.createUser(tenant, username, password, email, role)));
+      this.finishWith(await lastValueFrom(this.cmsRequestService.createUser(tenant, username, password, email, this.role(), this.permissions() ?? [])));
     } catch {
       // CmsRequestService shows the error, the dialog stays open so the entries can be corrected
     } finally {
@@ -63,9 +62,8 @@ export class CreateUserDialogComponent extends FinishableDialog<CmsUser> {
     }
   }
 
-  private validate(tenant: string, role: string, username: string, email: string, password: string): string | undefined {
+  private validate(tenant: string, username: string, email: string, password: string): string | undefined {
     if (!tenant) return 'Bitte einen Tenant auswählen.';
-    if (!role) return 'Bitte eine Rolle auswählen.';
     if (username.length < 3) return 'Der Benutzername muss mindestens 3 Zeichen lang sein.';
     if (!/^\S+@\S+$/.test(email)) return 'Bitte eine gültige E-Mail-Adresse eingeben.';
     if (password.length < 8) return 'Das Passwort muss mindestens 8 Zeichen lang sein.';

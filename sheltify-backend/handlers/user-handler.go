@@ -39,6 +39,7 @@ func SaveUser(w http.ResponseWriter, r *http.Request) {
 	storedUser.Name = user.Name
 	storedUser.Email = user.Email
 	storedUser.Role = user.Role
+	storedUser.Permissions = user.Permissions
 	storedUser.TenantID = user.TenantID
 
 	if repository.SaveUser(storedUser) != nil {

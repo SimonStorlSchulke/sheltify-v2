@@ -1,7 +1,34 @@
 package shtypes
 
-// RoleReadonly may read everything in the CMS but change nothing.
-const RoleReadonly = "READONLY"
+import "slices"
+
+const (
+	// RoleSuperadmin may do everything.
+	RoleSuperadmin = "SUPERADMIN"
+	// RoleUser may read everything in the CMS except the administration, but only change what its permissions allow.
+	RoleUser = "USER"
+)
+
+const (
+	// PermissionAnimals allows editing animals and their articles. Includes PermissionPatrons.
+	PermissionAnimals      = "ANIMALS"
+	PermissionPatrons      = "PATRONS"
+	PermissionMedia        = "MEDIA"
+	PermissionPages        = "PAGES"
+	PermissionBlogs        = "BLOGS"
+	PermissionHomeFound    = "HOME_FOUND"
+	PermissionOrganisation = "ORGANISATION"
+)
+
+var AllPermissions = []string{
+	PermissionAnimals,
+	PermissionPatrons,
+	PermissionMedia,
+	PermissionPages,
+	PermissionBlogs,
+	PermissionHomeFound,
+	PermissionOrganisation,
+}
 
 type User struct {
 	CmsType
@@ -9,13 +36,37 @@ type User struct {
 	Email          string
 	HashedPassword string `json:"-"`
 	Role           string
+	Permissions    []string `gorm:"serializer:json"`
 	// SessionTimeout is the inactivity in seconds after which the session ends, 0 if it stays logged in.
 	SessionTimeout int `gorm:"-"`
 	// CurrentSession is the session of the request the user was authorized for.
 	CurrentSession *UserSession `gorm:"-" json:"-"`
 }
 
+func (u *User) Validate() string {
+	message := valIsInList("Rolle", u.Role, []string{RoleSuperadmin, RoleUser})
+	for _, permission := range u.Permissions {
+		message += valIsInList("Berechtigung", permission, AllPermissions)
+	}
+	return message
+}
+
+func (u *User) IsSuperadmin() bool {
+	return u.Role == RoleSuperadmin
+}
+
+func (u *User) HasPermission(permission string) bool {
+	return u.IsSuperadmin() ||
+		slices.Contains(u.Permissions, permission) ||
+		permission == PermissionPatrons && slices.Contains(u.Permissions, PermissionAnimals)
+}
+
+func (u *User) HasAnyPermission(permissions ...string) bool {
+	return slices.ContainsFunc(permissions, u.HasPermission)
+}
+
 var BypassAuthUser = User{
-	Name: "BypassAuthUser",
-	Role: "admin",
+	Name:        "BypassAuthUser",
+	Role:        RoleUser,
+	Permissions: AllPermissions,
 }

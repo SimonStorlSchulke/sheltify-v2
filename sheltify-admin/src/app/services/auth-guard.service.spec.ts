@@ -40,8 +40,8 @@ describe('auth guards', () => {
       expect(await TestBed.inject(SuperAdminAuthGuard).canActivate(route, state)).toBe(true);
     });
 
-    it('denies admins', async () => {
-      user = { ID: '1', Role: 'ADMIN' };
+    it('denies normal users', async () => {
+      user = { ID: '1', Role: 'USER', Permissions: ['ORGANISATION'] };
       expect(await TestBed.inject(SuperAdminAuthGuard).canActivate(route, state)).toBe(false);
     });
 

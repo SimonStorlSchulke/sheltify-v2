@@ -1,0 +1,24 @@
+<fieldset>
+  <legend class="visually-hidden">Berechtigungen</legend>
+  <label>
+    <input type="checkbox" [id]="idName() + '-superadmin'" [checked]="role() === 'SUPERADMIN'" (change)="role.set($any($event.target).checked ? 'SUPERADMIN' : 'USER')">
+    <b>Superadmin (darf alles)</b>
+  </label>
+  @if (role() !== 'SUPERADMIN') {
+    @for (permission of allPermissions; track permission) {
+      <label [title]="isIncluded(permission) ? 'In „' + labels.ANIMALS + '“ enthalten' : ''">
+        <input
+          type="checkbox"
+          [id]="idName() + '-' + permission"
+          [checked]="has(permission)"
+          [disabled]="isIncluded(permission)"
+          (change)="toggle(permission, $any($event.target).checked)"
+        >
+        {{ labels[permission] }}
+      </label>
+    }
+    @if (!permissions()?.length) {
+      <small>Ohne Berechtigung kann der Nutzer alles ansehen, aber nichts ändern.</small>
+    }
+  }
+</fieldset>

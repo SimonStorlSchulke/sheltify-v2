@@ -60,6 +60,18 @@ func MarkBuilt(tenantId string, buildStart, builtAt time.Time) error {
 	return tx.Commit().Error
 }
 
+func UpdateBlogCategories(tenantId string, categories string) error {
+	return db.Model(&shtypes.TenantConfiguration{}).
+		Where("tenant_id = ?", tenantId).
+		Update("blog_categories", categories).Error
+}
+
+func UpdateAllowedFormRecipients(tenantId string, recipients string) error {
+	return db.Model(&shtypes.TenantConfiguration{}).
+		Where("tenant_id = ?", tenantId).
+		Update("allowed_form_recipients", recipients).Error
+}
+
 func SaveTenantConfiguration(config *shtypes.TenantConfiguration) error {
 	if err := db.Save(&config).Error; err != nil {
 		return err

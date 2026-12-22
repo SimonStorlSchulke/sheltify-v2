@@ -54,6 +54,12 @@ Monorepo for a CMS for animal shelters. UI texts are German.
    - The website fills them in `Article.astro`.
    - The admin preview fills them in `editor/article-editor/section-temp-data.ts`. Both should load the same data.
 
+# Users and permissions
+
+- Roles are `SUPERADMIN` (may do everything) and `USER`. A `USER` may read everything except the administration and change only what its `Permissions` allow. `ANIMALS` includes `PATRONS`.
+- Backend: constants and `HasPermission` in `shtypes/user.go`. Every admin route that changes data gets its permission in `adminRoutes` (`routes.go`). Saving an article needs the permission for every kind of entry it belongs to (`article-handlers.go`).
+- Admin: `services/permissions.ts` mirrors the backend rules. `data.editPermission` of a route makes `AuthService.isReadonly` true for users without it, which locks editors and inputs. Components that edit something else than the page they are opened from provide their own `IS_READONLY` (`services/readonly.ts`).
+
 # Tenant-specific special sections
 
 Section type `special` holds sections that exist for one tenant only. `Content.Type` names the special section.

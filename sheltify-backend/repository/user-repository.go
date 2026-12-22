@@ -20,12 +20,13 @@ func GetUserById(id string) (*shtypes.User, error) {
 	return &user, nil
 }
 
-func CreateUser(userName string, email string, hasedPassword string, tenant string, role string) (*shtypes.User, error) {
+func CreateUser(userName string, email string, hasedPassword string, tenant string, role string, permissions []string) (*shtypes.User, error) {
 	user := shtypes.User{
 		Name:           userName,
 		HashedPassword: hasedPassword,
 		Email:          email,
 		Role:           role,
+		Permissions:    permissions,
 	}
 	user.SetTenantId(tenant)
 

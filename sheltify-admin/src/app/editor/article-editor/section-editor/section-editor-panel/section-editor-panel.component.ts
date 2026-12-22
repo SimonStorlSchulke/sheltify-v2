@@ -26,7 +26,7 @@ export class SectionEditorPanelComponent {
   copySection = output();
   cutSection = output();
 
-  isAdmin = inject(AuthService).isAdmin;
+  isSuperAdmin = inject(AuthService).isSuperAdmin;
   /** Evaluated per section only, so clearing the field while typing doesn't collapse it. */
   advancedInitiallyOpen = computed(() => !!this.section()?.CssClass);
 }

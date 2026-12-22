@@ -41,8 +41,41 @@ func Migrate(db *gorm.DB) {
 		}
 	}
 
+	replaceRolesWithPermissions(db)
+
 	if seedFormRecipients {
 		seedAllowedFormRecipients(db)
+	}
+}
+
+// replaceRolesWithPermissions turns users with one of the former roles into normal users with
+// permissions that match what they used to do.
+func replaceRolesWithPermissions(db *gorm.DB) {
+	permissionsByRole := map[string][]string{
+		"ADMIN":    shtypes.AllPermissions,
+		"EDITOR":   shtypes.AllPermissions,
+		"UPLOADER": {shtypes.PermissionAnimals, shtypes.PermissionMedia},
+	}
+	var users []shtypes.User
+	err := db.Unscoped().
+		Where("role IS NULL OR role NOT IN ?", []string{shtypes.RoleSuperadmin, shtypes.RoleUser}).
+		Find(&users).Error
+	if err != nil {
+		log.Println("Could not load users with former roles: " + err.Error())
+		return
+	}
+	for _, user := range users {
+		permissions := permissionsByRole[user.Role]
+		if permissions == nil {
+			permissions = []string{}
+		}
+		err := db.Unscoped().Model(&shtypes.User{}).
+			Where("id = ?", user.ID).
+			Select("Role", "Permissions").
+			Updates(shtypes.User{Role: shtypes.RoleUser, Permissions: permissions}).Error
+		if err != nil {
+			log.Println("Could not replace the role of user " + user.ID + ": " + err.Error())
+		}
 	}
 }
 

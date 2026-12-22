@@ -54,7 +54,7 @@
       <app-text-input class="sui grow-1" [(twoWayModel)]="options.LinkPaypal" idName="Paypal" label="Paypal"/>
     </form>
 
-    @if(isAdmin) {
+    @if (isSuperAdmin()) {
       <h2>Administration</h2>
       <app-text-input class="sui grow-1" idName="siteUrl" label="Webseiten-Url" [(twoWayModel)]="options.SiteUrl"/>
       <br>

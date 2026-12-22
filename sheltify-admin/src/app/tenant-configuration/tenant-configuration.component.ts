@@ -29,7 +29,7 @@ export class TenantConfigurationComponent implements OnInit {
   protected askSaveService = inject(AskSaveService);
 
   options = model<CmsTenantConfiguration | undefined>(undefined);
-  isAdmin = inject(AuthService).isAdmin();
+  isSuperAdmin = inject(AuthService).isSuperAdmin;
 
   constructor() {
     this.askSaveService.registerSaveHandler(() => this.save(), inject(DestroyRef));

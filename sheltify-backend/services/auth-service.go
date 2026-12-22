@@ -27,7 +27,7 @@ const stayLoggedInIdleTimeout = 90 * 24 * time.Hour
 // Browsers cap the lifetime of cookies at 400 days.
 const persistentCookieMaxAge = 400 * 24 * time.Hour
 
-func RegisterUser(w http.ResponseWriter, userName string, email string, password string, tenant string, role string) *shtypes.User {
+func RegisterUser(w http.ResponseWriter, userName string, email string, password string, tenant string, role string, permissions []string) *shtypes.User {
 	if len(userName) < 3 || len(password) < 8 {
 		err := http.StatusNotAcceptable
 		http.Error(w, "username or password don't meet the requirements", err)
@@ -48,7 +48,7 @@ func RegisterUser(w http.ResponseWriter, userName string, email string, password
 
 	hashedPassword, _ := HashPassword(password)
 
-	user, err := repository.CreateUser(userName, email, hashedPassword, tenant, role)
+	user, err := repository.CreateUser(userName, email, hashedPassword, tenant, role, permissions)
 
 	if err != nil {
 		http.Error(w, "failed to create user", http.StatusBadRequest)

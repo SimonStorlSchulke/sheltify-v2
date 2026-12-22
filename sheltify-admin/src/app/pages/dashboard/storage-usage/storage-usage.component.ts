@@ -1,5 +1,4 @@
 import { Component, inject, signal } from '@angular/core';
-import { AuthService } from '@app/services/auth.service';
 import { CmsRequestService, CmsStorageUsage } from '@app/services/cms-request.service';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 import { formatBytes } from '../dashboard-stats';
@@ -12,7 +11,6 @@ import { formatBytes } from '../dashboard-stats';
 })
 export class StorageUsageComponent {
   private cmsRequestService = inject(CmsRequestService);
-  readonly isSuperAdmin = inject(AuthService).isSuperAdmin;
 
   readonly usage = signal<CmsStorageUsage | undefined>(undefined);
   readonly loading = signal(false);

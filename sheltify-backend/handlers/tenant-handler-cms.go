@@ -2,9 +2,11 @@ package handlers
 
 import (
 	"net/http"
+	"net/mail"
 	"sheltify-backend/repository"
 	"sheltify-backend/services"
 	"sheltify-backend/shtypes"
+	"strings"
 )
 
 func GetTenants(w http.ResponseWriter, r *http.Request) {
@@ -89,6 +91,15 @@ func SaveTenantConfiguration(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if user := services.UserFromRequest(r); !user.IsSuperadmin() {
+		stored, err := repository.GetConfigByTenantId(user.TenantID)
+		if err != nil {
+			internalServerErrorResponse(w, r, "Could not retrieve tenant configuration")
+			return
+		}
+		config.KeepAdministrationOf(stored)
+	}
+
 	if config.LogoHeader != nil {
 		config.LogoHeaderID = &config.LogoHeader.ID //TODO.. ugly
 	} else {
@@ -115,4 +126,57 @@ func SaveTenantConfiguration(w http.ResponseWriter, r *http.Request) {
 	} else {
 		okResponse(w, config)
 	}
+}
+
+// AddBlogCategory lets users who may not edit the configuration create categories while writing a blog.
+func AddBlogCategory(w http.ResponseWriter, r *http.Request) {
+	request, err := parseRequestBody[struct{ Category string }](w, r)
+	if err != nil {
+		return
+	}
+	category := request.Category
+	if strings.TrimSpace(category) == "" || strings.Contains(category, ",") {
+		badRequestResponse(w, r, "Die Kategorie darf nicht leer sein und kein Komma enthalten")
+		return
+	}
+
+	config, err := repository.GetConfigByTenantId(services.UserFromRequest(r).TenantID)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	if config.AddBlogCategory(category) {
+		if err := repository.UpdateBlogCategories(config.TenantID, config.BlogCategories); err != nil {
+			internalServerErrorResponse(w, r, "Could not save blog category")
+			return
+		}
+	}
+	okResponse(w, config)
+}
+
+// AddFormRecipients allows the addresses that a form section in an article forwards to.
+func AddFormRecipients(w http.ResponseWriter, r *http.Request) {
+	request, err := parseRequestBody[struct{ Mails []string }](w, r)
+	if err != nil {
+		return
+	}
+	for _, address := range request.Mails {
+		if parsed, err := mail.ParseAddress(address); err != nil || parsed.Address != address || strings.Contains(address, ",") {
+			badRequestResponse(w, r, "Ungültige E-Mail-Adresse: "+address)
+			return
+		}
+	}
+
+	config, err := repository.GetConfigByTenantId(services.UserFromRequest(r).TenantID)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	if config.AddAllowedFormRecipients(request.Mails) {
+		if err := repository.UpdateAllowedFormRecipients(config.TenantID, config.AllowedFormRecipients); err != nil {
+			internalServerErrorResponse(w, r, "Could not save form recipients")
+			return
+		}
+	}
+	okResponse(w, config)
 }

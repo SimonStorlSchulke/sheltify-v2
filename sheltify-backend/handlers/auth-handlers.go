@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"sheltify-backend/services"
 	"sheltify-backend/shtypes"
-	"slices"
+	"strings"
 )
 
 func Register(w http.ResponseWriter, r *http.Request) {
@@ -12,21 +12,24 @@ func Register(w http.ResponseWriter, r *http.Request) {
 	email := r.FormValue("email")
 	password := r.FormValue("password")
 	tenant := r.FormValue("tenant")
-	role := r.FormValue("role")
+	access := &shtypes.User{Role: r.FormValue("role"), Permissions: []string{}}
+	if permissions := r.FormValue("permissions"); permissions != "" {
+		access.Permissions = strings.Split(permissions, ",")
+	}
 
 	currentUser := services.UserFromRequest(r)
 
-	if currentUser == nil || currentUser.Role != "SUPERADMIN" {
+	if currentUser == nil || !currentUser.IsSuperadmin() {
 		forbiddenResponse(w, r, "Only SUPERADMIN can register new users")
 		return
 	}
 
-	if !slices.Contains([]string{"SUPERADMIN", "ADMIN", "EDITOR", "UPLOADER", shtypes.RoleReadonly}, role) {
-		badRequestResponse(w, r, "Invalid role "+role+". Only SUPERADMIN, ADMIN, EDITOR, UPLOADER and READONLY are allowed.")
+	if errMessage := access.Validate(); errMessage != "" {
+		badRequestResponse(w, r, errMessage)
 		return
 	}
 
-	user := services.RegisterUser(w, userName, email, password, tenant, role)
+	user := services.RegisterUser(w, userName, email, password, tenant, access.Role, access.Permissions)
 	if user == nil {
 		return
 	}

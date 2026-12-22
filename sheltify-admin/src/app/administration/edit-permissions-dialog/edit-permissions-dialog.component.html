@@ -1,0 +1,10 @@
+<div class="edit-permissions-dialog">
+  <h3>Berechtigungen von {{ name() }}</h3>
+
+  <app-user-access idName="edit-permissions" [(role)]="role" [(permissions)]="permissions"/>
+
+  <div class="sui flex-x jc-end gap-2">
+    <button type="button" class="secondary" (click)="cancel()">Abbrechen</button>
+    <button type="button" class="primary" [disabled]="saving()" (click)="save()">Speichern</button>
+  </div>
+</div>

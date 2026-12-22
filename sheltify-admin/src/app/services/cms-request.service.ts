@@ -15,6 +15,7 @@ import { filterPublishedAndHasArticle, sortByPriorityAndUpdatedAt, sortOrderedAn
 import { LoaderService } from '@app/layout/loader/loader.service';
 import { AlertService } from '@app/services/alert.service';
 import { AuthService, CmsUser } from './auth.service';
+import { Permission } from '@app/services/permissions';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map, timer, tap, OperatorFunction, lastValueFrom, Subject, firstValueFrom, defer } from 'rxjs';
 
@@ -180,6 +181,14 @@ export class CmsRequestService {
 
   saveTenantConfiguration(config: CmsTenantConfiguration): Observable<CmsTenantConfiguration> {
     return this.patch<CmsTenantConfiguration>('configuration', config);
+  }
+
+  addBlogCategory(category: string): Observable<CmsTenantConfiguration> {
+    return this.post<CmsTenantConfiguration>('configuration/blog-categories', { Category: category });
+  }
+
+  addAllowedFormRecipients(mails: string[]): Observable<CmsTenantConfiguration> {
+    return this.post<CmsTenantConfiguration>('configuration/form-recipients', { Mails: mails });
   }
 
   getAnimals(): Observable<CollectionResult<CmsAnimal>> {
@@ -358,7 +367,8 @@ export class CmsRequestService {
     username: string,
     password: string,
     email: string,
-    role: string
+    role: CmsUser['Role'],
+    permissions: Permission[],
   ): Observable<CmsUser> {
     const formData = new FormData();
 
@@ -367,6 +377,7 @@ export class CmsRequestService {
     formData.append('password', password);
     formData.append('email', email);
     formData.append('role', role);
+    formData.append('permissions', permissions.join(','));
 
     const url = `${CmsRequestService.adminApiUrl}create-user`;
     return this.httpClient.post<CmsUser>(

@@ -1,14 +1,14 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { CreateUserDialogComponent } from '@app/administration/create-user-dialog/create-user-dialog.component';
 import { ServerLogsComponent } from '@app/administration/server-logs/server-logs.component';
-import { USER_ROLES } from '@app/administration/user-roles';
-import { SelectInputComponent } from '@app/forms/select-input/select-input.component';
+import { EditPermissionsDialogComponent } from '@app/administration/edit-permissions-dialog/edit-permissions-dialog.component';
 import { TextInputModalComponent } from '@app/forms/text-input-modal/text-input-modal.component';
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
 import { AlertService } from '@app/services/alert.service';
 import { CmsUser } from '@app/services/auth.service';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { ModalService } from '@app/services/modal.service';
+import { hasPermission, PERMISSIONS } from '@app/services/permissions';
 import { lastValueFrom } from 'rxjs';
 import { CmsTenantConfiguration } from 'sheltify-lib/cms-types';
 
@@ -16,7 +16,6 @@ import { CmsTenantConfiguration } from 'sheltify-lib/cms-types';
   selector: 'app-administration',
   imports: [
     TextInputComponent,
-    SelectInputComponent,
     ServerLogsComponent,
   ],
   templateUrl: './administration.component.html',
@@ -27,8 +26,6 @@ export class AdministrationComponent {
   private alertService = inject(AlertService);
   private modalService = inject(ModalService);
   private cmsRequestService = inject(CmsRequestService);
-
-  readonly roles = USER_ROLES;
 
   users = signal<CmsUser[]>([]);
   tenants = signal<CmsTenantConfiguration[]>([]);
@@ -66,6 +63,17 @@ export class AdministrationComponent {
   async createUser() {
     const created = await this.modalService.openFinishable(CreateUserDialogComponent, {tenants: this.tenants()});
     if (created) this.users.update(users => [...users, created]);
+  }
+
+  permissionSummary(user: CmsUser): string {
+    if (user.Role === 'SUPERADMIN') return 'Superadmin';
+    const count = PERMISSIONS.filter(permission => hasPermission(user, permission)).length;
+    return count === 0 ? 'nur ansehen' : `${count} von ${PERMISSIONS.length} Berechtigungen`;
+  }
+
+  async editPermissions(user: CmsUser) {
+    const saved = await this.modalService.openFinishable(EditPermissionsDialogComponent, {user});
+    if (saved) this.users.update(users => users.map(u => u.ID === saved.ID ? saved : u));
   }
 
   async save(user: CmsUser) {

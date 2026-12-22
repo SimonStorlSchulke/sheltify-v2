@@ -17,6 +17,7 @@ import { AnimalListComponent, animalResolver } from './editor/animal-list/animal
 import { AuthGuard, SuperAdminAuthGuard } from './services/auth-guard.service';
 import { formResolver, SubmittedFormsComponent } from './submitted-forms/submitted-forms.component';
 
+/** `data.editPermission`: users without this permission see the page readonly. */
 export const routes: Routes = [
 
   {path: 'export/pdf/:id', component: ExportPdfComponent, canActivate: [AuthGuard], resolve: {animal: animalResolver}},
@@ -27,18 +28,18 @@ export const routes: Routes = [
     children: [
       {path: "", component: DashboardComponent, canActivate: [AuthGuard]},
       {path: "login", component: LoginComponent},
-      {path: "seiten", component: PageListComponent, canActivate: [AuthGuard], canDeactivate: [askSaveGuard], resolve: {page: pageResolver}},
-      {path: "seiten/:path", component: PageListComponent, canActivate: [AuthGuard], canDeactivate: [askSaveGuard], resolve: {page: pageResolver}},
-      {path: "blog", component: BlogListComponent, canActivate: [AuthGuard]},
-      {path: "blog/:id", component: BlogListComponent, canActivate: [AuthGuard], canDeactivate: [askSaveGuard], resolve: {blog: blogResolver}},
-      {path: "rueckmeldungen", component: HomeFoundListComponent, canActivate: [AuthGuard]},
-      {path: "rueckmeldungen/:id", component: HomeFoundListComponent, canActivate: [AuthGuard], canDeactivate: [askSaveGuard], resolve: {entry: homeFoundResolver}},
-      {path: "media", component: MediaLibraryComponent, canActivate: [AuthGuard], canDeactivate: [askSaveGuard]},
-      {path: "optionen", component: TenantConfigurationComponent, canActivate: [AuthGuard], canDeactivate: [askSaveGuard]},
-      {path: "tiere", component: AnimalListComponent, canActivate: [AuthGuard]},
-      {path: "tiertabelle", component: AnimalTableComponent, canActivate: [AuthGuard], canDeactivate: [askSaveGuard]},
-      {path: "patenschaften", component: PatronsComponent, canActivate: [patronsFeatureGuard], canDeactivate: [askSaveGuard]},
-      {path: "tiere/:id", component: AnimalListComponent, canActivate: [AuthGuard], canDeactivate: [askSaveGuard], resolve: {animal: animalResolver}},
+      {path: "seiten", component: PageListComponent, data: {editPermission: 'PAGES'}, canActivate: [AuthGuard], canDeactivate: [askSaveGuard], resolve: {page: pageResolver}},
+      {path: "seiten/:path", component: PageListComponent, data: {editPermission: 'PAGES'}, canActivate: [AuthGuard], canDeactivate: [askSaveGuard], resolve: {page: pageResolver}},
+      {path: "blog", component: BlogListComponent, data: {editPermission: 'BLOGS'}, canActivate: [AuthGuard]},
+      {path: "blog/:id", component: BlogListComponent, data: {editPermission: 'BLOGS'}, canActivate: [AuthGuard], canDeactivate: [askSaveGuard], resolve: {blog: blogResolver}},
+      {path: "rueckmeldungen", component: HomeFoundListComponent, data: {editPermission: 'HOME_FOUND'}, canActivate: [AuthGuard]},
+      {path: "rueckmeldungen/:id", component: HomeFoundListComponent, data: {editPermission: 'HOME_FOUND'}, canActivate: [AuthGuard], canDeactivate: [askSaveGuard], resolve: {entry: homeFoundResolver}},
+      {path: "media", component: MediaLibraryComponent, data: {editPermission: 'MEDIA'}, canActivate: [AuthGuard], canDeactivate: [askSaveGuard]},
+      {path: "optionen", component: TenantConfigurationComponent, data: {editPermission: 'ORGANISATION'}, canActivate: [AuthGuard], canDeactivate: [askSaveGuard]},
+      {path: "tiere", component: AnimalListComponent, data: {editPermission: 'ANIMALS'}, canActivate: [AuthGuard]},
+      {path: "tiertabelle", component: AnimalTableComponent, data: {editPermission: 'ANIMALS'}, canActivate: [AuthGuard], canDeactivate: [askSaveGuard]},
+      {path: "patenschaften", component: PatronsComponent, data: {editPermission: 'PATRONS'}, canActivate: [patronsFeatureGuard], canDeactivate: [askSaveGuard]},
+      {path: "tiere/:id", component: AnimalListComponent, data: {editPermission: 'ANIMALS'}, canActivate: [AuthGuard], canDeactivate: [askSaveGuard], resolve: {animal: animalResolver}},
       {path: "formulare", component: SubmittedFormsComponent, canActivate: [AuthGuard]},
       {path: "formulare/:id", component: SubmittedFormsComponent, canActivate: [AuthGuard], resolve: {form: formResolver}},
       {path: "administration", component: AdministrationComponent, canActivate: [SuperAdminAuthGuard]},

@@ -22,7 +22,7 @@ import { CmsImage, CmsImagesSize } from 'sheltify-lib/cms-types';
 import { getNonImageFileName, isSvgImage } from 'sheltify-lib/image-utils';
 import { getImageFormatUrl } from '@app/services/article-renderer';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
-import { AuthService } from '@app/services/auth.service';
+import { IS_READONLY, provideReadonlyWithout } from '@app/services/readonly';
 import { ImageAdjustDialogComponent } from '@app/media-library/image-editor/image-adjust-dialog/image-adjust-dialog.component';
 
 @Component({
@@ -39,12 +39,13 @@ import { ImageAdjustDialogComponent } from '@app/media-library/image-editor/imag
     ExplainedButtonComponent,
     BtIconComponent,
   ],
+  providers: [provideReadonlyWithout('MEDIA')],
   templateUrl: './image-editor.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './image-editor.component.scss'
 })
 export class ImageEditorComponent extends FinishableDialog<CmsImage> implements OnInit, OnDestroy {
-  readonly isReadonly = inject(AuthService).isReadonly;
+  readonly isReadonly = inject(IS_READONLY);
   tagsService = inject(TagsService);
   animalService = inject(AnimalService);
   private cmsRequestSv = inject(CmsRequestService);
@@ -136,6 +137,7 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
   }
 
   async updateMedia(): Promise<boolean> {
+    if (this.isReadonly()) return true;
     clearTimeout(this.autoSaveTimer);
     this.autoSaveTimer = undefined;
     this.savingMedia = true;

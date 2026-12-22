@@ -10,7 +10,7 @@
     <thead>
       <th>Name</th>
       <th>Tenant</th>
-      <th>Role</th>
+      <th>Berechtigungen</th>
       <th>Email</th>
       <th>Actions</th>
     </thead>
@@ -20,7 +20,12 @@
       <tr>
         <td><app-text-input [(twoWayModel)]="user.Name" [idName]="user.ID + '-name'" label="" /></td>
         <td><app-text-input [(twoWayModel)]="user.TenantID" [idName]="user.ID + '-name'" label="" /></td>
-        <td><app-select-input [(twoWayModel)]="user.Role" [options]="roles" [clearable]="false" [idName]="user.ID + '-role'" label="" /></td>
+        <td>
+          <div class="sui flex-y gap-1">
+            <small>{{ permissionSummary(user) }}</small>
+            <button class="secondary" (click)="editPermissions(user)">Berechtigungen editieren</button>
+          </div>
+        </td>
         <td><app-text-input [(twoWayModel)]="user.Email" [idName]="user.ID + '-name'" label="" /></td>
         <td>
           <div class="sui flex-x gap-1">

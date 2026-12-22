@@ -89,7 +89,7 @@ function pixelCount(image: CmsImage): number {
   },
 })
 export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implements OnInit {
-  readonly isReadonly = inject(AuthService).isReadonly;
+  readonly isReadonly = inject(AuthService).isReadonlyWithout('MEDIA');
   private loaderService = inject(LoaderService);
   private cmsRequestSv = inject(CmsRequestService);
   private authSv = inject(AuthService);
