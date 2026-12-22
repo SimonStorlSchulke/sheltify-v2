@@ -24,7 +24,7 @@
       </div>
       <div class="patron-text">
         <b class="patron-animal">{animal.Name}</b>
-        <span class="patron-name">Pate: {animal.Patrons}</span>
+        <span class="patron-thanks">Danke an <b class="patron-name">{animal.Patrons}</b></span>
       </div>
     </a>
   {/each}
