@@ -45,6 +45,12 @@ describe('PatronsComponent', () => {
     expect(names()).toEqual([['Bello', 'Minka'], ['Rex', 'Vermittelt mit Paten']]);
   });
 
+  it('shows the animals of the active tab', () => {
+    expect(component.activeGroup().animals.map(a => a.Name)).toEqual(['Bello', 'Minka']);
+    component.activeKey.set('found');
+    expect(component.activeGroup().animals.map(a => a.Name)).toEqual(['Rex', 'Vermittelt mit Paten']);
+  });
+
   it('searches by animal and patron', () => {
     component.search.set('muster');
     expect(names()).toEqual([[], ['Rex']]);

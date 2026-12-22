@@ -16,51 +16,56 @@
     (input)="search.set($any($event.target).value)"
   >
 
-  @for (group of visibleGroups(); track group.key) {
-    @let collapsed = group.key === 'looking' && lookingCollapsed();
-    <section [attr.data-testid]="'patrons-' + group.key">
-      <h2>
-        @if (group.key === 'looking') {
-          <button class="unstyled toggle" [attr.aria-expanded]="!collapsed" (click)="lookingCollapsed.set(!collapsed)">
-            {{ group.label }} ({{ group.animals.length }})
-            <app-bt-icon [name]="collapsed ? 'ChevronDown' : 'ChevronUp'" size="ms"/>
-          </button>
-        } @else {
-          {{ group.label }} ({{ group.animals.length }})
-        }
-      </h2>
-      @if (!collapsed) {
-        <ul>
-          @for (animal of group.animals; track animal.ID) {
-            <li>
-              <a class="animal" [routerLink]="['/tiere', animal.ID]">
-                <span class="portrait">
-                  @if (animal.Portrait) {
-                    <img [cmsImage]="animal.Portrait" cmsImageSize="thumbnail" alt="">
-                  } @else {
-                    <app-bt-icon name="CardImage"/>
-                  }
-                </span>
-                <span>
-                  <span class="name">{{ animal.Name }}</span>
-                  @if (animal.HomeFoundStatus === 'yes') {
-                    <span class="text-meta">Zuhause gefunden</span>
-                  }
-                </span>
-              </a>
-              <app-text-input
-                [editedId]="animal.ID"
-                [idName]="animal.ID + '-patrons'"
-                label=""
-                placeholder="Name der Paten"
-                [(twoWayModel)]="animal.Patrons"
-              />
-            </li>
-          } @empty {
-            <li><i>Keine Tiere</i></li>
-          }
-        </ul>
+  <div class="tabs" role="tablist" aria-label="Patenschaften">
+    @for (group of visibleGroups(); track group.key) {
+      <button
+        class="tab large"
+        type="button"
+        role="tab"
+        aria-controls="patrons-panel"
+        [id]="'patrons-tab-' + group.key"
+        [class.active]="group.key === activeKey()"
+        [attr.aria-selected]="group.key === activeKey()"
+        (click)="activeKey.set(group.key)"
+      >{{ group.label }} ({{ group.animals.length }})</button>
+    }
+  </div>
+
+  <section
+    id="patrons-panel"
+    role="tabpanel"
+    [attr.aria-labelledby]="'patrons-tab-' + activeKey()"
+    [attr.data-testid]="'patrons-' + activeKey()"
+  >
+    <ul>
+      @for (animal of activeGroup().animals; track animal.ID) {
+        <li>
+          <a class="animal" [routerLink]="['/tiere', animal.ID]">
+            <span class="portrait">
+              @if (animal.Portrait) {
+                <img [cmsImage]="animal.Portrait" cmsImageSize="thumbnail" alt="">
+              } @else {
+                <app-bt-icon name="CardImage"/>
+              }
+            </span>
+            <span>
+              <span class="name">{{ animal.Name }}</span>
+              @if (animal.HomeFoundStatus === 'yes') {
+                <span class="text-meta">Zuhause gefunden</span>
+              }
+            </span>
+          </a>
+          <app-text-input
+            [editedId]="animal.ID"
+            [idName]="animal.ID + '-patrons'"
+            label=""
+            placeholder="Name der Paten"
+            [(twoWayModel)]="animal.Patrons"
+          />
+        </li>
+      } @empty {
+        <li><i>Keine Tiere</i></li>
       }
-    </section>
-  }
+    </ul>
+  </section>
 </div>

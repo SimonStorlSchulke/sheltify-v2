@@ -10,6 +10,8 @@ import { CmsImageDirective } from '@app/ui/cms-image.directive';
 import { isLookingForPatrons } from 'sheltify-lib/animal-util';
 import { CmsAnimal } from 'sheltify-lib/cms-types';
 
+type PatronsGroupKey = 'looking' | 'found';
+
 @Component({
   selector: 'app-patrons',
   imports: [
@@ -29,11 +31,11 @@ export class PatronsComponent {
   private alertService = inject(AlertService);
 
   search = signal('');
-  lookingCollapsed = signal(false);
+  activeKey = signal<PatronsGroupKey>('looking');
 
   // Edits mutate the animals in place and don't re-trigger this computed. It must not depend on the search,
   // otherwise searching would move animals with unsaved edits to the other group.
-  private groups = computed(() => {
+  private groups = computed((): { key: PatronsGroupKey; label: string; animals: CmsAnimal[] }[] => {
     const animals = [...this.animalService.animals()].sort((a, b) => a.Name.localeCompare(b.Name, 'de', { numeric: true }));
     return [
       { key: 'looking', label: 'Paten gesucht', animals: animals.filter(animal => isLookingForPatrons(animal)) },
@@ -49,6 +51,8 @@ export class PatronsComponent {
         || animal.Patrons.toLowerCase().includes(search)),
     }));
   });
+
+  activeGroup = computed(() => this.visibleGroups().find(group => group.key === this.activeKey())!);
 
   constructor() {
     this.animalService.reloadAnimals();
