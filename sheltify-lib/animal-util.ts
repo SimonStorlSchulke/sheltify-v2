@@ -21,9 +21,9 @@ export function isLookingForPatrons(animal: CmsAnimal, now = new Date()): boolea
   if (animal.Patrons.trim() || animal.HomeFoundStatus !== 'no') return false;
   if (!animal.Birthday?.Valid || !animal.Birthday.Time) return false;
 
-  const oneYearAgo = new Date(now);
-  oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
-  if (new Date(animal.Birthday.Time) > oneYearAgo) return false;
+  const sixMonthsAgo = new Date(now);
+  sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+  if (new Date(animal.Birthday.Time) > sixMonthsAgo) return false;
 
   const stati = animal.Status.split(',').map(status => status.trim().toLowerCase());
   return !stati.some(status => statiWithoutPatronSearch.includes(status));

@@ -7,6 +7,7 @@ import RenderSectionText from 'article-renderer/components/RenderSectionText.sve
 import RenderSectionAnimalList from 'article-renderer/components/RenderSectionAnimalList.svelte';
 import RenderSectionImages from 'article-renderer/components/RenderSectionImages.svelte';
 import RenderSectionAnimalUpdates from 'article-renderer/components/RenderSectionAnimalUpdates.svelte';
+import RenderSectionAnimalPatrons from 'article-renderer/components/RenderSectionAnimalPatrons.svelte';
 import RenderSectionFile from 'article-renderer/components/RenderSectionFile.svelte';
 import RenderSectionHero from 'article-renderer/components/RenderSectionHero.svelte';
 import RenderSectionVideo from 'article-renderer/components/RenderSectionVideo.svelte';
@@ -59,6 +60,9 @@ const {section, allAnimalsByArticle, tenantConfig} = Astro.props;
           break;
         case 'animal-updates':
           comp = <RenderSectionAnimalUpdates section={section} allAnimalsByArticle={allAnimalsByArticle}/>;
+          break;
+        case 'animal-patrons':
+          comp = <RenderSectionAnimalPatrons section={section} allAnimalsByArticle={allAnimalsByArticle}/>;
           break;
         case 'team-member':
           comp = <RenderSectionTeamMember section={section}/>;

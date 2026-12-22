@@ -102,6 +102,11 @@ async function populateDynamicData() {
       case 'animal-patrons':
         section.TempAnimals = animalsWithPatrons(allAnimals);
         break;
+      case 'columns':
+        for (const columnSection of section.Content.Columns.flatMap(column => column.Sections)) {
+          if (columnSection.SectionType === 'animal-patrons') columnSection.TempAnimals = animalsWithPatrons(allAnimals);
+        }
+        break;
       case 'image':
           section.Content.MediaFiles = await cms.getMediaFilesByIds((section.Content.MediaFiles ?? []).map(i => i.ID));
           break;
