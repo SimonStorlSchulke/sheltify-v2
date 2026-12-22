@@ -15,7 +15,6 @@ type MediaFile struct {
 	Description          string
 	FocusX               float32
 	FocusY               float32
-	SizesGenerated       bool
 	LargestAvailableSize string
 	MediaTags            []*Tag    `gorm:"many2many:media_file_tags;constraint:OnDelete:CASCADE;"`
 	TaggedAnimals        []*Animal `gorm:"many2many:media_file_animals;constraint:OnDelete:CASCADE;"`

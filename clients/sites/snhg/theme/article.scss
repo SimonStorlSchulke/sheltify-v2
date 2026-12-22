@@ -329,36 +329,90 @@
     }
   }
 
-  // feedback texts are usually short here: small cards, up to three per row
+  // feedback texts are usually short here: masonry of photo cards that show all images
   .section-home-found-feedback {
-    --feedback-image-size: 185px;
-    --feedback-collapsed-height: 170px;
+    --feedback-collapsed-height: 220px;
     --feedback-card-bg: var(--card-bg);
+    --feedback-image-gap: 4px;
 
     .feedback-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(max(min(420px, 100%), calc((100% - 2 * var(--card-gap)) / 3)), 1fr));
-      align-items: start;
-      gap: var(--card-gap);
+      display: block;
+      columns: 3 320px;
+      column-gap: var(--card-gap);
     }
 
     .feedback-card {
+      flex-direction: column;
+      break-inside: avoid;
+      margin-bottom: var(--card-gap);
       border-radius: var(--card-radius);
       box-shadow: none;
     }
 
-    // fills the card height, also when the text is taller than the image
     .feedback-card .feedback-image {
+      flex: none;
+      width: 100%;
       height: auto;
-      min-height: var(--feedback-image-size);
+      aspect-ratio: clamp(0.8, var(--image-ratio, 0.8), 1.8);
+      overflow: hidden;
 
       img {
         position: absolute;
         inset: 0;
       }
+
+      .image-count {
+        display: none;
+      }
+    }
+
+    // three images per row, a last row with one or two images is stretched to the full width
+    .feedback-more-images {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: var(--feedback-image-gap);
+      margin-top: var(--feedback-image-gap);
+
+      button {
+        position: relative;
+        grid-column: span 2;
+        aspect-ratio: 1;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background: var(--c-accent);
+        overflow: hidden;
+        cursor: zoom-in;
+
+        &:nth-last-child(2):nth-child(3n + 1),
+        &:nth-last-child(2):nth-child(3n + 1) + button {
+          grid-column: span 3;
+          aspect-ratio: 4 / 3;
+        }
+
+        &:last-child:nth-child(3n + 1) {
+          grid-column: span 6;
+          aspect-ratio: 3 / 2;
+        }
+      }
+
+      img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.3s;
+      }
+
+      button:hover img {
+        transform: scale(1.04);
+      }
     }
 
     .feedback-text {
+      flex: none;
       padding: var(--card-padding);
 
       h2 {
@@ -372,33 +426,13 @@
     }
 
     .feedback-card .feedback-toggle {
+      left: 0;
       height: 64px;
       padding-bottom: 6px;
     }
 
-    @media (max-width: 700px) {
-      --feedback-image-size: 120px;
-      --feedback-collapsed-height: 160px;
-
-      .feedback-card {
-        flex-direction: row;
-      }
-
-      .feedback-card .feedback-image {
-        flex-basis: var(--feedback-image-size);
-        width: var(--feedback-image-size);
-        height: auto;
-        min-height: var(--feedback-image-size);
-        aspect-ratio: auto;
-      }
-
-      .feedback-text {
-        flex: 1 1 0;
-      }
-
-      .feedback-card.has-image .feedback-toggle {
-        left: var(--feedback-image-size);
-      }
+    .feedback-card.expanded .feedback-toggle {
+      height: auto;
     }
   }
 

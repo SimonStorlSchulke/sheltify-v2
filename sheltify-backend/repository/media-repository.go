@@ -110,14 +110,6 @@ func DeleteMediaFileMeta(id string, tenant string) error {
 	return nil
 }
 
-func SetSizesGenerated(media *shtypes.MediaFile) error {
-	media.SizesGenerated = true
-	if err := db.Save(&media).Error; err != nil {
-		return err
-	}
-	return nil
-}
-
 func CreateTag(tag *shtypes.Tag) error {
 	if err := db.Create(&tag).Error; err != nil {
 		return err

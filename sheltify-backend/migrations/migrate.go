@@ -31,6 +31,10 @@ func Migrate(db *gorm.DB) {
 		db.Migrator().DropColumn(&shtypes.Animal{}, "patrons_needed")
 	}
 
+	if db.Migrator().HasColumn(&shtypes.MediaFile{}, "sizes_generated") {
+		db.Migrator().DropColumn(&shtypes.MediaFile{}, "sizes_generated")
+	}
+
 	for _, column := range []string{"session_token", "csrf_token", "session_expires_at"} {
 		if db.Migrator().HasColumn(&shtypes.User{}, column) {
 			db.Migrator().DropColumn(&shtypes.User{}, column)

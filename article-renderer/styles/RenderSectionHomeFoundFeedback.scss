@@ -56,6 +56,11 @@
     }
   }
 
+  // only shown by site themes that display all images instead of the count
+  .feedback-more-images {
+    display: none;
+  }
+
   .feedback-text {
     flex: 1 1 0;
     min-width: 0;

@@ -38,6 +38,11 @@ $bubble-colors: (
   }
 }
 
+.bubbles span[data-status="in Deutschland"],
+.bubbles span[data-status="Bald in Deutschland"] {
+  color: #000;
+}
+
 @media (max-width: 600px) {
   .themable.animal-card {
     width: 100%;

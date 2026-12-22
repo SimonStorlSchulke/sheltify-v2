@@ -9,7 +9,7 @@
   import Image from './shared/Image.svelte';
   import LightBox from './shared/LightBox.svelte';
   import type { SectionHomeFoundFeedback } from "sheltify-lib/article-types";
-  import type { CmsAnimal, CmsHomeFoundEntry } from "sheltify-lib/cms-types";
+  import type { CmsAnimal, CmsHomeFoundEntry, CmsImage } from "sheltify-lib/cms-types";
   import { isDateBetween } from "sheltify-lib/animal-util";
   import { resolveLinkTargets } from "sheltify-lib/link-targets";
   import { resolveAnimalLinks } from "../util";
@@ -50,9 +50,13 @@
     expandedIds[entry.ID] = !expandedIds[entry.ID];
   }
 
-  function openImages(entry: CmsHomeFoundEntry, e: Event) {
-    e.stopPropagation();
-    lightBoxes[entry.ID]?.open(0);
+  function openImage(entry: CmsHomeFoundEntry, index: number) {
+    lightBoxes[entry.ID]?.open(index);
+  }
+
+  /** Width / height, undefined if the size of the image is unknown. */
+  function aspectRatio(image: CmsImage): number | undefined {
+    return image.Width && image.Height ? image.Width / image.Height : undefined;
   }
 </script>
 
@@ -68,12 +72,26 @@
       class:overflowing
     >
       {#if images.length > 0}
-        <button class="feedback-image" onclick={(e) => openImages(entry, e)} aria-label={`Bilder von ${entry.AnimalName} ansehen`}>
+        <button
+          class="feedback-image"
+          style:--image-ratio={aspectRatio(images[0])}
+          onclick={() => openImage(entry, 0)}
+          aria-label={`Bilder von ${entry.AnimalName} ansehen`}
+        >
           <Image img={images[0]} size="medium"/>
           {#if images.length > 1}
             <span class="image-count">+{images.length - 1}</span>
           {/if}
         </button>
+        {#if images.length > 1}
+          <div class="feedback-more-images">
+            {#each images.slice(1) as image, i (image.ID)}
+              <button onclick={() => openImage(entry, i + 1)} aria-label={`Bild ${i + 2} von ${entry.AnimalName} ansehen`}>
+                <Image img={image} size={images.length === 2 ? 'medium' : 'small'}/>
+              </button>
+            {/each}
+          </div>
+        {/if}
         <LightBox images={images} previewSize="medium" bind:this={lightBoxes[entry.ID]}/>
       {/if}
 

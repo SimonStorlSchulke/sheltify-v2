@@ -128,7 +128,6 @@ export type CmsImage = CmsType & {
   Description: string;
   FocusX: number;
   FocusY: number;
-  SizesGenerated: boolean;
   LargestAvailableSize: CmsImagesSize;
   MediaTags: CmsTag[];
   TaggedAnimals: CmsAnimal[];
