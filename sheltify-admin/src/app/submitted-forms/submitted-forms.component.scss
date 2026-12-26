@@ -1,5 +1,22 @@
 @use "breakpoints" as *;
 
+.sidebar {
+  max-width: 40vw;
+
+  @media (max-width: $breakpoint-md) {
+    max-width: none;
+  }
+}
+
+// There is no header above the content, so it takes the full height.
+@media (min-width: $breakpoint-md + 1) {
+  .editor-layout {
+    box-sizing: border-box;
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+}
+
 table {
   border-collapse: collapse;
   min-width: 320px;
@@ -8,14 +25,19 @@ table {
     padding: 4px 8px;
   }
 
+  // mail address
+  td:nth-child(2) {
+    overflow-wrap: anywhere;
+  }
+
+  // date
+  td:nth-child(3) {
+    white-space: nowrap;
+  }
+
   @media (max-width: $breakpoint-md) {
     min-width: 0;
     width: 100%;
-
-    // mail address
-    td:nth-child(2) {
-      overflow-wrap: anywhere;
-    }
   }
 }
 

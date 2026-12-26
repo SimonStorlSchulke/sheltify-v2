@@ -42,9 +42,13 @@
             <tr [attr.data-testid]="'label-list-animal-' + animal.Name" class="list-entry" [class.selected]="selectedAnimal()?.ID == animal.ID"
                 (click)="toAnimal(animal.ID ?? ''); layout.mobileOpen.set(true)">
               <td class="td-image">
-                @if (animal.Portrait) {
-                  <div class="img-wrapper"><img [cmsImage]="animal.Portrait" [alt]="'Portrait - ' + animal.Name" cmsImageSize="thumbnail"></div>
-                }
+                <div class="animal-portrait">
+                  @if (animal.Portrait) {
+                    <img [cmsImage]="animal.Portrait" [alt]="'Portrait - ' + animal.Name" cmsImageSize="thumbnail">
+                  } @else {
+                    <app-bt-icon name="CardImage"/>
+                  }
+                </div>
               </td>
               <td class="td-name">{{ animal.Name }}
                 @if(!animal.PublishedAt?.Valid) {

@@ -61,6 +61,9 @@ Rückmeldung in der Gruppe (abschaltbar):
 Sobald die Bildersektion im Artikel angelegt ist, antwortet der Bot auf das letzte Bild, z. B. „📰 3 Bilder in den
 Artikel von Libby eingefügt.“ Klappt das nicht, schreibt er, dass die Bilder hochgeladen, aber nicht eingefügt sind.
 
+Diese Antworten und die Meldung über ein neu angelegtes Tier enthalten den Link zum Tier im Admin. Dessen Adresse steht
+in `SHELTIFY_ADMIN_URL` (Standard: `https://editor.sheltify.de`).
+
 ## Einrichtung
 
 1. In sheltify einen eigenen Benutzer für den Bot anlegen, mit den Berechtigungen „Tiere (und deren Artikel) bearbeiten“ und „Medien hochladen und bearbeiten“.

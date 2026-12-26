@@ -2,6 +2,8 @@ export type BotConfig = {
   sheltifyUrl: string,
   sheltifyUser: string,
   sheltifyPassword: string,
+  /** Address of the sheltify admin without trailing slash, for links in the group. */
+  adminUrl: string,
   /** Group ids (…@g.us) or exact group names whose images are uploaded. */
   groups: string[],
   tags: string[],
@@ -50,6 +52,7 @@ export function loadConfig(requireGroups: boolean): BotConfig {
     sheltifyUrl: required('SHELTIFY_URL'),
     sheltifyUser: required('SHELTIFY_USER'),
     sheltifyPassword: required('SHELTIFY_PASSWORD'),
+    adminUrl: (process.env.SHELTIFY_ADMIN_URL?.trim() || 'https://editor.sheltify.de').replace(/\/+$/, ''),
     groups,
     tags: list(process.env.SHELTIFY_TAGS ?? 'WhatsApp'),
     quietMs: seconds('NAME_AFTER_IMAGES_SECONDS', 60),

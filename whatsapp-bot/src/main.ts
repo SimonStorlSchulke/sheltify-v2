@@ -69,6 +69,10 @@ const animalImages = new AnimalImages<WAMessage>({
   onSectionResult: reportSection,
 });
 
+function animalUrl(animalId: string): string {
+  return `${config.adminUrl}/tiere/${animalId}`;
+}
+
 /** Tells each group whose images were added to an article, as answer to the last of its images. */
 async function reportSection({ animal, sources, articleCreated, error }: SectionResult<WAMessage>) {
   const byGroup = Map.groupBy(sources, message => message.key.remoteJid!);
@@ -78,7 +82,7 @@ async function reportSection({ animal, sources, articleCreated, error }: Section
     const text = error
       ? `⚠️ ${count} von ${name} sind hochgeladen, konnten aber nicht in den Artikel eingefügt werden.`
       : `📰 ${count} in den ${articleCreated ? 'neu angelegten ' : ''}Artikel von ${name} eingefügt.`;
-    await reply(messages.at(-1)!, text);
+    await reply(messages.at(-1)!, animal ? `${text}\n${animalUrl(animal.ID!)}` : text);
   }
 }
 
@@ -323,7 +327,7 @@ async function upload(message: WAMessage, ref: AnimalRef) {
   try {
     const { animal, created } = await animalImages.resolve(ref);
     if (created) {
-      void reply(message, `Neues Tier „${animal.Name}“ in sheltify angelegt (nicht veröffentlicht).`);
+      void reply(message, `Neues Tier „${animal.Name}“ in sheltify angelegt (nicht veröffentlicht).\n${animalUrl(animal.ID!)}`);
     }
     const original = await withTimeout(downloadMediaMessage(hdCopies.get(id) ?? message, 'buffer', {}, {
       logger,
@@ -370,7 +374,7 @@ async function reply(message: WAMessage, text: string, messageId = generateMessa
   // known before sending, so the bot never reads names from its own messages
   sentByBot.add(messageId);
   try {
-    await withTimeout(socket.sendMessage(message.key.remoteJid!, { text }, { quoted: message, messageId }), WHATSAPP_TIMEOUT_MS, 'Antwort senden');
+    await withTimeout(socket.sendMessage(message.key.remoteJid!, { text, linkPreview: null }, { quoted: message, messageId }), WHATSAPP_TIMEOUT_MS, 'Antwort senden');
   } catch (error) {
     log(`Antwort nicht gesendet: ${error}`);
   }

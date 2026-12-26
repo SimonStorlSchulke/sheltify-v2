@@ -1,4 +1,4 @@
-<div class="patrons sui p-3 flex-y gap-3">
+<div class="patrons sui p-2 flex-y gap-3">
   <header class="sui flex-x jc-space-between ai-center">
     <h1>Patenschaften</h1>
     @if (!isReadonly()) {
@@ -41,7 +41,7 @@
       @for (animal of activeGroup().animals; track animal.ID) {
         <li>
           <a class="animal" [routerLink]="['/tiere', animal.ID]">
-            <span class="portrait">
+            <span class="animal-portrait">
               @if (animal.Portrait) {
                 <img [cmsImage]="animal.Portrait" cmsImageSize="thumbnail" alt="">
               } @else {
