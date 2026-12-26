@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import pino from 'pino';
 import qrcode from 'qrcode-terminal';
 import { AnimalImages, animalRefName, type AnimalRef, type SectionResult } from './animal-images.ts';
-import { findAnimal, isPossibleNewAnimalName, namesSeveralAnimals, normalizeName, splitHeading } from './animal-matcher.ts';
+import { findAnimal, isPossibleNewAnimalName, namesSeveralAnimals, normalizeName } from './animal-matcher.ts';
 import { loadConfig } from './config.ts';
 import { ImageAssigner, type SentName } from './image-assigner.ts';
 import { scaleImage } from './image-scaling.ts';
@@ -74,14 +74,14 @@ function animalUrl(animalId: string): string {
 }
 
 /** Tells each group whose images were added to an article, as answer to the last of its images. */
-async function reportSection({ animal, heading, sources, articleCreated, error }: SectionResult<WAMessage>) {
+async function reportSection({ animal, sources, articleCreated, error }: SectionResult<WAMessage>) {
   const byGroup = Map.groupBy(sources, message => message.key.remoteJid!);
   for (const messages of byGroup.values()) {
     const count = messages.length === 1 ? '1 Bild' : `${messages.length} Bilder`;
     const name = animal?.Name ?? 'dem Tier';
     const text = error
       ? `⚠️ ${count} von ${name} sind hochgeladen, konnten aber nicht in den Artikel eingefügt werden.`
-      : `📰 ${count} in den ${articleCreated ? 'neu angelegten ' : ''}Artikel von ${name} eingefügt${heading ? `, Überschrift „${heading}“` : ''}.`;
+      : `📰 ${count} in den ${articleCreated ? 'neu angelegten ' : ''}Artikel von ${name} eingefügt.`;
     await reply(messages.at(-1)!, animal ? `${text}\n${animalUrl(animal.ID!)}` : text);
   }
 }
@@ -293,17 +293,15 @@ function describe({ animal }: SentName<AnimalRef>): string {
   if (!animal) {
     return 'nicht eindeutig';
   }
-  const name = 'animal' in animal ? animal.animal.Name : `„${animal.newName}“ (neues Tier)`;
-  return animal.heading ? `${name}, Überschrift „${animal.heading}“` : name;
+  return 'animal' in animal ? animal.animal.Name : `„${animal.newName}“ (neues Tier)`;
 }
 
-/** The known animal the text names, or a new animal if the text looks like a name. A heading can follow after a semicolon. */
-async function nameIn(message: string): Promise<SentName<AnimalRef> | undefined> {
-  const { nameText: text, heading } = splitHeading(message);
+/** The known animal the text names, or a new animal if the text looks like a name. */
+async function nameIn(text: string): Promise<SentName<AnimalRef> | undefined> {
   try {
     const animal = await animalNamedIn(text);
     if (animal) {
-      return { animal: { animal, heading }, id: animal.ID!, known: true };
+      return { animal: { animal }, id: animal.ID!, known: true };
     }
     if (namesSeveralAnimals(text, await sheltify.getAnimals())) {
       return { animal: undefined, id: '', known: false };
@@ -312,7 +310,7 @@ async function nameIn(message: string): Promise<SentName<AnimalRef> | undefined>
     log(`Tiere nicht geladen: ${error}`);
     return { animal: undefined, id: '', known: false };
   }
-  return isPossibleNewAnimalName(text) ? { animal: { newName: text.trim(), heading }, id: normalizeName(text), known: false } : undefined;
+  return isPossibleNewAnimalName(text) ? { animal: { newName: text.trim() }, id: normalizeName(text), known: false } : undefined;
 }
 
 async function animalNamedIn(text: string) {
@@ -342,7 +340,7 @@ async function upload(message: WAMessage, ref: AnimalRef) {
     const media = await sheltify.uploadImage(await scaleImage(original), fileName, `${animal.Name} (WhatsApp ${date})`, animal.ID!, config.tags);
     await processed.add(id);
     hdCopies.delete(id);
-    animalImages.addUploadedImage(animal, media, message, ref.heading);
+    animalImages.addUploadedImage(animal, media, message);
     log(`Bild ${id} bei ${animal.Name} hochgeladen (${media.ID})`);
     void react(message, '✅');
   } catch (error) {

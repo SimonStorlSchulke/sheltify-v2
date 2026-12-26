@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findAnimal, isPossibleNewAnimalName, namesSeveralAnimals, normalizeName, splitHeading } from './animal-matcher.ts';
+import { findAnimal, isPossibleNewAnimalName, namesSeveralAnimals, normalizeName } from './animal-matcher.ts';
 
 const animals = [
   { ID: '1', Name: 'Bello', HomeFoundStatus: 'no' as const },
@@ -40,11 +40,4 @@ test('announcements are no new animal names', () => {
   for (const message of ['Neue Bilder', 'Fertig', 'So süß', 'Die Fotos von heute']) {
     assert.equal(isPossibleNewAnimalName(message), false, message);
   }
-});
-
-test('the text after a semicolon is the heading', () => {
-  assert.deepEqual(splitHeading('Bello; im Winter 2026'), { nameText: 'Bello', heading: 'im Winter 2026' });
-  assert.deepEqual(splitHeading('Bello;Drinnen;\n draußen '), { nameText: 'Bello', heading: 'Drinnen; draußen' });
-  assert.deepEqual(splitHeading('Bello;'), { nameText: 'Bello', heading: undefined });
-  assert.deepEqual(splitHeading('Bello'), { nameText: 'Bello' });
 });
