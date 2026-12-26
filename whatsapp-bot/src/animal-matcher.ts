@@ -38,6 +38,16 @@ export function findAnimal<T extends MatchableAnimal>(text: string, animals: T[]
   return preferred(contained.filter(a => normalizeName(a.Name) === longest));
 }
 
+/** Splits "Bello; im Winter 2026" into the text with the name and the heading for the images. */
+export function splitHeading(text: string): { nameText: string, heading?: string } {
+  const separator = text.indexOf(';');
+  if (separator === -1) {
+    return { nameText: text };
+  }
+  const heading = text.slice(separator + 1).replace(/\s+/g, ' ').trim();
+  return { nameText: text.slice(0, separator), heading: heading || undefined };
+}
+
 /** Whether the message names different animals, like "Bello und Luna". */
 export function namesSeveralAnimals(text: string, animals: MatchableAnimal[]): boolean {
   return containedAnimals(normalizeName(text), animals).length > 0 && !findAnimal(text, animals);

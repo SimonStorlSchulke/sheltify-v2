@@ -1,10 +1,14 @@
+import type { Section } from '../../sheltify-lib/article-types.ts';
 import type { CmsAnimal, CmsImage } from '../../sheltify-lib/cms-types.ts';
 import { findAnimal, normalizeName } from './animal-matcher.ts';
-import { insertImageSection, newAnimalChapter, newImageSection } from './article-placement.ts';
+import { insertImageRows, newAnimalChapter, newImageRows } from './article-placement.ts';
 import type { SheltifyClient } from './sheltify-client.ts';
 
 /** The animal a name in the group stands for: a known one, or a new one that is created with the first image. */
-export type AnimalRef = { animal: CmsAnimal } | { newName: string };
+export type AnimalRef = ({ animal: CmsAnimal } | { newName: string }) & {
+  /** Heading for the images sent with the name. */
+  heading?: string,
+};
 
 export function animalRefName(ref: AnimalRef): string {
   return 'animal' in ref ? ref.animal.Name : ref.newName;
@@ -17,15 +21,24 @@ export type SectionResult<TSource> = {
   animalId: string,
   /** Undefined if the animal no longer exists. */
   animal?: CmsAnimal,
+  heading?: string,
   sources: TSource[],
   /** The article was created for the section, because the animal had none. */
   articleCreated: boolean,
   error?: unknown,
 };
 
+type Batch<TSource> = {
+  animalId: string,
+  heading?: string,
+  images: CmsImage[],
+  sources: TSource[],
+  timer?: ReturnType<typeof setTimeout>,
+};
+
 /**
  * Creates the animals named in the group and adds the uploaded images to their articles. The images of one animal
- * that are uploaded shortly after each other end up in one image section. `TSource` is where an image came from,
+ * with the same heading that are uploaded shortly after each other end up in one image section. `TSource` is where an image came from,
  * passed back with the result.
  */
 export class AnimalImages<TSource> {
@@ -34,7 +47,8 @@ export class AnimalImages<TSource> {
   private readonly enqueue: (task: () => Promise<void>) => void;
   private readonly log: (text: string) => void;
   private readonly onSectionResult: (result: SectionResult<TSource>) => Promise<void>;
-  private batches = new Map<string, { images: CmsImage[], sources: TSource[], timer: ReturnType<typeof setTimeout> }>();
+  /** By animal and heading. */
+  private batches = new Map<string, Batch<TSource>>();
 
   constructor(options: {
     sheltify: SheltifyClient,
@@ -76,13 +90,14 @@ export class AnimalImages<TSource> {
     return { animal, created: true };
   }
 
-  addUploadedImage(animal: CmsAnimal, image: CmsImage, source: TSource) {
-    const batch = this.batches.get(animal.ID!) ?? { images: [], sources: [], timer: undefined as never };
+  addUploadedImage(animal: CmsAnimal, image: CmsImage, source: TSource, heading?: string) {
+    const key = `${animal.ID}|${heading ?? ''}`;
+    const batch: Batch<TSource> = this.batches.get(key) ?? { animalId: animal.ID!, heading, images: [], sources: [] };
     clearTimeout(batch.timer);
     batch.images.push(image);
     batch.sources.push(source);
-    batch.timer = setTimeout(() => this.enqueue(() => this.addSection(animal.ID!)), this.sectionDelayMs);
-    this.batches.set(animal.ID!, batch);
+    batch.timer = setTimeout(() => this.enqueue(() => this.addSection(key)), this.sectionDelayMs);
+    this.batches.set(key, batch);
   }
 
   hasWaitingSections(): boolean {
@@ -91,19 +106,21 @@ export class AnimalImages<TSource> {
 
   /** Adds the image sections of all animals now instead of waiting, used before the bot stops. */
   flushAll() {
-    for (const [animalId, batch] of this.batches) {
+    for (const [key, batch] of this.batches) {
       clearTimeout(batch.timer);
-      this.enqueue(() => this.addSection(animalId));
+      this.enqueue(() => this.addSection(key));
     }
   }
 
-  private async addSection(animalId: string) {
-    const batch = this.batches.get(animalId);
-    this.batches.delete(animalId);
+  private async addSection(key: string) {
+    const batch = this.batches.get(key);
+    this.batches.delete(key);
     if (!batch || batch.images.length === 0) {
       return;
     }
-    const result: SectionResult<TSource> = { animalId, sources: batch.sources, articleCreated: false };
+    const { animalId, heading, sources } = batch;
+    const rows = newImageRows(batch.images, heading);
+    const result: SectionResult<TSource> = { animalId, heading, sources, articleCreated: false };
     try {
       result.animal = (await this.sheltify.getAnimals(true)).find(a => a.ID === animalId);
       if (!result.animal) {
@@ -111,10 +128,10 @@ export class AnimalImages<TSource> {
       }
       const article = result.animal.ArticleID ? await this.sheltify.getArticle(result.animal.ArticleID) : undefined;
       if (article) {
-        insertImageSection(article, animalId, newImageSection(batch.images));
+        insertImageRows(article, animalId, rows);
         await this.sheltify.saveArticle(article);
       } else {
-        await this.createArticle(result.animal, batch.images);
+        await this.createArticle(result.animal, rows);
         result.articleCreated = true;
       }
       this.log(`Bildersektion mit ${batch.images.length} Bild(ern) im Artikel von ${result.animal.Name} angelegt`);
@@ -126,9 +143,9 @@ export class AnimalImages<TSource> {
   }
 
   /** Like the admin: an article that starts with the chapter of the animal, linked to the animal. */
-  private async createArticle(animal: CmsAnimal, images: CmsImage[]) {
+  private async createArticle(animal: CmsAnimal, imageRows: Section[]) {
     const article = await this.sheltify.saveArticle({
-      Structure: { Rows: [newAnimalChapter(animal.ID!), newImageSection(images)] },
+      Structure: { Rows: [newAnimalChapter(animal.ID!), ...imageRows] },
       ContentUpdateNote: '',
       InternalNote: '',
     });

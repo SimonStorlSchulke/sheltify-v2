@@ -3,10 +3,13 @@ import { test } from 'node:test';
 import type { CmsArticle, Section } from '../../sheltify-lib/article-types.ts';
 import type { CmsImage } from '../../sheltify-lib/cms-types.ts';
 import { isPossibleNewAnimalName } from './animal-matcher.ts';
-import { insertImageSection, newAnimalChapter, newImageSection } from './article-placement.ts';
+import { insertImageRows, newAnimalChapter, newImageRows, newImageSection } from './article-placement.ts';
 
 const text = (html: string): Section => ({ SectionType: 'text', BackgroundColor: '', Content: { Html: html } });
 const images = (id: string): Section => newImageSection([{ ID: id } as CmsImage]);
+const title = (text: string, type: 'h1' | 'h2'): Section => ({
+  SectionType: 'title', BackgroundColor: '', Content: { Text: text, Type: type, Anchor: '', Centered: false },
+});
 const chapter = (animalId: string): Section => newAnimalChapter(animalId);
 const columnsWithImage = (id: string): Section => ({
   SectionType: 'columns',
@@ -15,14 +18,15 @@ const columnsWithImage = (id: string): Section => ({
 });
 
 /** Short labels of the rows: the text, the first image ID marked "new", or "chapter:<animal>". */
-function insert(rows: Section[], animalId: string): string[] {
+function insert(rows: Section[], animalId: string, heading?: string): string[] {
   const article = { Structure: { Rows: rows } } as CmsArticle;
-  insertImageSection(article, animalId, images('new') as never);
+  insertImageRows(article, animalId, newImageRows([{ ID: 'new' } as CmsImage], heading));
   return article.Structure.Rows.map(row => {
     switch (row.SectionType) {
       case 'text': return row.Content.Html;
       case 'image': return `img:${row.Content.MediaFiles[0]!.ID}`;
       case 'animal-chapter': return `chapter:${row.Content.AnimalID}`;
+      case 'title': return `${row.Content.Type}:${row.Content.Text}`;
       case 'columns': return 'columns';
       default: return row.SectionType;
     }
@@ -68,6 +72,21 @@ test('several animals: a missing chapter is added at the end', () => {
     insert([chapter('a'), images('a1'), chapter('b')], 'c'),
     ['chapter:a', 'img:a1', 'chapter:b', 'chapter:c', 'img:new'],
   );
+});
+
+test('the heading is an h2 directly above the new images', () => {
+  assert.deepEqual(insert([text('intro'), images('old')], 'a', 'Winter'), ['intro', 'h2:Winter', 'img:new', 'img:old']);
+  assert.deepEqual(insert([chapter('a')], 'a', 'Winter'), ['chapter:a', 'h2:Winter', 'img:new']);
+  assert.deepEqual(insert([chapter('a'), chapter('b')], 'c', 'Winter'),
+    ['chapter:a', 'chapter:b', 'chapter:c', 'h2:Winter', 'img:new']);
+});
+
+test('new images do not separate an h2 from its images', () => {
+  const rows = () => [chapter('a'), title('Winter', 'h2'), images('old')];
+  assert.deepEqual(insert(rows(), 'a', 'Sommer'), ['chapter:a', 'h2:Sommer', 'img:new', 'h2:Winter', 'img:old']);
+  assert.deepEqual(insert(rows(), 'a'), ['chapter:a', 'img:new', 'h2:Winter', 'img:old']);
+  assert.deepEqual(insert([...rows(), chapter('b')], 'a'), ['chapter:a', 'img:new', 'h2:Winter', 'img:old', 'chapter:b']);
+  assert.deepEqual(insert([title('Bello', 'h1'), images('old')], 'a'), ['h1:Bello', 'img:new', 'img:old']);
 });
 
 test('short messages that look like names count as new animal names', () => {

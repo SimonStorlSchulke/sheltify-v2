@@ -25,6 +25,13 @@ für den Bot verwenden und diese in die Gruppe aufnehmen.
   („Bello beim Spaziergang“), solange nur ein Tier genannt wird.
 - Gibt es mehrere Tiere mit dem Namen, gewinnt das noch nicht vermittelte, zuletzt geänderte.
 
+## Überschrift über den Bildern
+
+Nach dem Namen kann, mit Semikolon getrennt, eine Überschrift stehen: `Bello; im Winter 2026`. Der Bot legt den Text
+hinter dem ersten Semikolon als H2-Überschrift direkt über der Bildersektion an. Das geht als eigene Nachricht, als
+Bildunterschrift und als Antwort auf ein Bild. Der Tiername muss vor dem Semikolon stehen. Bilder desselben Tieres mit
+verschiedenen Überschriften kommen in getrennte Bildersektionen.
+
 ## Neue Tiere
 
 Passt ein Name zu keinem Tier, legt der Bot ein neues Tier an, sobald das erste Bild dazu hochgeladen wird. Das Tier
@@ -38,7 +45,8 @@ Admin löschen und die Bilder dem richtigen Tier zuordnen.
 ## Bildersektion im Artikel
 
 Etwa eine Minute nach dem letzten hochgeladenen Bild eines Tieres fügt der Bot alle diese Bilder als eine Bildersektion
-in den Artikel des Tieres ein:
+in den Artikel des Tieres ein. Steht direkt über der obersten Bildersektion eine H2-Überschrift, kommen die neuen Bilder
+über diese Überschrift.
 
 - Artikel mit einem Tier: über der obersten Bildersektion des Artikels. Hat der Artikel noch keine, ganz oben.
 - Artikel mit mehreren Tieren: im Abschnitt des Tieres (nach seinem Tierabschnitt bis zum nächsten), über dessen
