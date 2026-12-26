@@ -8,7 +8,7 @@
       }
     </div>
     <br>
-    <div class="sui flex-y">
+    <div class="list">
       @let entries = homeFoundService.entries();
       @for (entry of entries; track entry) {
         <a [class.selected]="selectedEntry()?.ID == entries[$index].ID" class="list-entry sui flex-y" (click)="toEntry(entry.ID); layout.mobileOpen.set(true)">
