@@ -137,6 +137,14 @@
     return () => stage?.removeEventListener('wheel', onWheel);
   });
 
+  // attached directly: iOS only sends clicks to a div that has its own click listener, not to a delegated one
+  $effect(() => {
+    if (!stage) return;
+    const node = stage;
+    node.addEventListener('click', onStageClick);
+    return () => node.removeEventListener('click', onStageClick);
+  });
+
   // --- pointer: pan, pinch, swipe, tap ---------------------------------------
 
   const pointers = new Map<number, { x: number, y: number }>();
@@ -144,6 +152,7 @@
     startX: number, startY: number, startTx: number, startTy: number,
     pinchDistance?: number, pinchScale?: number, moved: boolean,
   } | null = null;
+  let wasTap = false;
 
   function distance() {
     const [a, b] = [...pointers.values()];
@@ -151,6 +160,7 @@
   }
 
   function onPointerDown(e: PointerEvent) {
+    wasTap = false;
     try {
       stage!.setPointerCapture(e.pointerId);
     } catch {
@@ -203,13 +213,21 @@
       dx < 0 ? next() : previous();
       return;
     }
-    if (wasMoved) return;
-    // tap on the image zooms, tap next to it closes the lightbox
+    wasTap = !wasMoved;
+  }
+
+  /**
+   * Tap on the image zooms, tap next to it closes the lightbox. Closing on pointerup instead would
+   * let touch browsers send the following click to whatever is behind the lightbox.
+   */
+  function onStageClick(e: MouseEvent) {
+    if (!wasTap) return;
+    wasTap = false;
     if (isOnImage(e)) toggleZoomAt(e);
     else close();
   }
 
-  function isOnImage(e: PointerEvent): boolean {
+  function isOnImage(e: MouseEvent): boolean {
     const rect = imageElement?.getBoundingClientRect();
     return !!rect && e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
   }

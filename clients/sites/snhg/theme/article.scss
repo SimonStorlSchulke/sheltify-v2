@@ -45,6 +45,10 @@
 
   .themable-bg-accent-2 {
     background: var(--themable-bg-accent-2);
+    color: #fff;
+    h1, h2 {
+      color: #fff;
+    }
   }
 
   .themable-bg-accent-3 {
