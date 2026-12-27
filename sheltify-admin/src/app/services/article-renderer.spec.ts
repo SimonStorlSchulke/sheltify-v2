@@ -1,5 +1,6 @@
 import { CmsImage } from 'sheltify-lib/cms-types';
-import { getImageFormatUrl, getLargestAvailableImageSize } from './article-renderer';
+import { getLargestAvailableImageSize } from 'sheltify-lib/image-utils';
+import { getImageFormatUrl } from './article-renderer';
 
 function image(partial: Partial<CmsImage>): CmsImage {
   return { ID: 'img1', OriginalFileName: 'dog.jpg', LargestAvailableSize: 'large', ...partial } as CmsImage;

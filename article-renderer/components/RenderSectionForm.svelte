@@ -17,106 +17,109 @@
     tenantConfig?: CmsTenantConfiguration;
   } = $props();
 
+  /** Differs from the names of the inputs, which are their labels and may be "email" as well. */
+  const emailName = '__sender-email';
+
   const submitInfoHtml = $derived(section.Content.SubmitInfo
     ? resolveLinkTargets(resolveTenantPlaceholders(section.Content.SubmitInfo, tenantConfig))
     : '');
 
-  interface FormSubmissionData {
-    Type: string;
-    SenderMail: string;
-    Text: string;
-    SentTo: string;
-  }
+  const idPrefix = $props.id();
+  const inputId = (index: number, option?: number) => [idPrefix, index, option].filter(part => part !== undefined).join('-');
 
+  let form: HTMLFormElement;
   let loading = $state(false);
   let submitted = $state(false);
   let isFormValid = $state(false);
 
   function validateForm() {
-    const formElement = document.querySelector("form") as HTMLFormElement;
-    isFormValid = formElement?.checkValidity() ?? true;
+    isFormValid = form.checkValidity();
   }
 
-  async function handleSubmit() {
-    const formElement = document.querySelector("form") as HTMLFormElement;
-    const formData = new FormData(formElement);
+  function escapeHtml(value: string): string {
+    return value
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/\r?\n/g, '<br>');
+  }
+
+  function summaryEntry(label: string, value: string): string {
+    return `<strong>${escapeHtml(label)}</strong><br><span>${escapeHtml(value) || ' - '}</span><br><br>`;
+  }
+
+  function readableValue(inputType: string, value: string): string {
+    if (inputType === 'checkbox') return value ? 'Ja' : 'Nein';
+    if (inputType === 'calendar') return value.split('-').reverse().join('.');
+    return value;
+  }
+
+  async function handleSubmit(event: SubmitEvent) {
+    event.preventDefault();
+    // the preview in the cms has no submitUrl
+    if (loading || !submitUrl) return;
+
+    const formData = new FormData(form);
+    const text = (name: string) => String(formData.get(name) ?? '').trim();
+    const senderMail = text(emailName);
+
+    const summary = [
+      `<h2>${escapeHtml(section.Content.Name)}</h2>`,
+      summaryEntry('Absender', senderMail),
+      ...section.Content.Inputs.map(input => summaryEntry(input.Label, readableValue(input.Type, text(input.Label)))),
+    ].join('');
+
     loading = true;
-    const senderMail = (formData.get("email") || formData.get("Email") || "") as string;
-
-    // Build HTML summary of all form inputs
-    let htmlSummary = `<h2>${section.Content.Name}</h2>`;
-
-    htmlSummary += `<strong>Absender</strong><br><span>${senderMail || ' - '}</span><br><br>`;
-
-    for (const input of section.Content.Inputs) {
-      const value = formData.get(input.Label);
-      htmlSummary += `<strong>${input.Label}</strong><br><span>${value || ' - '}</span><br><br>`;
-    }
-
-    // Get email from form
-
-    const forwardMails = section.Content.ForwardToEmails.join(",");
-
-    // Create the submission object
-    const submissionData: FormSubmissionData = {
-      Type: section.Content.Name,
-      SenderMail: senderMail,
-      Text: htmlSummary,
-      SentTo: forwardMails,
-    };
-
-    console.log("Form Submission Data:", submissionData);
-
-    fetch(submitUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(submissionData),
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-      })
-      .then((data) => {
-        console.log("Form submitted successfully:", data);
-        submitted = true;
-        formElement.reset();
-      })
-      .catch((error) => {
-        console.error("There was a problem with the fetch operation:", error);
-        alert("Fehler beim Abschicken des Formulars - bitte schreiben Sie uns eine E-Mail.");
+    try {
+      const response = await fetch(submitUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          Type: section.Content.Name,
+          SenderMail: senderMail,
+          Text: summary,
+          SentTo: section.Content.ForwardToEmails.join(','),
+        }),
       });
+      if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+      submitted = true;
+      form.reset();
+    } catch (error) {
+      console.error('Submitting the form failed:', error);
+      alert('Fehler beim Abschicken des Formulars - bitte schreiben Sie uns eine E-Mail.');
+    } finally {
+      loading = false;
+    }
   }
 </script>
 
-<form>
+<form bind:this={form} oninput={validateForm} onsubmit={handleSubmit}>
   <div class="sui flex-y gap-2">
 
   <div class="form-group">
-    <label for="email">E-Mail <span class="required">*</span></label><br>
-    <input type="email" id="email" name="email" required onchange={validateForm} />
+    <label for={idPrefix}>E-Mail <span class="required">*</span></label><br>
+    <input type="email" id={idPrefix} name={emailName} autocomplete="email" required />
   </div>
 
-    {#each section.Content.Inputs as input}
+    {#each section.Content.Inputs as input, index}
     <div class="form-group">
-      <label for={input.Label}>{input.Label}{#if input.Required} <span class="required">*</span>{/if}</label>
+      <label for={inputId(index)}>{input.Label}{#if input.Required} <span class="required">*</span>{/if}</label>
       <br>
       
       {#if input.Type === 'textarea'}
-      <textarea id={input.Label} name={input.Label} required={input.Required} onchange={validateForm}></textarea>
+      <textarea id={inputId(index)} name={input.Label} required={input.Required}></textarea>
       {:else if input.Type === 'checkbox'}
-      <input type="checkbox" id={input.Label} name={input.Label} required={input.Required} onchange={validateForm} />
+      <input type="checkbox" id={inputId(index)} name={input.Label} required={input.Required} />
       {:else if input.Type === 'radio'}
-      {#each input.RadioOptions as option}
+      {#each input.RadioOptions ?? [] as option, optionIndex}
         <div class="radio-option sui ml-2 flex-x">
-          <input type="radio" id={`${input.Label}-${option}`} name={input.Label} value={option} required={input.Required} onchange={validateForm} />
-          <label for={`${input.Label}-${option}`}>{option}</label>
+          <input type="radio" id={inputId(index, optionIndex)} name={input.Label} value={option} required={input.Required} />
+          <label for={inputId(index, optionIndex)}>{option}</label>
         </div>
       {/each}
       {:else}
-      <input type={input.Type} id={input.Label} name={input.Label} required={input.Required} onchange={validateForm} />
+      <input type={input.Type === 'calendar' ? 'date' : input.Type} id={inputId(index)} name={input.Label} required={input.Required} />
       {/if}
       
     </div>
@@ -130,7 +133,7 @@
 
     {#if !submitted}
       
-      <button class="primary" class:loading={loading} type="button" onclick={handleSubmit} disabled={!isFormValid || loading}>{section.Content.SubmitButtonText || "Abschicken"}</button>
+      <button class="primary" class:loading type="submit" disabled={!isFormValid || loading}>{section.Content.SubmitButtonText || "Abschicken"}</button>
       {#if !isFormValid}
         <span class="required-info">Alle mit <span class="required">*</span> markierten Felder müssen ausgefüllt werden</span>
       {/if}

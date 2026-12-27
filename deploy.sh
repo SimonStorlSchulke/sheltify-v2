@@ -10,6 +10,7 @@
 #   backend  build the backend and restart it in the screen session "sheltify-backend"
 #   clients  update the dependencies of the client sites (the sites themselves are built
 #            by the backend via "Seite bauen")
+#   landing  build the landing page and copy it to /var/www/sheltify/landing
 #   bot      install the WhatsApp bot and restart it in the screen session "sheltify-whatsapp-bot"
 #            (skipped until whatsapp-bot/.env exists)
 #   all      all of the above
@@ -17,7 +18,7 @@
 # admin and clients also rebuild the shared packages article-renderer and sheltify-lib.
 
 usage() {
-  sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 fail() {
@@ -30,6 +31,7 @@ fail() {
 DEPLOY_ADMIN=false
 DEPLOY_BACKEND=false
 DEPLOY_CLIENTS=false
+DEPLOY_LANDING=false
 DEPLOY_BOT=false
 
 [ $# -eq 0 ] && set -- all
@@ -39,23 +41,24 @@ for part in "$@"; do
     admin)   DEPLOY_ADMIN=true ;;
     backend) DEPLOY_BACKEND=true ;;
     clients) DEPLOY_CLIENTS=true ;;
+    landing) DEPLOY_LANDING=true ;;
     bot)     DEPLOY_BOT=true ;;
-    all)     DEPLOY_ADMIN=true; DEPLOY_BACKEND=true; DEPLOY_CLIENTS=true; DEPLOY_BOT=true ;;
+    all)     DEPLOY_ADMIN=true; DEPLOY_BACKEND=true; DEPLOY_CLIENTS=true; DEPLOY_LANDING=true; DEPLOY_BOT=true ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown part: $part" >&2; usage >&2; exit 1 ;;
   esac
 done
 
-echo "Deploying: $( $DEPLOY_ADMIN && printf 'admin ' )$( $DEPLOY_BACKEND && printf 'backend ' )$( $DEPLOY_CLIENTS && printf 'clients ' )$( $DEPLOY_BOT && printf 'bot' )"
+echo "Deploying: $( $DEPLOY_ADMIN && printf 'admin ' )$( $DEPLOY_BACKEND && printf 'backend ' )$( $DEPLOY_CLIENTS && printf 'clients ' )$( $DEPLOY_LANDING && printf 'landing ' )$( $DEPLOY_BOT && printf 'bot' )"
 
 # --- update the code ------------------------------------------------------------
 
 git reset --hard origin/main || fail "git reset"
 git pull || fail "git pull"
 
-# --- node based parts (admin, clients, bot) -------------------------------------
+# --- node based parts (admin, clients, landing, bot) -------------------------------------
 
-if $DEPLOY_ADMIN || $DEPLOY_CLIENTS || $DEPLOY_BOT; then
+if $DEPLOY_ADMIN || $DEPLOY_CLIENTS || $DEPLOY_LANDING || $DEPLOY_BOT; then
   # nvm is a shell function - load it when the script runs in a fresh shell
   if ! command -v nvm >/dev/null 2>&1; then
     export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
@@ -84,6 +87,16 @@ fi
 if $DEPLOY_CLIENTS; then
   npm i --prefix ./clients || fail "clients npm install"
   echo "Client dependencies updated - rebuild the sites with \"Seite bauen\" to publish changes."
+fi
+
+if $DEPLOY_LANDING; then
+  npm ci --prefix ./landing || fail "landing npm ci"
+  # build first, so a failing build leaves the deployed landing page untouched
+  npm run --prefix ./landing build || fail "landing build"
+  sudo rm -rf /var/www/sheltify/landing
+  sudo mkdir -p /var/www/sheltify/landing || fail "creating /var/www/sheltify/landing"
+  sudo cp -r ./landing/dist/. /var/www/sheltify/landing || fail "copying the landing page"
+  echo "Landing page deployed."
 fi
 
 # --- backend ----------------------------------------------------------------------

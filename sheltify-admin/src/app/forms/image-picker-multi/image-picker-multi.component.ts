@@ -47,7 +47,9 @@ export class ImagePickerMultiComponent extends InputBaseComponent {
     this.twoWayModel.set(newArr);
   }
 
-  editImage(image: CmsImage) {
-    this.modalService.openFinishable(ImageEditorComponent, {openedAsModalImage: image});
+  async editImage(image: CmsImage) {
+    await this.modalService.openFinishable(ImageEditorComponent, {openedAsModalImage: image});
+    // the editor changes the image itself, only a new array shows it here and in the preview
+    this.twoWayModel.set([...this.twoWayModel()]);
   }
 }

@@ -31,6 +31,7 @@ export class HomeFoundEditorComponent {
   entry = input.required<CmsHomeFoundEntry>();
 
   modified = output<void>();
+  deleted = output<void>();
 
   constructor() {
     this.askSaveService.registerSaveHandler(() => this.save(), inject(DestroyRef));
@@ -49,7 +50,8 @@ export class HomeFoundEditorComponent {
 
   async delete() {
     if (!await this.alertService.confirmDelete(`Rückmeldung zu „${this.entry().AnimalName}“`)) return;
-    await firstValueFrom(this.cmsRequestService.deleteHomeFoundEntries([this.entry()!.ID]));
-    this.modified.emit();
+    await firstValueFrom(this.cmsRequestService.deleteHomeFoundEntries([this.entry().ID]));
+    this.askSaveService.clean();
+    this.deleted.emit();
   }
 }

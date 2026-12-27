@@ -1,10 +1,8 @@
 import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { type SectionForm, } from 'sheltify-lib/article-types';
-import { AlertService } from '@app/services/alert.service';
 import { AuthService } from '@app/services/auth.service';
 import { TenantConfigurationService } from '@app/services/tenant-configuration.service';
-import { AlertChoice } from '@app/ui/alert/alert.component';
 import { TextInputComponent } from "@app/forms/text-input/text-input.component";
 import { CheckboxInputComponent } from "@app/forms/checkbox-input/checkbox-input.component";
 import { SelectInputComponent } from "@app/forms/select-input/select-input.component";
@@ -21,10 +19,8 @@ export class SectionEditorFormComponent {
 
   section = input.required<SectionForm>();
 
-  alertService = inject(AlertService);
   private tenantConfigurationService = inject(TenantConfigurationService);
   private readonly isReadonly = inject(AuthService).isReadonly;
-  d = [''] as unknown as AlertChoice[]
 
   async add() {
     this.section().Content

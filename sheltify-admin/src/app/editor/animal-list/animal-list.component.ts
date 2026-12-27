@@ -47,7 +47,6 @@ export class AnimalListComponent {
   private router = inject(Router);
   private activatedRoute = inject(ActivatedRoute);
 
-  editedAnimals = signal(new Map<string, CmsAnimal>([]));
   selectedAnimal = signal<CmsAnimal | null>(null);
 
   animalsWithSameArticle = computed(() => {
@@ -55,10 +54,8 @@ export class AnimalListComponent {
   });
 
   pageUrl = computed(() => {
-    let url = this.tenantConfigurationService.config()?.SiteUrl;
+    const url = this.tenantConfigurationService.siteUrl();
     if (!url) return undefined;
-
-    if (!url.endsWith('/')) url += '/';
 
     const animals = this.animalsWithSameArticle();
 
@@ -109,13 +106,8 @@ export class AnimalListComponent {
     await this.toAnimal(savedAnimal.ID);
   }
 
-  onSavedAnimal(animal: CmsAnimal | null) {
-    if (animal) {
-      //TODO wenn deployed: gucken ob das wirklich sinnvoll ist oder ob ein einfacher reload besser wäre.
-      // structurecClone hier sinnvoll? Wenns fehlt wird liste bei jeder änderung geupdated, auch wenn nicht gespeichert wurde...
-      this.editedAnimals.update(map => map.set(animal.ID!, structuredClone(animal)));
-      this.animalService.reloadAnimals();
-    }
+  onSavedAnimal() {
+    this.animalService.reloadAnimals();
   }
 
   onDeletedAnimal() {

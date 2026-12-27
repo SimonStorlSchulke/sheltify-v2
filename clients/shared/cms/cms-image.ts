@@ -1,14 +1,7 @@
 import { cms } from '@shared/cms/sheltify-access.ts';
-import type { CmsImage, CmsImagesSize } from 'sheltify-lib/cms-types.ts';
-import { getImagePath } from 'sheltify-lib/image-utils.ts';
+import type { CmsImage } from 'sheltify-lib/cms-types.ts';
 
-export function getImageSrc(image: CmsImage, requestedSize: CmsImagesSize): string {
-  return `${cms.uploadsUrl}${getImagePath(image, requestedSize)}`;
-}
-
-export function getSvgSrc(image: CmsImage): string {
-  return `${cms.uploadsUrl}${image.ID}`;
-}
+export { getImageSrc } from 'article-renderer/util.ts';
 
 function isCmsImage(obj: any): obj is CmsImage {
   return obj && typeof obj === 'object' && 'LargestAvailableSize' in obj;
@@ -48,7 +41,6 @@ export async function refetchCmsImagesDeep<T>(
 
   const map = new Map(fetchedImages.map(img => [img.ID, img]));
 
-  // --- 4. Replace images ---
   function replace(obj: any): any {
     if (!obj) return obj;
 

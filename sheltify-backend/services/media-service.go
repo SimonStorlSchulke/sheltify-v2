@@ -9,118 +9,90 @@ import (
 	"path/filepath"
 	"sheltify-backend/repository"
 	"sheltify-backend/shtypes"
+	"slices"
 	"strings"
 )
 
-func StoreMultiPartFile(multiPartFile multipart.File, savePath string) error {
-	fileBytes, err := io.ReadAll(multiPartFile)
+const uploadsDir = "uploads"
+
+// StoreUpload saves the uploaded file under the file name in the uploads folder.
+func StoreUpload(upload *multipart.FileHeader, fileName string) (err error) {
+	uploadedFile, err := upload.Open()
 	if err != nil {
 		return err
 	}
+	defer uploadedFile.Close()
 
-	err = os.MkdirAll("uploads", os.ModePerm)
-	if err != nil {
+	if err := os.MkdirAll(uploadsDir, os.ModePerm); err != nil {
 		return err
 	}
 
-	storedFile, err := os.Create(savePath)
+	storedFile, err := os.Create(filepath.Join(uploadsDir, fileName))
 	if err != nil {
 		return err
 	}
-	defer storedFile.Close()
+	defer func() { err = errors.Join(err, storedFile.Close()) }()
 
-	_, err = storedFile.Write(fileBytes)
+	_, err = io.Copy(storedFile, uploadedFile)
 	return err
 }
 
+// DeleteMedia deletes the tenant's media files and returns the ids of those that could not be deleted.
 func DeleteMedia(ids []string, tenant string) []string {
 	notDeletedIds := []string{}
 	for _, id := range ids {
-		err := repository.DeleteMediaFileMeta(id, tenant)
-		if err == nil {
-			DeleteUploadsWithPrefix(id)
-		} else {
+		if err := repository.DeleteMediaFileMeta(id, tenant); err != nil {
+			fmt.Printf("could not delete media file %q: %v\n", id, err)
 			notDeletedIds = append(notDeletedIds, id)
+			continue
+		}
+		if err := DeleteUploadsOfMedia(id); err != nil {
+			fmt.Printf("could not delete the uploads of media file %q: %v\n", id, err)
 		}
 	}
 	return notDeletedIds
 }
 
-func DeleteUploadsWithPrefix(prefix string) error {
-	files, err := os.ReadDir("uploads")
+// DeleteUploadsOfMedia deletes the stored files of the media file except those with the file names in keep.
+func DeleteUploadsOfMedia(id string, keep ...string) error {
+	// a shorter id would be the prefix of files of other media
+	if len(id) != mediaIDLength {
+		return fmt.Errorf("invalid media id %q", id)
+	}
+
+	files, err := os.ReadDir(uploadsDir)
 	if err != nil {
 		return fmt.Errorf("failed to read directory: %w", err)
 	}
 
+	var errs []error
 	for _, file := range files {
-		if strings.HasPrefix(file.Name(), prefix) {
-			filePath := filepath.Join("uploads", file.Name())
-			if err := os.Remove(filePath); err != nil {
-				fmt.Printf("failed to delete file %s: %v\n", filePath, err)
-			} else {
-				fmt.Printf("deleted file: %s\n", filePath)
-			}
+		if strings.HasPrefix(file.Name(), id) && !slices.Contains(keep, file.Name()) {
+			errs = append(errs, os.Remove(filepath.Join(uploadsDir, file.Name())))
 		}
 	}
-	return nil
+	return errors.Join(errs...)
 }
 
-func GetMediaFilesByTags(tags []string, tenant string) ([]shtypes.MediaFile, error) {
-	return repository.GetMediaFilesByTags(tags, tenant)
-}
-
-func AddTagToMedia(mediaID string, tagNames []string, tenant string) error {
-	mediaFile, err := repository.GetMediaFileMetaById(mediaID)
+func AddTagsToMedia(mediaFile *shtypes.MediaFile, tagNames []string) error {
+	tags, err := repository.FindOrCreateTags(tagNames, mediaFile.TenantID)
 	if err != nil {
 		return err
 	}
-
-	var tags []*shtypes.Tag
-	for _, tagName := range tagNames {
-		tag, _ := repository.GetTagByName(tagName, tenant)
-		if tag == nil {
-			newTag := &shtypes.Tag{Name: tagName}
-			newTag.TenantID = tenant
-			repository.CreateTag(newTag)
-			tags = append(tags, newTag)
-		} else {
-			tags = append(tags, tag)
-		}
-	}
-
-	err = repository.AppendMediaTags(mediaFile, tags)
-	if err != nil {
-		return errors.New("failed to update media file with new tag")
-	}
-
-	return nil
+	return repository.AppendMediaTags(mediaFile, tags)
 }
 
-func AddAnimalsToMedia(mediaID string, animalIds []string, tenant string) error {
-	mediaFile, err := repository.GetMediaFileMetaById(mediaID)
+func AddAnimalsToMedia(mediaFile *shtypes.MediaFile, animalIds []string) error {
+	animals, err := AnimalsOfTenant(animalIds, mediaFile.TenantID)
 	if err != nil {
 		return err
 	}
-
-	var animals []shtypes.Animal
-	err = repository.DefaultGetByIDs(animalIds, tenant, &animals)
-	if err != nil {
-		return err
-	}
-
-	animalPointers := make([]*shtypes.Animal, len(animals))
-	for i := range animals {
-		animalPointers[i] = &animals[i]
-	}
-
-	err = repository.AppendMediaAnimals(mediaFile, animalPointers)
-	if err != nil {
-		return errors.New("failed to update media file with new animals")
-	}
-
-	return nil
+	return repository.AppendMediaAnimals(mediaFile, animals)
 }
 
-func SaveMedia(media *shtypes.MediaFile) {
-	repository.SaveMedia(media)
+// AnimalsOfTenant returns the animals with these ids. Animals of other tenants are left out.
+func AnimalsOfTenant(ids []string, tenant string) ([]*shtypes.Animal, error) {
+	var animals []*shtypes.Animal
+	err := repository.DefaultGetByIDs(ids, tenant, &animals)
+	return animals, err
 }

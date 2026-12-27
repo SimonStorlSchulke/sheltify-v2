@@ -60,19 +60,16 @@ describe('ArticleEditorService', () => {
       expect(rows()).toEqual([c, a, b]);
     });
 
-    it('moves a section into a column and emits the columns section', () => {
+    it('moves a section into a column', () => {
       const a = text('a');
       const columns = createEmptySection('columns') as SectionColumns;
       setRows([a, columns]);
-      const moved: Section[] = [];
-      service.sectionMoved.subscribe(section => moved.push(section));
       service.enterMoveMode(a);
 
       const column = columns.Content.Columns[1].Sections;
-      expect(service.moveMovedSectionTo(column, 0, columns)).toBe(true);
+      expect(service.moveMovedSectionTo(column, 0, true)).toBe(true);
       expect(rows()).toEqual([columns]);
       expect(column).toEqual([a]);
-      expect(moved).toEqual([columns]);
     });
 
     it('moves a section out of a column', () => {
@@ -93,7 +90,7 @@ describe('ArticleEditorService', () => {
       setRows([nested, columns]);
       service.enterMoveMode(nested);
 
-      expect(service.moveMovedSectionTo(columns.Content.Columns[0].Sections, 0, columns)).toBe(false);
+      expect(service.moveMovedSectionTo(columns.Content.Columns[0].Sections, 0, true)).toBe(false);
       expect(openAlert).toHaveBeenCalled();
       expect(rows()).toEqual([nested, columns]);
     });
@@ -127,30 +124,6 @@ describe('ArticleEditorService', () => {
         ],
       });
       expect(TestBed.inject(ArticleEditorService).copiedSection()).toEqual(text('stored'));
-    });
-  });
-
-  describe('deleteSection', () => {
-    it('deletes after confirmation', async () => {
-      const [a, b] = [text('a'), text('b')];
-      setRows([a, b]);
-      await service.deleteSection(0);
-      expect(rows()).toEqual([b]);
-    });
-
-    it('keeps the section when not confirmed', async () => {
-      openAlert.mockResolvedValue('nein');
-      const a = text('a');
-      setRows([a]);
-      await service.deleteSection(0);
-      expect(rows()).toEqual([a]);
-    });
-
-    it('deletes without asking when confirmation is disabled', async () => {
-      setRows([text('a')]);
-      await service.deleteSection(0, false);
-      expect(openAlert).not.toHaveBeenCalled();
-      expect(rows()).toEqual([]);
     });
   });
 });

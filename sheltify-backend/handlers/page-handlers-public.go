@@ -21,7 +21,7 @@ func GetPageByPath(w http.ResponseWriter, r *http.Request) {
 	page, err := repository.GetPageByPath(tenant, path)
 
 	if err != nil {
-		http.NotFound(w, r)
+		loadErrorResponse(w, r, err)
 		return
 	}
 	okResponse(w, page)

@@ -3,6 +3,12 @@
   .file {
     max-width: 450px;
     cursor: pointer;
+    outline: 1px solid #bbb;
+    padding: 12px;
+
+    &:hover button {
+      text-decoration: underline;
+    }
 
     img {
       width: 60px;
@@ -23,16 +29,5 @@
 
   i {
     font-size: 0.8rem;
-  }
-
-  a {
-    outline: 1px solid #bbb;
-    padding: 12px;
-
-    &:hover {
-      button {
-        text-decoration: underline;
-      }
-    }
   }
 }

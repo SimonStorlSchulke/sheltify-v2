@@ -118,7 +118,7 @@ export class SectionEditorColumnsComponent {
   moveToColumnRow(iCol: number, iRow: number) {
     if (!this.articleEditorService.movedItem()) return;
     const target = this.section().Content.Columns[iCol].Sections;
-    this.articleEditorService.moveMovedSectionTo(target, iRow, this.section());
+    this.articleEditorService.moveMovedSectionTo(target, iRow, true);
     // timeout so the click following this mouseup doesn't open the section picker
     setTimeout(() => this.articleEditorService.exitMoveMode(), 1);
   }

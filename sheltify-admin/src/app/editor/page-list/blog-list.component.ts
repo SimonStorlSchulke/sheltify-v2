@@ -24,7 +24,7 @@ export const blogResolver: ResolveFn<CmsBlogEntry> = (route: ActivatedRouteSnaps
 }
 
 @Component({
-  selector: 'app-page-list',
+  selector: 'app-blog-list',
   imports: [
     DatePipe,
     BlogEditorComponent,
@@ -50,7 +50,7 @@ export class BlogListComponent {
 
   constructor() {
     this.activatedRoute.data.pipe(takeUntilDestroyed()).subscribe(({blog}) => this.selectedBlog.set(blog));
-    this.tenantConfigurationService.blogCategories().then(animalKinds => this.blogCategories.set(['alle', ...animalKinds]));
+    this.tenantConfigurationService.blogCategories().then(categories => this.blogCategories.set(['alle', ...categories]));
   }
 
   selectedBlog = signal<CmsBlogEntry | null>(null);
@@ -61,10 +61,10 @@ export class BlogListComponent {
   });
 
   async newBlog() {
-    const blog = createNewBlog();
-    blog.Title = await this.modalService.openFinishable(TextInputModalComponent, {label: 'Blogtitel eingeben'}) ?? '';
-    const savedBlog = await firstValueFrom(this.cmsRequestService.saveBlogEntry(blog));
-    this.toBlog(savedBlog.ID)
+    const title = (await this.modalService.openFinishable(TextInputModalComponent, {label: 'Blogtitel eingeben'}))?.trim();
+    if (!title) return;
+    const savedBlog = await firstValueFrom(this.cmsRequestService.saveBlogEntry({...createNewBlog(), Title: title}));
+    await this.toBlog(savedBlog.ID);
     this.blogService.reloadBlogs();
   }
 

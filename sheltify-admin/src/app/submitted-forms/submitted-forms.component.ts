@@ -29,7 +29,6 @@ export class SubmittedFormsComponent {
   private router = inject(Router);
   private alertService = inject(AlertService);
 
-  animals = signal<CmsFormSubmission[]>([]);
   forms = signal<CmsFormSubmission[]>([]);
   selectedForm = signal<CmsFormSubmission | undefined>(undefined);
 
@@ -57,7 +56,7 @@ export class SubmittedFormsComponent {
     const forms = await firstValueFrom(
       this.cmsRequestService.getSubmittedForms()
     );
-    this.forms.set(forms);
+    this.forms.set(forms ?? []);
   }
 
   async toForm(id: string) {
@@ -65,10 +64,8 @@ export class SubmittedFormsComponent {
   }
 
   private async setFormRead(id: string) {
-    if(!this.authService.hasAnyPermission() || this.selectedForm()?.LastModifiedBy) {
-      //already set to read
-      return;
-    }
+    const alreadyRead = !!this.selectedForm()?.LastModifiedBy;
+    if (alreadyRead || !this.authService.hasAnyPermission()) return;
     await firstValueFrom(this.cmsRequestService.readSubmittedForm(id));
     const userId = this.authService.getLoggedInUser()?.ID;
 

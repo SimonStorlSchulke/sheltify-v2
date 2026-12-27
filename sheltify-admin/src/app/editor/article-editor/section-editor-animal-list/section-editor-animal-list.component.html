@@ -1,5 +1,5 @@
 @let config = tenantConfigurationService.config();
-<div class="sui flex-y gap-2 wrap" (input)="onInput.next()">
+<div class="sui flex-y gap-2 wrap" (input)="tempDataLoader.loadAfterTyping()">
 
     <app-number-input
       idName="amount" label="Maximal angezeigte Anzahl (freilassen für alle)"
@@ -28,7 +28,7 @@
         male: 'männlich',
         female: 'weiblich',
       }"
-        (onInputChange)="onInput.next()"
+        (onInputChange)="tempDataLoader.loadAfterTyping()"
         [(twoWayModel)]="section().Content.Gender"
       />
       @if (config?.AnimalFeatureNoAdoption) {
@@ -41,7 +41,7 @@
           yes: 'ja',
           no: 'nein',
         }"
-          (onInputChange)="onInput.next()"
+          (onInputChange)="tempDataLoader.loadAfterTyping()"
           [(twoWayModel)]="section().Content.NoAdoption"
         />
       }
@@ -54,7 +54,7 @@
         [options]="animalStati"
         [multiSelect]="true"
         [(twoWayModelMulti)]="section().Content.StatusInclude"
-        (twoWayModelMultiChange)="onInput.next()"
+        (twoWayModelMultiChange)="tempDataLoader.loadAfterTyping()"
       />
       <app-radio-buttons-input
         idName="status"
@@ -62,7 +62,7 @@
         [options]="animalStati"
         [multiSelect]="true"
         [(twoWayModelMulti)]="section().Content.StatusExclude"
-        (twoWayModelMultiChange)="onInput.next()"
+        (twoWayModelMultiChange)="tempDataLoader.loadAfterTyping()"
       />
     </div>
 
@@ -73,12 +73,12 @@
       [optionTranslations]="['unvermittelt', 'angefragt', 'Zuhause gefunden']"
       [multiSelect]="true"
       [(twoWayModelMulti)]="section().Content.HomeFoundStatusExclude"
-      (twoWayModelMultiChange)="onInput.next()"
+      (twoWayModelMultiChange)="tempDataLoader.loadAfterTyping()"
     />
 
     <app-animal-bubble-stati-input [cardOptions]="section().Content" (cardOptionsChange)="triggerRerender.emit()"/>
 
   <br>
-  <app-animal-order-lists [animals]="section().TempFoundAnimals ?? []" [order]="section().Content" (orderChange)="updateAnimals()"/>
+  <app-animal-order-lists [animals]="section().TempFoundAnimals ?? []" [order]="section().Content" (orderChange)="tempDataLoader.load()"/>
 
 </div>

@@ -19,6 +19,6 @@
     </div>
   </div>
   @if (selectedEntry(); as entry) {
-    <app-home-found-editor (modified)="onModified(); layout.mobileOpen.set(false)" [entry]="entry" class="content"/>
+    <app-home-found-editor (modified)="onModified(); layout.mobileOpen.set(false)" (deleted)="onDeleted(); layout.mobileOpen.set(false)" [entry]="entry" class="content"/>
   }
 </app-left-sidebar-layout>

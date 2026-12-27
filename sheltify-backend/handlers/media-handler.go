@@ -33,7 +33,7 @@ func GetMediaByTags(w http.ResponseWriter, r *http.Request) {
 		medias, err = repository.GetMediaFilesByTags(tags, tenant)
 	}
 	if err != nil {
-		internalServerErrorResponse(w, r, err.Error())
+		loadErrorResponse(w, r, err)
 		return
 	}
 	okResponse(w, medias)
@@ -62,8 +62,8 @@ func GetMediaByIds(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var medias []shtypes.MediaFile
-	if err := repository.DefaultGetByIDs(req.IDs, tenant, &medias); err != nil {
-		internalServerErrorResponse(w, r, err.Error())
+	if err := repository.DefaultGetByIDs(req.IDs, tenant, &medias, "MediaTags", "TaggedAnimals"); err != nil {
+		loadErrorResponse(w, r, err)
 		return
 	}
 	okResponse(w, medias)
@@ -84,301 +84,215 @@ func GetMediaByAnimalIDs(w http.ResponseWriter, r *http.Request) {
 		medias, err = repository.GetMediaFilesByAnimalIds(animalIds, tenant)
 	}
 	if err != nil {
-		internalServerErrorResponse(w, r, err.Error())
+		loadErrorResponse(w, r, err)
 		return
 	}
 	okResponse(w, medias)
 }
 
-func AddAnimalsToMedia(w http.ResponseWriter, r *http.Request) {
-	mediaId := chi.URLParam(r, "mediaId")
-	animalIds := r.URL.Query().Get("animalIds")
+// larger uploads are buffered on disk instead of in memory
+const uploadMemoryBytes = 50 << 20
 
-	if mediaId == "" || animalIds == "" {
-		badRequestResponse(w, r, "mediaId and animalIds must be provided")
-		return
+var scaledImageSizes = []string{"thumbnail", "small", "medium", "large", "xlarge"}
+
+type storedUpload struct {
+	fileName string
+	header   *multipart.FileHeader
+}
+
+// parseUpload reads the multipart form of the request. Call cleanUp when the uploaded files are stored.
+func parseUpload(w http.ResponseWriter, r *http.Request) (cleanUp func(), ok bool) {
+	if err := r.ParseMultipartForm(uploadMemoryBytes); err != nil {
+		badRequestResponse(w, r, "Der Upload konnte nicht gelesen werden: "+err.Error())
+		return nil, false
+	}
+	return func() { r.MultipartForm.RemoveAll() }, true
+}
+
+func uploadedFile(r *http.Request, field string) *multipart.FileHeader {
+	if headers := r.MultipartForm.File[field]; len(headers) > 0 {
+		return headers[0]
+	}
+	return nil
+}
+
+// imageUploads returns the uploaded files of the image: an svg or its scaled webps.
+// It also sets the largest size of the image. Answers with 400 if the files don't fit the file name.
+func imageUploads(w http.ResponseWriter, r *http.Request, media *shtypes.MediaFile) (uploads []storedUpload, ok bool) {
+	svg := uploadedFile(r, "svg")
+	if (svg != nil) != shtypes.IsSvgFileName(media.OriginalFileName) {
+		badRequestResponse(w, r, "FileName must end with .svg exactly when an svg is uploaded")
+		return nil, false
+	}
+	if svg != nil {
+		media.LargestAvailableSize = "xlarge"
+		return []storedUpload{{media.ID + ".svg", svg}}, true
 	}
 
-	user := services.UserFromRequest(r)
+	for _, size := range scaledImageSizes {
+		if header := uploadedFile(r, size); header != nil {
+			uploads = append(uploads, storedUpload{media.ID + "_" + size + ".webp", header})
+			media.LargestAvailableSize = size
+		}
+	}
+	if len(uploads) == 0 {
+		badRequestResponse(w, r, "Keine Datei hochgeladen")
+		return nil, false
+	}
+	return uploads, true
+}
 
-	err := services.AddAnimalsToMedia(mediaId, strings.Split(animalIds, ","), user.TenantID)
+func storeUploads(uploads []storedUpload) error {
+	for _, upload := range uploads {
+		if err := services.StoreUpload(upload.header, upload.fileName); err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
-	if err != nil {
-		internalServerErrorResponse(w, r, fmt.Sprintf("Could not add animals to media: %v", err))
-		return
+// createMedia stores a new media file with the tags and animals of the request. Returns false after answering with an error.
+func createMedia(w http.ResponseWriter, r *http.Request, media *shtypes.MediaFile, uploads []storedUpload) bool {
+	if errMessage := media.Validate(); errMessage != "" {
+		badRequestResponse(w, r, errMessage)
+		return false
+	}
+	if err := repository.CreateMediaFileMeta(media); err != nil {
+		failedResponse(w, r, "Failed to store Metadata", err)
+		return false
 	}
 
-	emptyOkResponse(w)
+	if err := storeUploads(uploads); err != nil {
+		failedResponse(w, r, "Die Datei konnte nicht gespeichert werden", err)
+		services.DeleteMedia([]string{media.ID}, media.TenantID)
+		return false
+	}
+
+	if err := services.AddTagsToMedia(media, splitList(r.FormValue("Tags"))); err != nil {
+		logger.RequestError(r, media.ID, fmt.Errorf("could not add tags: %w", err))
+	}
+	if err := services.AddAnimalsToMedia(media, splitList(r.FormValue("AnimalIDs"))); err != nil {
+		logger.RequestError(r, media.ID, fmt.Errorf("could not add animals: %w", err))
+	}
+	return true
+}
+
+func newMediaFromForm(r *http.Request) *shtypes.MediaFile {
+	media := &shtypes.MediaFile{
+		OriginalFileName: r.FormValue("FileName"),
+		Title:            r.FormValue("Title"),
+		Description:      r.FormValue("Description"),
+	}
+	media.ID = uuid.NewString()
+	media.TenantID = services.UserFromRequest(r).TenantID
+	return media
 }
 
 func UploadFiles(w http.ResponseWriter, r *http.Request) {
-	// upload 50 MB max
-	r.ParseMultipartForm(50 << 20)
-
-	user := services.UserFromRequest(r)
-
-	uploadedFiles := []multipart.File{}
-
-	uuid := uuid.NewString()
-
-	entity := shtypes.MediaFile{
-		NonImage:         true,
-		OriginalFileName: r.FormValue("FileName"),
-		Title:            r.FormValue("Title"),
-		Description:      r.FormValue("Description"),
-		FocusX:           0.5,
-		FocusY:           0.5,
+	cleanUp, ok := parseUpload(w, r)
+	if !ok {
+		return
 	}
+	defer cleanUp()
 
-	entity.ID = uuid
-	entity.TenantID = user.TenantID
-
-	//for _, sizeLabel := range sizeNames {
-	uploadedFile, _, err := r.FormFile("File")
-	if err == nil {
-		uploadedFiles = append(uploadedFiles, uploadedFile)
-		fmt.Println("Uploaded file")
-		entity.LargestAvailableSize = "original"
-		defer uploadedFile.Close()
-	}
-	//}
-
-	errMessage := entity.Validate()
-	if errMessage != "" {
-		badRequestResponse(w, r, errMessage)
+	file := uploadedFile(r, "File")
+	if file == nil {
+		badRequestResponse(w, r, "Keine Datei hochgeladen")
 		return
 	}
 
-	err = repository.CreateMediaFileMeta(&entity)
-	if err != nil {
-		internalServerErrorResponse(w, r, "Failed to store Metadata")
+	media := newMediaFromForm(r)
+	media.NonImage = true
+	media.FocusX, media.FocusY = 0.5, 0.5
+	media.LargestAvailableSize = "original"
+
+	fileName := media.ID + filepath.Ext(media.OriginalFileName)
+	if !createMedia(w, r, media, []storedUpload{{fileName, file}}) {
 		return
 	}
-
-	tagsStr := r.FormValue("Tags")
-	fmt.Println("Tags received:", tagsStr)
-
-	fmt.Println("Tags received:", tagsStr)
-	if tagsStr != "" {
-		tags := strings.Split(tagsStr, ",")
-		services.AddTagToMedia(uuid, tags, user.TenantID)
-	}
-
-	animalIDsStr := r.FormValue("AnimalIDs")
-	if animalIDsStr != "" {
-		animalIDs := strings.Split(animalIDsStr, ",")
-		services.AddAnimalsToMedia(uuid, animalIDs, user.TenantID)
-	}
-
-	for _, uploadedFile := range uploadedFiles {
-
-		filename := uuid + filepath.Ext(entity.OriginalFileName)
-		savePath := filepath.Join("uploads", filename)
-		fmt.Println(savePath)
-
-		err = services.StoreMultiPartFile(uploadedFile, savePath)
-		if err != nil {
-			internalServerErrorResponse(w, r, err.Error())
-			repository.DeleteMediaFileMeta(uuid, user.TenantID)
-			return
-		}
-	}
-	logger.Created(r, uuid)
-	createdResponse(w, entity)
+	logger.Created(r, media.ID)
+	createdResponse(w, media)
 }
 
 func UploadScaledWebps(w http.ResponseWriter, r *http.Request) {
-
-	// upload 50 MB max
-	r.ParseMultipartForm(50 << 20)
-
-	user := services.UserFromRequest(r)
-
-	uploadedFiles := []multipart.File{}
-
-	sizeNames := []string{"thumbnail", "small", "medium", "large", "xlarge"}
-
-	uuid := uuid.NewString() //TODO can I avoid doing this manually here?
-
-	focusX, err1 := strconv.ParseFloat(r.FormValue("FocusX"), 32)
-	focusY, err2 := strconv.ParseFloat(r.FormValue("FocusY"), 32)
-
-	entity := shtypes.MediaFile{
-		NonImage:         false,
-		OriginalFileName: r.FormValue("FileName"),
-		Title:            r.FormValue("Title"),
-		Description:      r.FormValue("Description"),
-		FocusX:           float32(focusX),
-		FocusY:           float32(focusY),
-	}
-
-	entity.ID = uuid
-	entity.TenantID = user.TenantID
-
-	for _, sizeLabel := range sizeNames {
-		uploadedFile, _, err := r.FormFile(sizeLabel)
-		if err == nil {
-			uploadedFiles = append(uploadedFiles, uploadedFile)
-			fmt.Println("Uploaded file for size:", sizeLabel)
-			entity.LargestAvailableSize = sizeLabel
-			defer uploadedFile.Close()
-		}
-	}
-
-	svgFile, _, svgErr := r.FormFile("svg")
-	if svgErr == nil {
-		defer svgFile.Close()
-		entity.LargestAvailableSize = "xlarge"
-	}
-
-	if (svgErr == nil) != shtypes.IsSvgFileName(entity.OriginalFileName) {
-		badRequestResponse(w, r, "FileName must end with .svg exactly when an svg is uploaded")
+	cleanUp, ok := parseUpload(w, r)
+	if !ok {
 		return
 	}
+	defer cleanUp()
 
-	if err1 != nil || err2 != nil {
+	focusX, errX := strconv.ParseFloat(r.FormValue("FocusX"), 32)
+	focusY, errY := strconv.ParseFloat(r.FormValue("FocusY"), 32)
+	if errX != nil || errY != nil {
 		badRequestResponse(w, r, "FocusX and FocusY must be numbers")
 		return
 	}
 
-	errMessage := entity.Validate()
-	if errMessage != "" {
-		badRequestResponse(w, r, errMessage)
+	media := newMediaFromForm(r)
+	media.FocusX, media.FocusY = float32(focusX), float32(focusY)
+
+	uploads, ok := imageUploads(w, r, media)
+	if !ok || !createMedia(w, r, media, uploads) {
 		return
 	}
 
-	err := repository.CreateMediaFileMeta(&entity)
-	if err != nil {
-		internalServerErrorResponse(w, r, "Failed to store Metadata")
-		return
+	services.SetStoredImageSize(media)
+	if err := repository.UpdateMediaFileSize(media.ID, media.Width, media.Height); err != nil {
+		logger.RequestError(r, media.ID, fmt.Errorf("could not store the image size: %w", err))
 	}
-
-	tagsStr := r.FormValue("Tags")
-	fmt.Println("Tags received:", tagsStr)
-
-	fmt.Println("Tags received:", tagsStr)
-	if tagsStr != "" {
-		tags := strings.Split(tagsStr, ",")
-		services.AddTagToMedia(uuid, tags, user.TenantID)
-	}
-
-	animalIDsStr := r.FormValue("AnimalIDs")
-	if animalIDsStr != "" {
-		animalIDs := strings.Split(animalIDsStr, ",")
-		services.AddAnimalsToMedia(uuid, animalIDs, user.TenantID)
-	}
-
-	for i, uploadedFile := range uploadedFiles {
-
-		filename := uuid + "_" + sizeNames[i] + ".webp"
-		savePath := filepath.Join("uploads", filename)
-		fmt.Println(savePath)
-
-		err = services.StoreMultiPartFile(uploadedFile, savePath)
-		if err != nil {
-			internalServerErrorResponse(w, r, err.Error())
-			repository.DeleteMediaFileMeta(uuid, user.TenantID)
-			return
-		}
-	}
-
-	if svgErr == nil {
-		if err = services.StoreMultiPartFile(svgFile, filepath.Join("uploads", uuid+".svg")); err != nil {
-			internalServerErrorResponse(w, r, err.Error())
-			repository.DeleteMediaFileMeta(uuid, user.TenantID)
-			return
-		}
-	}
-
-	services.SetStoredImageSize(&entity)
-	if err = repository.UpdateMediaFileSize(uuid, entity.Width, entity.Height); err != nil {
-		fmt.Println("could not store the image size:", err)
-	}
-	logger.Created(r, uuid)
-	createdResponse(w, entity)
+	logger.Created(r, media.ID)
+	createdResponse(w, media)
 }
 
+// ReplaceWebps replaces the stored files of an image and keeps its tags, animals and other data.
 func ReplaceWebps(w http.ResponseWriter, r *http.Request) {
 	id, err := idFromParameter(w, r)
-
-	// upload 50 MB max
-	r.ParseMultipartForm(50 << 20)
-
-	user := services.UserFromRequest(r)
-
-	uploadedFiles := []multipart.File{}
-
-	sizeNames := []string{"thumbnail", "small", "medium", "large", "xlarge"}
-
-	entity, err := repository.GetMediaFileMetaById(id)
-
-	if entity.TenantID != user.TenantID {
-		forbiddenResponse(w, r, "Bild gehört anderer Organisation")
-		return
-	}
-
-	if fileName := r.FormValue("FileName"); fileName != "" {
-		entity.OriginalFileName = fileName
-	}
-
-	svgFile, _, svgErr := r.FormFile("svg")
-	if svgErr == nil {
-		defer svgFile.Close()
-	}
-	if (svgErr == nil) != shtypes.IsSvgFileName(entity.OriginalFileName) {
-		badRequestResponse(w, r, "FileName must end with .svg exactly when an svg is uploaded")
-		return
-	}
-
-	services.DeleteUploadsWithPrefix(id)
-
-	if svgErr == nil {
-		entity.LargestAvailableSize = "xlarge"
-		if err = services.StoreMultiPartFile(svgFile, filepath.Join("uploads", id+".svg")); err != nil {
-			internalServerErrorResponse(w, r, err.Error())
-			return
-		}
-	}
-
-	for _, sizeLabel := range sizeNames {
-		uploadedFile, _, err := r.FormFile(sizeLabel)
-		if err == nil {
-			uploadedFiles = append(uploadedFiles, uploadedFile)
-			fmt.Println("Uploaded file for size:", sizeLabel)
-			entity.LargestAvailableSize = sizeLabel
-			defer uploadedFile.Close()
-		}
-	}
-
-	for i, uploadedFile := range uploadedFiles {
-
-		filename := id + "_" + sizeNames[i] + ".webp"
-		savePath := filepath.Join("uploads", filename)
-		fmt.Println(savePath)
-
-		err = services.StoreMultiPartFile(uploadedFile, savePath)
-		if err != nil {
-			internalServerErrorResponse(w, r, err.Error())
-			repository.DeleteMediaFileMeta(id, user.TenantID)
-			return
-		}
-	}
-
-	services.SetStoredImageSize(entity)
-	err = repository.SaveMedia(entity)
 	if err != nil {
-		internalServerErrorResponse(w, r, "Medium konnte nicht gespoeichert werden: "+err.Error())
 		return
 	}
-	okResponse(w, entity)
+	cleanUp, ok := parseUpload(w, r)
+	if !ok {
+		return
+	}
+	defer cleanUp()
+
+	media, err := repository.GetMediaFileMetaById(id, services.UserFromRequest(r).TenantID)
+	if err != nil {
+		loadErrorResponse(w, r, err)
+		return
+	}
+	if fileName := r.FormValue("FileName"); fileName != "" {
+		media.OriginalFileName = fileName
+	}
+
+	uploads, ok := imageUploads(w, r, media)
+	if !ok {
+		return
+	}
+	if err := storeUploads(uploads); err != nil {
+		failedResponse(w, r, "Die Datei konnte nicht gespeichert werden", err)
+		return
+	}
+
+	newFileNames := make([]string, len(uploads))
+	for i, upload := range uploads {
+		newFileNames[i] = upload.fileName
+	}
+	if err := services.DeleteUploadsOfMedia(id, newFileNames...); err != nil {
+		logger.RequestError(r, id, fmt.Errorf("could not delete the replaced files: %w", err))
+	}
+
+	services.SetStoredImageSize(media)
+	if err := repository.SaveMediaFileMeta(media); err != nil {
+		failedResponse(w, r, "Medium konnte nicht gespeichert werden", err)
+		return
+	}
+	logger.Saved(r, id)
+	okResponse(w, media)
 }
 
 func DeleteMedia(w http.ResponseWriter, r *http.Request) {
-	ids, err := idsFromQuery(w, r)
-	if err != nil {
-		return
-	}
-
+	ids := idsFromQuery(r)
 	user := services.UserFromRequest(r)
 
 	if len(ids) == 0 {
@@ -414,7 +328,7 @@ func GetAllTags(w http.ResponseWriter, r *http.Request) {
 
 	tags, err := repository.GetAllTags(tenant)
 	if err != nil {
-		internalServerErrorResponse(w, r, "Could not retrieve tags")
+		loadErrorResponse(w, r, err)
 		return
 	}
 	okResponse(w, tags)
@@ -425,8 +339,8 @@ func CreateTag(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return
 	}
-	if repository.CreateTag(tag) != nil {
-		internalServerErrorResponse(w, r, "Could not create mediatag")
+	if err := repository.CreateTag(tag); err != nil {
+		failedResponse(w, r, "Could not create mediatag", err)
 	} else {
 		logger.Saved(r, tag.Name)
 		createdResponse(w, tag)
@@ -456,8 +370,7 @@ func UpdateTagColor(w http.ResponseWriter, r *http.Request) {
 
 	tag, err := repository.UpdateTagColor(id, user.TenantID, req.Color)
 	if err != nil {
-		logger.RequestError(r, id, err)
-		internalServerErrorResponse(w, r, "Could not update tag")
+		loadErrorResponse(w, r, err)
 		return
 	}
 	logger.Saved(r, tag.Name)
@@ -474,8 +387,7 @@ func DeleteTag(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := repository.DeleteTag(id, user.TenantID); err != nil {
-		logger.RequestError(r, id, err)
-		internalServerErrorResponse(w, r, "Could not delete tag")
+		failedResponse(w, r, "Could not delete tag", err)
 	} else {
 		logger.Deleted(r, id)
 		emptyOkResponse(w)
@@ -490,22 +402,35 @@ func SaveMedia(w http.ResponseWriter, r *http.Request) {
 
 	user := services.UserFromRequest(r)
 
+	// Only tags and animals of the tenant may be linked, whatever the client sent.
+	tagNames := []string{}
 	for _, tag := range media.MediaTags {
-		tagEntity, _ := repository.GetTagByName(tag.Name, user.TenantID)
-		if tagEntity == nil {
-			tag := shtypes.Tag{Name: tag.Name}
-			tag.TenantID = user.TenantID
-			repository.CreateTag(&tag)
+		if tag != nil && tag.Name != "" {
+			tagNames = append(tagNames, tag.Name)
 		}
+	}
+	if media.MediaTags, err = repository.FindOrCreateTags(tagNames, user.TenantID); err != nil {
+		failedResponse(w, r, "Could not update media", err)
+		return
+	}
+	animalIds := []string{}
+	for _, animal := range media.TaggedAnimals {
+		if animal != nil {
+			animalIds = append(animalIds, animal.ID)
+		}
+	}
+	if media.TaggedAnimals, err = services.AnimalsOfTenant(animalIds, user.TenantID); err != nil {
+		failedResponse(w, r, "Could not update media", err)
+		return
 	}
 
 	// the size belongs to the stored files, which are only changed by uploads
-	if stored, err := repository.GetMediaFileMetaById(media.ID); err == nil {
+	if stored, err := repository.GetMediaFileMetaById(media.ID, user.TenantID); err == nil {
 		media.Width, media.Height = stored.Width, stored.Height
 	}
 
-	if repository.SaveMedia(media) != nil {
-		internalServerErrorResponse(w, r, "Could not update media")
+	if err := repository.SaveMedia(media); err != nil {
+		failedResponse(w, r, "Could not update media", err)
 	} else {
 		logger.Saved(r, media.ID)
 		okResponse(w, media)
@@ -537,7 +462,7 @@ func BulkUpdateMediaTags(w http.ResponseWriter, r *http.Request) {
 
 	media, err := repository.BulkUpdateMediaTags(req.MediaIDs, req.AddTagIDs, req.RemoveTagIDs, user.TenantID)
 	if err != nil {
-		internalServerErrorResponse(w, r, "Could not update media tags: "+err.Error())
+		failedResponse(w, r, "Could not update media tags", err)
 		return
 	}
 	logger.Saved(r, strings.Join(req.MediaIDs, ","))
@@ -550,7 +475,7 @@ func FindUnusedMediaFiles(w http.ResponseWriter, r *http.Request) {
 
 	mediaFiles, err := repository.FindUnusedMediaFiles(user.TenantID)
 	if err != nil {
-		internalServerErrorResponse(w, r, "Could not retrieve media files")
+		loadErrorResponse(w, r, err)
 		return
 	}
 	okResponse(w, mediaFiles)

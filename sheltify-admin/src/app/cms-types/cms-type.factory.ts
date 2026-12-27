@@ -1,5 +1,5 @@
 import { CmsArticle } from 'sheltify-lib/article-types';
-import { CmsAnimal, CmsBlogEntry, CmsHomeFoundEntry, CmsPage, CmsTeamMember, SqlNullBoolNull, SqlNullTimeNull } from 'sheltify-lib/cms-types';
+import { CmsAnimal, CmsBlogEntry, CmsHomeFoundEntry, CmsPage, SqlNullBoolNull, SqlNullTimeNull } from 'sheltify-lib/cms-types';
 
 export function createNewAnimal(name: string, animalKind?: string): CmsAnimal {
   return {
@@ -74,19 +74,6 @@ export function createNewBlog(): CmsBlogEntry {
     Title: '',
     ShowPopup: false,
     Category: '',
-    Priority: 0,
-  }
-}
-
-export function createNewTeamMember(): CmsTeamMember {
-  return {
-    ID: '',
-    InternalNote: '',
-    Description: "",
-    Name: '',
-    EMail: '',
-    Phone: '',
-    Role: '',
     Priority: 0,
   }
 }

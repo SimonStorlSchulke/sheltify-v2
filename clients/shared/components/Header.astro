@@ -289,8 +289,9 @@ const logoMobile = tenantConfig.LogoSmall ?? logo;
   const mobileNav = document.querySelector<HTMLElement>("nav.mobile")!;
 
   // Highlight the active link
+  const pagePath = (path: string) => path.replace(/\/+$/, "") || "/";
   for (const link of links) {
-    if (link.href === window.location.href) {
+    if (pagePath(link.pathname) === pagePath(window.location.pathname)) {
       link.classList.add("active");
     }
   }

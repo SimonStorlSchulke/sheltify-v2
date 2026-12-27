@@ -31,7 +31,12 @@
   /** Moves the lightbox to <body>, so no transformed parent breaks position: fixed. */
   function portal(node: HTMLElement) {
     document.body.appendChild(node);
-    return { destroy: () => node.remove() };
+    return {
+      destroy: () => {
+        node.remove();
+        document.documentElement.style.overflow = '';
+      },
+    };
   }
 
   /** Shows image `id` (wraps around), starting with the preview until the large version is loaded. */
@@ -60,7 +65,6 @@
 
   function close() {
     lightboxOpen = false;
-    document.documentElement.style.overflow = '';
   }
 
   export function next(e?: Event) {

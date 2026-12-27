@@ -1,6 +1,9 @@
 package repository
 
-import "fmt"
+import (
+	"github.com/lib/pq"
+	"gorm.io/gorm/clause"
+)
 
 func DefaultGetAll[T any](tenant string, out *[]T, preloads ...string) error {
 	q := db
@@ -26,6 +29,15 @@ func DefaultGetByID[T any](id string, tenant string, out *T, preloads ...string)
 	return nil
 }
 
+// BelongsToOtherTenant reports whether an entry of the model's type with this id is stored for another tenant.
+// Saving writes the whole row by its id, so it has to be checked before saving anything a client sent.
+func BelongsToOtherTenant(model any, id string, tenant string) (bool, error) {
+	var count int64
+	err := db.Unscoped().Model(model).Where("id = ? AND tenant_id <> ?", id, tenant).Count(&count).Error
+	return count > 0, err
+}
+
+// DefaultGetByIDs returns the entries in the order of the ids.
 func DefaultGetByIDs[T any](ids []string, tenant string, out *[]T, preloads ...string) error {
 
 	if len(ids) == 0 {
@@ -40,15 +52,9 @@ func DefaultGetByIDs[T any](ids []string, tenant string, out *[]T, preloads ...s
 		q = q.Preload(p)
 	}
 
-	caseSQL := "CASE id "
-	for i, id := range ids {
-		caseSQL += fmt.Sprintf("WHEN '%s' THEN %d ", id, i)
-	}
-	caseSQL += "END"
-
 	return q.
 		Where("tenant_id = ? AND id IN ?", tenant, ids).
-		Order(caseSQL).
+		Order(clause.OrderBy{Expression: clause.Expr{SQL: "array_position(?::text[], id::text)", Vars: []any{pq.Array(ids)}}}).
 		Find(out).Error
 }
 
@@ -92,10 +98,13 @@ func DefaultDeleteByIDS[T any](ids []string, tenantId string) error {
 		Error
 }
 
+// DeleteOrphanedArticles deletes the articles that belong to nothing. New articles are spared, because
+// the admin saves an article before it links it to its animal, page or blog entry.
 func DeleteOrphanedArticles(tenantId string) error {
 	sql := `
       DELETE FROM articles
       WHERE tenant_id = ?
+        AND created_at < now() - interval '1 hour'
         AND id NOT IN (SELECT article_id FROM animals WHERE tenant_id = ? AND article_id IS NOT NULL)
         AND id NOT IN (SELECT article_id FROM pages WHERE tenant_id = ? AND article_id IS NOT NULL)
         AND id NOT IN (SELECT article_id FROM blog_entries WHERE tenant_id = ? AND article_id IS NOT NULL)

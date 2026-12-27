@@ -57,9 +57,7 @@ type TenantConfiguration struct {
 }
 
 func (m *TenantConfiguration) SetTenantId(id string) {
-	if m.TenantID == "" {
-		m.TenantID = id
-	}
+	m.TenantID = id
 }
 
 func (m *TenantConfiguration) IsAllowedFormRecipient(mail string) bool {
@@ -108,8 +106,6 @@ func (m *TenantConfiguration) AddBlogCategory(category string) bool {
 
 // KeepAdministrationOf resets everything that only superadmins may change to the values of the stored configuration.
 func (m *TenantConfiguration) KeepAdministrationOf(stored *TenantConfiguration) {
-	m.ID = stored.ID
-	m.TenantID = stored.TenantID
 	m.SiteUrl = stored.SiteUrl
 	m.BlogCategories = stored.BlogCategories
 	m.AnimalFeaturePatrons = stored.AnimalFeaturePatrons
@@ -120,8 +116,12 @@ func (m *TenantConfiguration) KeepAdministrationOf(stored *TenantConfiguration) 
 	m.AnimalStati = stored.AnimalStati
 }
 
-func (m *TenantConfiguration) GetTenantId() string {
-	return m.TenantID
+// KeepBuildStateOf resets the columns that only the backend itself changes. The admin sends them back
+// as they were when it loaded the configuration.
+func (m *TenantConfiguration) KeepBuildStateOf(stored *TenantConfiguration) {
+	m.LastBuild = stored.LastBuild
+	m.NeedsRebuild = stored.NeedsRebuild
+	m.LastContentChange = stored.LastContentChange
 }
 
 func (m *TenantConfiguration) Validate() string {
@@ -137,10 +137,6 @@ func (c *TenantConfiguration) BeforeCreate(tx *gorm.DB) (err error) {
 		c.ID = uuid.NewString()
 	}
 	return nil
-}
-
-func (c *TenantConfiguration) GetLastModifiedBy() string {
-	return c.LastModifiedBy
 }
 
 func (cmsType *TenantConfiguration) SetLastModifiedBy(userId string) {

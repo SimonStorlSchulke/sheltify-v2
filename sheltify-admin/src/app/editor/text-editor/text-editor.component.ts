@@ -151,7 +151,9 @@ export class TextEditorComponent implements OnInit {
       props: {
         transformPastedHTML(html: string): string {
           const doc = new DOMParser().parseFromString(html, "text/html");
-          return doc.body.textContent || "";
+          // the result is parsed as html again, so characters like "<" have to stay escaped
+          doc.body.textContent = doc.body.textContent;
+          return doc.body.innerHTML;
         }
       }
     });

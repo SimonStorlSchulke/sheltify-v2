@@ -17,13 +17,20 @@ import { CmsImageDirective } from '@app/ui/cms-image.directive';
 import { ExplainedButtonComponent } from '@app/ui/explained-button/explained-button.component';
 import { TagComponent } from '@app/ui/tag/tag.component';
 import { NgOptionComponent, NgSelectComponent } from '@ng-select/ng-select';
-import { lastValueFrom } from 'rxjs';
+import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { CmsImage, CmsImagesSize } from 'sheltify-lib/cms-types';
 import { getNonImageFileName, isSvgImage } from 'sheltify-lib/image-utils';
 import { getImageFormatUrl } from '@app/services/article-renderer';
 import { BtIconComponent } from '@app/ui/bt-icon/bt-icon.component';
 import { IS_READONLY, provideReadonlyWithout } from '@app/services/readonly';
 import { ImageAdjustDialogComponent } from '@app/media-library/image-editor/image-adjust-dialog/image-adjust-dialog.component';
+
+/** The entries with the given IDs. Those assigned before are kept while the available ones aren't loaded yet. */
+function selectedEntries<T extends { ID: string }>(ids: string[], available: T[], assigned: T[] | null): T[] {
+  return ids
+    .map(id => available.find(entry => entry.ID === id) ?? assigned?.find(entry => entry.ID === id))
+    .filter(entry => entry !== undefined);
+}
 
 @Component({
   selector: 'app-image-editor',
@@ -78,9 +85,9 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
     super();
     effect(() => {
       const img = this.image();
-      if (this.image()) {
-        this.selectedTags.set(img.MediaTags.map(tag => tag.ID));
-        this.selectedAnimals.set(img.TaggedAnimals.map(animal => animal.Name));
+      if (img) {
+        this.selectedTags.set((img.MediaTags ?? []).map(tag => tag.ID));
+        this.selectedAnimals.set((img.TaggedAnimals ?? []).map(animal => animal.ID));
       }
     });
   }
@@ -89,8 +96,7 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
     if (!this.isModal) {
       this.askSaveService.registerSaveHandler(() => this.updateMedia(), this.destroyRef, true);
     }
-    await this.setModalImage();
-    this.selectedTags.set(this.image().MediaTags.map(tag => tag.ID));
+    if (this.openedAsModalImage) await this.loadModalImage(this.openedAsModalImage);
   }
 
   override ngOnDestroy() {
@@ -104,18 +110,30 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
     super.ngOnDestroy();
   }
 
-  private async setModalImage() {
-    if (this.openedAsModalImage) {
-      this.image.set(this.openedAsModalImage);
-      await this.tagsService.updateAvailableTags();
-      await this.updateMedia();
-      this.saveState.set('idle');
+  /** The image may be an outdated copy saved in an article. Saving it as it is would undo later changes. */
+  private async loadModalImage(image: CmsImage) {
+    this.tagsService.updateAvailableTags();
+    try {
+      const current = await firstValueFrom(this.cmsRequestSv.getMediaById(image.ID));
+      if (!current) {
+        this.alertService.openAlert('Bild nicht gefunden', 'Dieses Bild wurde in der Mediathek gelöscht.');
+        this.cancel();
+        return;
+      }
+      this.image.set(Object.assign(image, current));
+    } catch {
+      this.cancel();
     }
   }
 
   async close() {
     if (this.autoSaveTimer !== undefined && !await this.updateMedia()) return;
     this.finishWith(this.image());
+  }
+
+  /** The opened object belongs to an article or entry, which has to show and save the changes as well. */
+  private syncOpenedImage() {
+    if (this.openedAsModalImage) Object.assign(this.openedAsModalImage, this.image());
   }
 
   /** Saves the pending changes, through the AskSaveService when this editor is registered with it. */
@@ -143,14 +161,16 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
     this.savingMedia = true;
     this.saveState.set('saving');
     const img = this.image();
-    img.MediaTags = this.tagsService.availableTags().filter(tag => this.selectedTags().includes(tag.ID));
-    img.TaggedAnimals = this.animalService.animals().filter(animal => this.selectedAnimals().includes(animal.Name));
+    img.MediaTags = selectedEntries(this.selectedTags(), this.tagsService.availableTags(), img.MediaTags);
+    img.TaggedAnimals = selectedEntries(this.selectedAnimals(), this.animalService.animals(), img.TaggedAnimals);
     try {
       const editedImage = await this.cmsRequestSv.updateMedia(img, true);
+      img.UpdatedAt = editedImage.UpdatedAt;
+      this.syncOpenedImage();
       // Changes made while saving are still on the old object and would be lost if it got replaced now.
       if (this.autoSaveTimer === undefined) {
         this.saveState.set('saved');
-        if (editedImage && !this.destroyed) this.editedImage.emit(editedImage);
+        if (!this.destroyed) this.editedImage.emit(editedImage);
       }
       return true;
     } catch {
@@ -209,11 +229,11 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
 
   async replaceImage() {
     let message = 'WICHTIG!!!!: Das Bild wird dann an ALLEN Stellen, an denen es auftaucht durch ein anderes ersetzt.';
-    if(this.isModal) {
+    if (this.isModal) {
       message += ' Um das Bild nur HIER zu ersetzen, muss es entfernt und ein Neues ausgewählt werden.'
     }
     const answer = await this.alertService.openAlert('Bild wirklich ersetzen?', message, ['abbrechen', 'ok'])
-    if(answer != 'ok') {
+    if (answer != 'ok') {
       return;
     }
 
@@ -285,10 +305,14 @@ export class ImageEditorComponent extends FinishableDialog<CmsImage> implements 
     const imageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/svg+xml"]);
 
     try {
-      if(imageTypes.has(files[0].type)) {
+      if (imageTypes.has(files[0].type)) {
         const scaledImages = await this.imageConverterService.prepareUpload(files[0]);
-        const img = await lastValueFrom(this.cmsRequestSv.replaceScaledImage(scaledImages, this.image().ID, files[0].name));
-        this.editedImage.emit(img);
+        const { OriginalFileName, LargestAvailableSize, Width, Height, UpdatedAt } =
+          await lastValueFrom(this.cmsRequestSv.replaceScaledImage(scaledImages, this.image().ID, files[0].name));
+        const image = { ...this.image(), OriginalFileName, LargestAvailableSize, Width, Height, UpdatedAt };
+        this.image.set(image);
+        this.syncOpenedImage();
+        this.editedImage.emit(image);
       } else {
         this.alertService.openAlert("Falsches Dateiformat", "Nur JPG, PNG, WEBP und SVG Bilder werden unterstützt");
       }

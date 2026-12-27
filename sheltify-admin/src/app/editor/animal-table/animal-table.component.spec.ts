@@ -111,16 +111,6 @@ describe('AnimalTableComponent', () => {
       expect(names()).toEqual(['no', 'yes', 'unknown']);
     });
 
-    it('sorts by home found status order', () => {
-      animals.set([
-        animal('yes', { HomeFoundStatus: 'yes' }),
-        animal('no', { HomeFoundStatus: 'no' }),
-        animal('requested', { HomeFoundStatus: 'requested' }),
-      ]);
-      component.toggleSort('homeFoundStatus');
-      expect(names()).toEqual(['no', 'requested', 'yes']);
-    });
-
     it('only allows sorting columns with a sort value', () => {
       expect(component.isSortable('name')).toBe(true);
       expect(component.isSortable('priority')).toBe(true);

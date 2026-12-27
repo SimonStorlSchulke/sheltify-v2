@@ -2,13 +2,32 @@ package handlers
 
 import (
 	"encoding/json"
-	"fmt"
+	"errors"
 	"net/http"
+	"sheltify-backend/repository"
 	"sheltify-backend/services"
 	"sheltify-backend/shtypes"
 )
 
-var errorContentValidation = fmt.Errorf("content validation error")
+var errorContentValidation = errors.New("content validation error")
+
+// checkBelongsToTenant answers with 403 and returns false if the entry is stored for another tenant.
+func checkBelongsToTenant(w http.ResponseWriter, r *http.Request, content shtypes.Validatable, tenant string) bool {
+	id := content.GetUUId()
+	if id == "" {
+		return true
+	}
+	foreign, err := repository.BelongsToOtherTenant(content, id, tenant)
+	if err != nil {
+		failedResponse(w, r, "Daten konnten nicht geladen werden", err)
+		return false
+	}
+	if foreign {
+		forbiddenResponse(w, r, "Der Eintrag gehört zu einer anderen Organisation")
+		return false
+	}
+	return true
+}
 
 func validateRequestBody[K shtypes.Validatable](w http.ResponseWriter, r *http.Request) (K, error) {
 	var content K
@@ -28,6 +47,10 @@ func validateRequestBody[K shtypes.Validatable](w http.ResponseWriter, r *http.R
 
 	if errMessage := content.Validate(); errMessage != "" {
 		badRequestResponse(w, r, errMessage)
+		return zero, errorContentValidation
+	}
+
+	if !checkBelongsToTenant(w, r, content, user.TenantID) {
 		return zero, errorContentValidation
 	}
 
@@ -78,6 +101,10 @@ func validatePublishable[K shtypes.ValidatableForPublishing](w http.ResponseWrit
 			badRequestResponse(w, r, errMessage)
 			return zero, errorContentValidation
 		}
+	}
+
+	if !checkBelongsToTenant(w, r, content, user.TenantID) {
+		return zero, errorContentValidation
 	}
 
 	w.Header().Set("Content-Type", "application/json")

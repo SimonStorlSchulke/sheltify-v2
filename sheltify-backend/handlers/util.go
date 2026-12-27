@@ -3,7 +3,6 @@ package handlers
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"net/http"
 	"sheltify-backend/logger"
 	"sheltify-backend/repository"
@@ -26,17 +25,13 @@ func idFromParameter(w http.ResponseWriter, r *http.Request) (string, error) {
 }
 
 // returns list of ids from comma separated queryparameter (?ids=1,2,3,4)
-func idsFromQuery(w http.ResponseWriter, r *http.Request) ([]string, error) {
-	idsStringParam := r.URL.Query().Get("ids")
-	if idsStringParam == "" {
-		return []string{}, nil
-	}
+func idsFromQuery(r *http.Request) []string {
+	return splitList(r.URL.Query().Get("ids"))
+}
 
-	idStrings := strings.Split(idsStringParam, ",")
-
-	ids := make([]string, len(idStrings))
-	copy(ids, idStrings)
-	return ids, nil
+// splitList returns the non-empty entries of a comma separated list
+func splitList(list string) []string {
+	return strings.FieldsFunc(list, func(char rune) bool { return char == ',' })
 }
 
 func tenantFromParameter(w http.ResponseWriter, r *http.Request) (string, error) {
@@ -76,6 +71,21 @@ func internalServerErrorResponse(w http.ResponseWriter, r *http.Request, why str
 	http.Error(w, why, http.StatusInternalServerError)
 }
 
+// loadErrorResponse answers with 404 if the entry does not exist, else with 500.
+func loadErrorResponse(w http.ResponseWriter, r *http.Request, err error) {
+	if errors.Is(err, repository.ErrNotFound) {
+		http.NotFound(w, r)
+		return
+	}
+	failedResponse(w, r, "Daten konnten nicht geladen werden", err)
+}
+
+// failedResponse logs the error and answers with the message only, so no internals get out.
+func failedResponse(w http.ResponseWriter, r *http.Request, message string, err error) {
+	logger.Error(r, message+": "+err.Error())
+	http.Error(w, message, http.StatusInternalServerError)
+}
+
 func jsonResponse(w http.ResponseWriter, statusCode int, content any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
@@ -88,7 +98,7 @@ func DefaultGetAll[T shtypes.Validatable](w http.ResponseWriter, r *http.Request
 		return
 	}
 	if err := repository.DefaultGetAll(tenant, out, preloads...); err != nil {
-		http.NotFound(w, r)
+		loadErrorResponse(w, r, err)
 		return
 	}
 	okResponse(w, out)
@@ -104,7 +114,7 @@ func DefaultGetById[T any](w http.ResponseWriter, r *http.Request, out *T, prelo
 		return
 	}
 	if err := repository.DefaultGetByID(id, tenant, out, preloads...); err != nil {
-		http.NotFound(w, r)
+		loadErrorResponse(w, r, err)
 		return
 	}
 	okResponse(w, out)
@@ -128,7 +138,8 @@ func DefaultGetLastModified[T any](w http.ResponseWriter, r *http.Request, out *
 	}
 
 	if err := repository.DefaultGetLastModified(tenant, amountInt, out, preloads...); err != nil {
-		http.NotFound(w, r)
+		loadErrorResponse(w, r, err)
+		return
 	}
 	okResponse(w, out)
 }
@@ -139,36 +150,36 @@ func DefaultGetByField[T any](w http.ResponseWriter, r *http.Request, field stri
 		return
 	}
 	if err := repository.DefaultGetByField(field, value, tenant, out, preloads...); err != nil {
-		http.NotFound(w, r)
+		loadErrorResponse(w, r, err)
 		return
 	}
 	okResponse(w, out)
 }
 
-func DefaultDeleteByIds[T shtypes.Validatable](w http.ResponseWriter, r *http.Request, deleteOrphanedArticles bool) []string {
+func DefaultDeleteByIds[T shtypes.Validatable](w http.ResponseWriter, r *http.Request, deleteOrphanedArticles bool) {
 	user := services.UserFromRequest(r)
 	if user.TenantID == "" {
-		return []string{}
+		forbiddenResponse(w, r, "users tenant could not be determined")
+		return
 	}
-	ids, err := idsFromQuery(w, r)
-	if err != nil {
-		return []string{}
+	ids := idsFromQuery(r)
+	if len(ids) == 0 {
+		badRequestResponse(w, r, "Nichts zu löschen")
+		return
 	}
 
-	err = repository.DefaultDeleteByIDS[T](ids, user.TenantID)
+	if err := repository.DefaultDeleteByIDS[T](ids, user.TenantID); err != nil {
+		failedResponse(w, r, "Löschen fehlgeschlagen", err)
+		return
+	}
+	logger.Deleted(r, ids)
 
 	if deleteOrphanedArticles {
-		repository.DeleteOrphanedArticles(user.TenantID)
+		if err := repository.DeleteOrphanedArticles(user.TenantID); err != nil {
+			logger.Error(r, "Could not delete orphaned articles: "+err.Error())
+		}
 	}
-
-	if err == nil {
-		logger.Deleted(r, ids)
-		emptyOkResponse(w)
-		return ids
-	} else {
-		internalServerErrorResponse(w, r, fmt.Sprintf("Failed deleting by ids %v: %v", ids, err))
-	}
-	return []string{}
+	emptyOkResponse(w)
 }
 
 func CheckSuperUserRole(w http.ResponseWriter, r *http.Request) bool {

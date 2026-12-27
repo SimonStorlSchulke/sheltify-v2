@@ -29,8 +29,8 @@ func SaveArticle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if repository.SaveArticle(article) != nil {
-		internalServerErrorResponse(w, r, fmt.Sprintf("Could not save article: %v", article.ID))
+	if err := repository.SaveArticle(article); err != nil {
+		failedResponse(w, r, fmt.Sprintf("Could not save article: %v", article.ID), err)
 	} else {
 		logger.Saved(r, article.ID)
 		okResponse(w, article)
@@ -42,7 +42,7 @@ func SaveArticle(w http.ResponseWriter, r *http.Request) {
 func checkMayEditArticles(w http.ResponseWriter, r *http.Request, ids []string) bool {
 	usage, err := repository.GetArticleUsage(ids)
 	if err != nil {
-		internalServerErrorResponse(w, r, "Could not determine what the article belongs to: "+err.Error())
+		failedResponse(w, r, "Could not determine what the article belongs to", err)
 		return false
 	}
 	user := services.UserFromRequest(r)
@@ -62,10 +62,12 @@ func checkMayEditArticles(w http.ResponseWriter, r *http.Request, ids []string) 
 func DeleteArticles(w http.ResponseWriter, r *http.Request) {
 	user := services.UserFromRequest(r)
 	if user.TenantID == "" {
+		forbiddenResponse(w, r, "users tenant could not be determined")
 		return
 	}
-	ids, err := idsFromQuery(w, r)
-	if err != nil {
+	ids := idsFromQuery(r)
+	if len(ids) == 0 {
+		badRequestResponse(w, r, "Nichts zu löschen")
 		return
 	}
 
@@ -74,7 +76,7 @@ func DeleteArticles(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := repository.DeleteArticles(ids, user.TenantID); err != nil {
-		internalServerErrorResponse(w, r, fmt.Sprintf("Failed deleting articles %v: %v", ids, err))
+		failedResponse(w, r, "Löschen fehlgeschlagen", err)
 		return
 	}
 	logger.Deleted(r, ids)

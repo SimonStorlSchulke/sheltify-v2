@@ -4,7 +4,6 @@ import { provideHighlightOptions } from 'ngx-highlightjs';
 
 import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
-import { provideAnimations } from '@angular/platform-browser/animations';
 import { NgxEditorModule } from 'ngx-editor';
 import { sessionInterceptor } from './services/session.interceptor';
 import { SessionService } from './services/session.service';
@@ -24,7 +23,6 @@ export const appConfig: ApplicationConfig = {
         html: () => import('highlight.js/lib/languages/xml.js'),
       },
     }),
-    provideAnimations(),
     importProvidersFrom(NgxEditorModule.forRoot({
       locals: {
         bold: 'Fett',

@@ -1,22 +1,20 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
+import { ActivatedRouteSnapshot, provideRouter, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { of } from 'rxjs';
 import { AuthGuard, SuperAdminAuthGuard } from './auth-guard.service';
 import { AuthService, CmsUser } from './auth.service';
 
 describe('auth guards', () => {
   let user: Partial<CmsUser> | null;
-  let navigate: ReturnType<typeof vi.fn>;
   const route = {} as ActivatedRouteSnapshot;
-  const state = {} as RouterStateSnapshot;
+  const state = { url: '/tiere/1' } as RouterStateSnapshot;
 
   beforeEach(() => {
     user = null;
-    navigate = vi.fn().mockResolvedValue(true);
     TestBed.configureTestingModule({
       providers: [
         { provide: AuthService, useValue: { reLogin: () => of(user) } },
-        { provide: Router, useValue: { navigate } },
+        provideRouter([]),
       ],
     });
   });
@@ -25,12 +23,11 @@ describe('auth guards', () => {
     it('allows logged in users', async () => {
       user = { ID: '1' };
       expect(await TestBed.inject(AuthGuard).canActivate(route, state)).toBe(true);
-      expect(navigate).not.toHaveBeenCalled();
     });
 
-    it('redirects to the login otherwise', async () => {
-      expect(await TestBed.inject(AuthGuard).canActivate(route, state)).toBe(false);
-      expect(navigate).toHaveBeenCalledWith(['login']);
+    it('redirects to the login otherwise and remembers the page', async () => {
+      const result = await TestBed.inject(AuthGuard).canActivate(route, state);
+      expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/login?returnUrl=%2Ftiere%2F1');
     });
   });
 

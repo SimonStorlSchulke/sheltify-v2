@@ -16,7 +16,9 @@
 
   <div class="sui flex-x center ai-center name-row">
     <span class="sui text-center p-1 px-2">{animal.Name}</span>
-    <span class="gender-icon">{animal.Gender == "male" ? "♂" : "♀"}</span>
+    {#if animal.Gender}
+      <span class="gender-icon">{animal.Gender === "male" ? "♂" : "♀"}</span>
+    {/if}
   </div>
   {#if animal.SubTitle}
     <div class="subtitle">{animal.SubTitle}</div>

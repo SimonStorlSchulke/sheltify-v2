@@ -113,7 +113,7 @@
 </article>
 
 {#if animal.Portrait}
-  <LightBox images={[animal.Portrait]} previewSize={'medium'} bind:this={lightBox} />
+  <LightBox images={[animal.Portrait]} previewSize={'large'} bind:this={lightBox} />
 {/if}
 
 

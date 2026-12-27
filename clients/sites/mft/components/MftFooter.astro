@@ -1,7 +1,10 @@
 ---
 import { cms } from "@shared/cms/sheltify-access"
+import SocialLinks from "@shared/components/SocialLinks.astro"
+import { getSocialLinks } from "article-renderer/social-links.ts"
 
 const config = await cms.tenantConfig;
+const hasSocialLinks = getSocialLinks(config).length > 0;
 ---
 
 <div data-pagefind-ignore class="snhg-footer">
@@ -16,13 +19,17 @@ const config = await cms.tenantConfig;
         {config.Name}
         <br>
         <br>
-        <b>Vorsitz</b>
-        <br>
-        TODO
-        <br><br>
+        {config.Chairmanship?.trim() &&
+          <>
+            <b>Vorsitz</b>
+            <br>
+            <span class="sui text-pre-wrap">{config.Chairmanship.trim()}</span>
+            <br><br>
+          </>
+        }
         <b>Vereinssitz</b>
         <br>
-        {config.Address.split('\n').map(line => (
+        {(config.Address ?? '').split('\n').map(line => (
           <>{line}<br/></>
         ))}
         <br>
@@ -34,13 +41,14 @@ const config = await cms.tenantConfig;
         <h2>Spendenkonto</h2>
         {config.Name}
         <br>
-        IBAN: {config.IBAN}
-        <br>
-        BIC: TODO
+        <span class="sui text-pre-wrap">{config.IBAN}</span>
       </div>
-      <div>
-        <h2>Soziale Netzwerke</h2>
-      </div>
+      {hasSocialLinks &&
+        <div>
+          <h2>Soziale Netzwerke</h2>
+          <SocialLinks config={config} />
+        </div>
+      }
     </div>
   </div>
 </div>

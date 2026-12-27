@@ -12,8 +12,8 @@ func SavePage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if repository.SavePage(page) != nil {
-		internalServerErrorResponse(w, r, "Could not save page")
+	if err := repository.SavePage(page); err != nil {
+		failedResponse(w, r, "Could not save page", err)
 	} else {
 		okResponse(w, page)
 	}

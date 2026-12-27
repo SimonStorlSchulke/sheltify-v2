@@ -44,8 +44,6 @@ type LongTextField = 'Description' | 'Health' | 'InternalNote';
 
 const visibleColumnsStorageKey = 'animal-table-visible-columns';
 
-const homeFoundOrder: Record<CmsAnimal['HomeFoundStatus'], number> = { no: 0, requested: 1, yes: 2 };
-
 const nullTimeValue = (time: { Valid: boolean, Time?: string | Date | null }) =>
   time?.Valid && time.Time ? new Date(time.Time).getTime() : null;
 const nullBoolValue = (value: { Valid: boolean, Bool: boolean }) =>
@@ -102,7 +100,7 @@ export class AnimalTableComponent implements OnInit {
     { key: 'freeRoamer', label: 'Freigänger', defaultVisible: false, sortValue: a => nullBoolValue(a.FreeRoamer) },
     { key: 'description', label: 'Beschreibung', defaultVisible: true },
     { key: 'health', label: 'Gesundheit', defaultVisible: false },
-    { key: 'homeFoundStatus', label: 'Vermittlungsstatus', defaultVisible: true, sortValue: a => homeFoundOrder[a.HomeFoundStatus] ?? null },
+    { key: 'homeFoundStatus', label: 'Vermittlungsstatus', defaultVisible: true },
     { key: 'homeFoundAt', label: 'Vermittelt am', defaultVisible: false, sortValue: a => nullTimeValue(a.HomeFoundAt) },
     { key: 'homeFoundText', label: 'Vermittelt - Text', defaultVisible: false, sortValue: a => a.HomeFoundText },
     { key: 'status', label: 'Status', defaultVisible: true, sortValue: a => a.Status },

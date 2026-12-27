@@ -11,15 +11,17 @@ import (
 	"sheltify-backend/shtypes"
 )
 
+const maxFormBytes = 1 << 20
+
 func FormSubmit(w http.ResponseWriter, r *http.Request) {
 
 	tenant, err := tenantFromParameter(w, r)
 	if err != nil {
-		badRequestResponse(w, r, "TenantID could not be determined from path")
 		return
 	}
 
-	submitted, err := parseRequestBody[*shtypes.FormSubmission](w, r)
+	r.Body = http.MaxBytesReader(w, r.Body, maxFormBytes)
+	submitted, err := parseRequestBody[shtypes.FormSubmission](w, r)
 	if err != nil {
 		return
 	}
@@ -58,7 +60,7 @@ func FormSubmit(w http.ResponseWriter, r *http.Request) {
 
 	err = repository.SaveFormSubmission(formSubmission)
 	if err != nil {
-		internalServerErrorResponse(w, r, err.Error())
+		failedResponse(w, r, "Das Formular konnte nicht gespeichert werden", err)
 		return
 	}
 	err = services.SendMail(r, recipients, formSubmission.SenderMail, formSubmission.Type, formSubmission.Text)
@@ -73,22 +75,21 @@ func FormSubmit(w http.ResponseWriter, r *http.Request) {
 func FormRead(w http.ResponseWriter, r *http.Request) {
 	id, err := idFromParameter(w, r)
 	if err != nil {
-		badRequestResponse(w, r, "Invalid form ID")
 		return
 	}
 	user := services.UserFromRequest(r)
 	var form *shtypes.FormSubmission
 	if err := repository.DefaultGetByID(id, user.TenantID, &form); err != nil {
-		http.NotFound(w, r)
+		loadErrorResponse(w, r, err)
 		return
 	}
 
 	form.LastModifiedBy = user.ID
 	if err := repository.SaveFormSubmission(form); err != nil {
-		internalServerErrorResponse(w, r, "Failed to mark form LastModifiedBy")
+		failedResponse(w, r, "Failed to mark form LastModifiedBy", err)
 		return
 	}
-
+	emptyOkResponse(w)
 }
 
 func GetFormById(w http.ResponseWriter, r *http.Request) {
@@ -100,7 +101,7 @@ func GetFormById(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := repository.DefaultGetByID(id, user.TenantID, &form); err != nil {
-		http.NotFound(w, r)
+		loadErrorResponse(w, r, err)
 		return
 	}
 	okResponse(w, form)
@@ -112,7 +113,7 @@ func GetSubmittedForms(w http.ResponseWriter, r *http.Request) {
 
 	forms, err := repository.GetFormSubmissionsByTenant(tenant)
 	if err != nil {
-		internalServerErrorResponse(w, r, err.Error())
+		loadErrorResponse(w, r, err)
 		return
 	}
 	sort.Slice(forms, func(i, j int) bool {
@@ -127,7 +128,7 @@ func GetRecentForms(w http.ResponseWriter, r *http.Request) {
 
 	forms, err := repository.GetRecentFormSubmissionsByTenant(tenant)
 	if err != nil {
-		internalServerErrorResponse(w, r, err.Error())
+		loadErrorResponse(w, r, err)
 		return
 	}
 	sort.Slice(forms, func(i, j int) bool {

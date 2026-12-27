@@ -1,6 +1,7 @@
 import { DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { AuthService } from '@app/services/auth.service';
+import { loginErrorMessage } from '@app/services/login-error';
 
 /** idle: the admin ended the session after inactivity. expired: the backend no longer accepts the session. */
 export type SessionEndReason = 'idle' | 'expired';
@@ -33,7 +34,7 @@ export class ReloginDialogComponent {
       next: () => this.dialogRef.close(true),
       error: (e) => {
         this.busy.set(false);
-        this.error.set(e?.status === 403 ? 'Das Passwort ist falsch.' : 'Login fehlgeschlagen, bitte erneut versuchen.');
+        this.error.set(loginErrorMessage(e, 'Das Passwort ist falsch.'));
       },
     });
   }

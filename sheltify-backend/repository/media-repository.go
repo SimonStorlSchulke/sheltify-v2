@@ -3,6 +3,7 @@ package repository
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"sheltify-backend/shtypes"
 
@@ -22,11 +23,9 @@ func UpdateMediaFileSize(id string, width int, height int) error {
 	return db.Model(&shtypes.MediaFile{}).Where("id = ?", id).UpdateColumns(map[string]interface{}{"width": width, "height": height}).Error
 }
 
-func GetMediaFileMetaById(id string) (*shtypes.MediaFile, error) {
-
+func GetMediaFileMetaById(id string, tenant string) (*shtypes.MediaFile, error) {
 	var mediaFile shtypes.MediaFile
-
-	if err := db.Where("id = ?", id).First(&mediaFile).Error; err != nil {
+	if err := db.Where("id = ? AND tenant_id = ?", id, tenant).First(&mediaFile).Error; err != nil {
 		return nil, err
 	}
 	return &mediaFile, nil
@@ -92,7 +91,7 @@ func GetAllTenantsMedia(tenant string) ([]shtypes.MediaFile, error) {
 	var mediaFiles []shtypes.MediaFile
 
 	//TODO loading the full animal here is kinda overkill, we just need the IDs
-	err := db.Preload("MediaTags").Preload("TaggedAnimals").Find(&mediaFiles).
+	err := db.Preload("MediaTags").Preload("TaggedAnimals").
 		Where("media_files.tenant_id = ?", tenant).
 		Find(&mediaFiles).Error
 
@@ -103,11 +102,13 @@ func GetAllTenantsMedia(tenant string) ([]shtypes.MediaFile, error) {
 	return mediaFiles, nil
 }
 
+// DeleteMediaFileMeta returns ErrNotFound if the tenant has no media file with this id.
 func DeleteMediaFileMeta(id string, tenant string) error {
-	if err := db.Unscoped().Where("id = ? AND tenant_id = ?", id, tenant).Delete(&shtypes.MediaFile{}).Error; err != nil {
-		return err
+	result := db.Unscoped().Where("id = ? AND tenant_id = ?", id, tenant).Delete(&shtypes.MediaFile{})
+	if result.Error == nil && result.RowsAffected == 0 {
+		return ErrNotFound
 	}
-	return nil
+	return result.Error
 }
 
 func CreateTag(tag *shtypes.Tag) error {
@@ -151,17 +152,41 @@ func GetTagByName(name string, tenant string) (*shtypes.Tag, error) {
 	return &tag, nil
 }
 
+// FindOrCreateTags returns the tenant's tags with these names and creates the ones that don't exist yet.
+func FindOrCreateTags(names []string, tenant string) ([]*shtypes.Tag, error) {
+	tags := make([]*shtypes.Tag, 0, len(names))
+	for _, name := range names {
+		tag, err := GetTagByName(name, tenant)
+		if errors.Is(err, ErrNotFound) {
+			tag = &shtypes.Tag{Name: name}
+			tag.TenantID = tenant
+			err = CreateTag(tag)
+		}
+		if err != nil {
+			return nil, err
+		}
+		tags = append(tags, tag)
+	}
+	return tags, nil
+}
+
+// SaveMedia saves the media file and replaces its tags and animals.
 func SaveMedia(media *shtypes.MediaFile) error {
-	if err := db.Save(media).Error; err != nil {
-		return err
-	}
-	if err := db.Model(media).Association("MediaTags").Replace(media.MediaTags); err != nil {
-		return err
-	}
-	if err := db.Model(media).Association("TaggedAnimals").Replace(media.TaggedAnimals); err != nil {
-		return err
-	}
-	return nil
+	tags, animals := media.MediaTags, media.TaggedAnimals
+	return db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Omit(clause.Associations).Save(media).Error; err != nil {
+			return err
+		}
+		if err := tx.Model(media).Association("MediaTags").Replace(tags); err != nil {
+			return err
+		}
+		return tx.Model(media).Association("TaggedAnimals").Replace(animals)
+	})
+}
+
+// SaveMediaFileMeta saves the media file itself and leaves its tags and animals as they are.
+func SaveMediaFileMeta(media *shtypes.MediaFile) error {
+	return db.Omit(clause.Associations).Save(media).Error
 }
 
 // Adds tags to a media file and keeps its existing tags and animals
@@ -268,7 +293,6 @@ func findUsedMediaIDs(tenant string) (map[string]struct{}, error) {
 	err := db.Raw(`
 		SELECT id FROM (
 			SELECT portrait_id::text AS id FROM animals WHERE tenant_id = @tenant
-			UNION SELECT portrait_id::text FROM team_members
 			UNION SELECT unnest(ARRAY[logo_header_id::text, logo_small_id::text, favicon_id::text, share_image_id::text]) FROM tenant_configurations WHERE tenant_id = @tenant
 			UNION SELECT thumbnail_id::text FROM blog_entries WHERE tenant_id = @tenant
 		) linked WHERE id IS NOT NULL`, sql.Named("tenant", tenant)).

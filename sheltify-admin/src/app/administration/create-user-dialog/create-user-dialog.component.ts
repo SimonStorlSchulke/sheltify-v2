@@ -4,6 +4,7 @@ import { UserAccessComponent } from '@app/administration/user-access/user-access
 import { SelectInputComponent } from '@app/forms/select-input/select-input.component';
 import { TextInputComponent } from '@app/forms/text-input/text-input.component';
 import { CmsUser } from '@app/services/auth.service';
+import { validatePassword } from '@app/services/password';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { FinishableDialog } from '@app/services/modal.service';
 import { Permission } from '@app/services/permissions';
@@ -66,7 +67,6 @@ export class CreateUserDialogComponent extends FinishableDialog<CmsUser> {
     if (!tenant) return 'Bitte einen Tenant auswählen.';
     if (username.length < 3) return 'Der Benutzername muss mindestens 3 Zeichen lang sein.';
     if (!/^\S+@\S+$/.test(email)) return 'Bitte eine gültige E-Mail-Adresse eingeben.';
-    if (password.length < 8) return 'Das Passwort muss mindestens 8 Zeichen lang sein.';
-    return undefined;
+    return validatePassword(password);
   }
 }

@@ -181,6 +181,13 @@
   .section-file {
     .file {
       border-radius: 8px;
+      outline: none;
+      box-shadow: 0 0 12px var(--c-accent);
+      background: #fff;
+
+      img {
+        opacity: 0.5;
+      }
     }
   }
 
@@ -225,18 +232,6 @@
 
     .patron-animal {
       color: var(--c-cto);
-    }
-  }
-
-  .section-file {
-    a {
-      outline: none;
-      box-shadow: 0 0 12px var(--c-accent);
-      background: #fff;
-
-      img {
-        opacity: 0.5;
-      }
     }
   }
 

@@ -25,7 +25,7 @@
         <div data-testid="form-animal-editor" class="page-settings sui flex-y gap-3">
         <div class="sui grow-1 flex-y">
           <div class="sui flex-x ai-center gap-1">
-            @let url = tenantConfigurationService.config()?.SiteUrl + '/';
+            @let url = tenantConfigurationService.siteUrl() ?? '/';
             <b>Pfad</b>
             <app-explainer
               title="Seitenpfad"
@@ -61,7 +61,7 @@
     <br>
 
     @if (page.ArticleID) {
-      <app-article-editor [articleId]="page.ArticleID" [saveArticle]="saveArticle$" class="content"/>
+      <app-article-editor [articleId]="page.ArticleID" class="content"/>
     } @else if (!isReadonly()) {
       <button data-testid="btn-create-article-for-animal" (click)="createArticle()" class="secondary">Artikel erstellen</button>
     }

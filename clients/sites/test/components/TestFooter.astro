@@ -1,32 +1,32 @@
 ---
 import { cms } from "@shared/cms/sheltify-access"
+import SocialLinks from "@shared/components/SocialLinks.astro"
+import { getSocialLinks } from "article-renderer/social-links.ts"
 
 const config = await cms.tenantConfig;
-
-const showSocialNetworks = [
-  config.LinkFacebook,
-  config.LinkTiktok,
-  config.LinkInstagram,
-  config.LinkYoutube
-].some(Boolean);
+const hasSocialLinks = getSocialLinks(config).length > 0;
 ---
 
 <div data-pagefind-ignore class="hhg-footer themable article">
   <div class="sui wrapper flex-y gap-4 ai-center py-4">
     <div class="sui flex-x jc-center wrap gap-4">
-      <img class="logo" alt="mft-logo" src="/herzenshunde_weiß.svg">
+      <img class="logo" alt="logo" src="/herzenshunde_weiß.svg">
       <div>
         <h2>Kontakt</h2>
         {config.Name}
         <br>
         <br>
-        <b>Vorsitz</b>
-        <br>
-        TODO
-        <br><br>
+        {config.Chairmanship?.trim() &&
+          <>
+            <b>Vorsitz</b>
+            <br>
+            <span class="sui text-pre-wrap">{config.Chairmanship.trim()}</span>
+            <br><br>
+          </>
+        }
         <b>Vereinssitz</b>
         <br>
-        {config.Address.split('\n').map(line => (
+        {(config.Address ?? '').split('\n').map(line => (
           <>{line}<br/></>
         ))}
         <br>
@@ -34,27 +34,29 @@ const showSocialNetworks = [
         <br>
         {config.Email}
 
-        { showSocialNetworks &&
-          <h2>Soziale Netzwerke</h2>
+        {hasSocialLinks &&
+          <>
+            <h2>Soziale Netzwerke</h2>
+            <SocialLinks config={config} />
+          </>
         }
 
       </div>
-      <img class="logo" alt="mft-logo" src="/siegel-paragraph.png">
+      <img class="logo" alt="Siegel §11 Tierschutzgesetz" src="/siegel-paragraph.png">
       <div>
         <h2>Spendenkonto</h2>
         {config.Name}
         <br>
         <span class="sui text-pre-wrap">{config.IBAN}</span>
         {config.LinkPaypal &&
-          <button class="sui flex-x gap-4 ai-center paypal">
-            <span _ngcontent-ng-c37085840="">Jetzt Spenden</span>
-            <img _ngcontent-ng-c37085840="" alt="paypal logo" aria-hidden="true" src="/paypal.png">
-          </button>
+          <a href={config.LinkPaypal} target="_blank" rel="noopener">
+            <button class="sui flex-x gap-4 ai-center paypal">
+              <span>Jetzt Spenden</span>
+              <img alt="paypal logo" aria-hidden="true" src="/paypal.png">
+            </button>
+          </a>
         }
 
-      </div>
-
-      <div>
       </div>
     </div>
   </div>

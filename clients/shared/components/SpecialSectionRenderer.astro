@@ -14,10 +14,6 @@ interface Props {
 }
 
 const { section, tenantConfig } = Astro.props;
-
-const tenant = import.meta.env.TENANT
-// todo - render only for the current tenant?
-
 ---
 {section.Content.Type === 'Sponsor' && (<RenderSectionSponsor section={section}/>)}
 {section.Content.Type === 'Tierliste - Auswahl' && (<RenderSectionTierlisteAuswahl section={section}/>)}

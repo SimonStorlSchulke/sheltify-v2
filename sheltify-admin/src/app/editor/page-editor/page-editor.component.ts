@@ -1,9 +1,9 @@
-import { Component, computed, model, output, inject, ChangeDetectionStrategy, signal, DestroyRef } from '@angular/core';
+import { Component, computed, model, output, inject, ChangeDetectionStrategy, signal, DestroyRef, viewChild } from '@angular/core';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { ExplainerComponent } from '@app/ui/explainer/explainer.component';
 import { bootstrapBoxArrowUpRight } from '@ng-icons/bootstrap-icons';
 import { provideIcons } from '@ng-icons/core';
-import { firstValueFrom, Subject } from 'rxjs';
+import { firstValueFrom } from 'rxjs';
 import { CmsArticle } from 'sheltify-lib/article-types';
 import { createEmptyArticle } from '@app/cms-types/cms-type.factory';
 import { CmsPage } from 'sheltify-lib/cms-types';
@@ -44,7 +44,7 @@ export class PageEditorComponent {
   private askSaveService = inject(AskSaveService);
   updatePath = signal(0);
   page = model.required<CmsPage>();
-  saveArticle$ = new Subject<undefined>();
+  private articleEditor = viewChild(ArticleEditorComponent);
   deleted = output();
 
   constructor() {
@@ -53,21 +53,19 @@ export class PageEditorComponent {
 
   pageUrl = computed(() => {
     this.updatePath();
-    let url = this.tenantConfigurationService.config()?.SiteUrl;
+    const url = this.tenantConfigurationService.siteUrl();
     if (!url) return undefined;
-    if (!url.endsWith('/')) url += '/';
-    console.log(url + this.page().Path)
     return url + this.page().Path;
   });
 
-  async save(skipArticle: boolean = false): Promise<boolean> {
+  /** The article editor is captured up front, a navigation may swap it while the page is saved. */
+  async save(): Promise<boolean> {
+    const articleEditor = this.articleEditor();
     try {
       await this.pagesService.savePage(this.page());
+      await articleEditor?.save();
     } catch {
       return false;
-    }
-    if (!skipArticle) {
-      this.saveArticle$.next(undefined);
     }
     this.updatePath.update(i => i+1);
     return true;
@@ -76,8 +74,8 @@ export class PageEditorComponent {
   async createArticle() {
     const article: CmsArticle = createEmptyArticle();
     const savedArticle = await firstValueFrom(this.cmsRequestService.saveArticle(article));
-    this.page()!.ArticleID = savedArticle.ID;
-    this.save(true);
+    this.page().ArticleID = savedArticle.ID;
+    await this.save();
   }
 
   async togglePublished() {
@@ -91,7 +89,8 @@ export class PageEditorComponent {
 
   async delete() {
     if (!await this.alertService.confirmDelete(`Seite „${this.page().Path || 'Startseite'}“`)) return;
-    await firstValueFrom(this.cmsRequestService.deletePages([this.page()!.ID]));
+    await firstValueFrom(this.cmsRequestService.deletePages([this.page().ID]));
+    this.askSaveService.clean();
     this.deleted.emit();
   }
 }

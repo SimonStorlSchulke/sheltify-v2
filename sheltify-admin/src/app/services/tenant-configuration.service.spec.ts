@@ -6,10 +6,10 @@ import { CmsRequestService } from './cms-request.service';
 import { TenantConfigurationService } from './tenant-configuration.service';
 
 describe('TenantConfigurationService', () => {
-  let postPatchOrDeleteCalled$: Subject<void>;
+  let postPatchOrDeleteCalled$: Subject<string>;
 
   function create(config: Partial<CmsTenantConfiguration>) {
-    postPatchOrDeleteCalled$ = new Subject<void>();
+    postPatchOrDeleteCalled$ = new Subject<string>();
     TestBed.configureTestingModule({
       providers: [{
         provide: CmsRequestService,
@@ -25,16 +25,19 @@ describe('TenantConfigurationService', () => {
     return TestBed.inject(TenantConfigurationService);
   }
 
-  it('appends a trailing slash to the site url', async () => {
-    expect(await create({ SiteUrl: 'https://example.org' }).siteUrl()).toBe('https://example.org/');
+  it('provides the site url with exactly one trailing slash', async () => {
+    const service = create({ SiteUrl: 'https://example.org' });
+    await service.reloadConfig();
+    expect(service.siteUrl()).toBe('https://example.org/');
+
+    service.config.update(config => ({ ...config!, SiteUrl: 'https://example.org/' }));
+    expect(service.siteUrl()).toBe('https://example.org/');
   });
 
-  it('keeps an existing trailing slash', async () => {
-    expect(await create({ SiteUrl: 'https://example.org/' }).siteUrl()).toBe('https://example.org/');
-  });
-
-  it('returns undefined without a site url', async () => {
-    expect(await create({ SiteUrl: '' }).siteUrl()).toBeUndefined();
+  it('has no site url without one in the configuration', async () => {
+    const service = create({ SiteUrl: '' });
+    await service.reloadConfig();
+    expect(service.siteUrl()).toBeUndefined();
   });
 
   it('splits comma separated values', async () => {
@@ -60,7 +63,14 @@ describe('TenantConfigurationService', () => {
   it('needs a rebuild after data was modified', () => {
     const service = create({});
     expect(service.needsRebuild()).toBe(false);
-    postPatchOrDeleteCalled$.next();
+    postPatchOrDeleteCalled$.next('animals');
     expect(service.needsRebuild()).toBe(true);
+  });
+
+  it('needs no rebuild after changes the website does not show', () => {
+    const service = create({});
+    postPatchOrDeleteCalled$.next('forms/read/1');
+    postPatchOrDeleteCalled$.next('users');
+    expect(service.needsRebuild()).toBe(false);
   });
 });

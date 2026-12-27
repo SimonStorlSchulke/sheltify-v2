@@ -1,9 +1,16 @@
-import { Service, signal, inject, Renderer2, isDevMode } from '@angular/core';
+import { Service, computed, signal, inject, Renderer2, isDevMode } from '@angular/core';
 import { distinctUntilChanged, filter, firstValueFrom, map, of, tap } from 'rxjs';
 import { AuthService } from '@app/services/auth.service';
 import { CmsTenantConfiguration, SpecialArticleSections } from 'sheltify-lib/cms-types';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { animalStatusGroups } from 'sheltify-lib/animal-util';
+
+/** Admin api paths that change nothing the website shows, same as `pathsWithoutRebuild` in the backend. */
+const pathsWithoutRebuild = ['forms/', 'users'];
+
+function withTrailingSlash(url: string | undefined): string | undefined {
+  return url && !url.endsWith('/') ? url + '/' : url || undefined;
+}
 
 @Service()
 export class TenantConfigurationService {
@@ -18,25 +25,25 @@ export class TenantConfigurationService {
       map(user => user?.ID),
       distinctUntilChanged(),
       filter(userId => !!userId),
-    ).subscribe(() => this.reloadConfig());
+    ).subscribe(() => {
+      this._specialSections = undefined;
+      this.reloadConfig();
+    });
 
-    /* to avoid reloading the config everytime we modify any data, we copy what the backend does here. This is currently
-     only used for visual feedback - once it gets used for anything more critical, this might need to be reevaluated */
-    this.cmsRequestService.postPatchOrDeleteCalled$.subscribe(_ => {
-      this.needsRebuild.set(true);
-    })
+    // Follows SetNeedsRebuild in the backend, so the config doesn't have to be reloaded after every change.
+    // Only used for visual feedback.
+    this.cmsRequestService.postPatchOrDeleteCalled$
+      .pipe(filter(path => !pathsWithoutRebuild.some(prefix => path.startsWith(prefix))))
+      .subscribe(() => this.needsRebuild.set(true));
   }
 
   config = signal<CmsTenantConfiguration | undefined>(undefined);
 
-  /** returns tenants siteUrl with / at the end or undefined */
-  async siteUrl(): Promise<string | undefined> {
-    const siteUrl = (await firstValueFrom(this.getOrLoad()))?.SiteUrl;
+  /** Address of the website, always with / at the end. Undefined until the configuration is loaded, or if it has none. */
+  readonly siteUrl = computed(() => withTrailingSlash(this.config()?.SiteUrl));
 
-    if (siteUrl) {
-      return siteUrl.endsWith('/') ? siteUrl : siteUrl + '/';
-    }
-    return undefined;
+  private async loadSiteUrl(): Promise<string | undefined> {
+    return withTrailingSlash((await firstValueFrom(this.getOrLoad()))?.SiteUrl);
   }
 
   async animalKinds(): Promise<string[]> {
@@ -79,17 +86,14 @@ export class TenantConfigurationService {
     return animalStatusGroups((await firstValueFrom(this.getOrLoad()))?.AnimalStati);
   }
 
-  async providedArticleThemeUrl(): Promise<string> {
-    return await this.siteUrl() + 'provided-article-theme.css';
-  }
-
   private _specialSections?: SpecialArticleSections;
 
   async providedSpecialSections(): Promise<SpecialArticleSections | undefined> {
     if (this._specialSections) return this._specialSections;
 
-    const url = await this.siteUrl() + 'provided-special-sections.json';
-    const response = await fetch(url, {
+    const siteUrl = await this.loadSiteUrl();
+    if (!siteUrl) return undefined;
+    const response = await fetch(siteUrl + 'provided-special-sections.json', {
       cache: 'no-cache',
       headers: {
         Authorization:
@@ -111,7 +115,7 @@ export class TenantConfigurationService {
     if (!config) return [];
     const str = config[key] as string;
     if (!str) return [];
-    return str.split(",") ?? [];
+    return str.split(",").map(value => value.trim()).filter(value => value);
   }
 
   getOrLoad() {
@@ -125,18 +129,16 @@ export class TenantConfigurationService {
 
   async loadTenantStyle(renderer: Renderer2) {
     const tenantId = (await firstValueFrom(this.getOrLoad()))?.TenantID;
-    if (tenantId) {
-      const url = await this.siteUrl() + 'provided-article-theme.css';
-      const id = `style-${tenantId}`;
-      const elementExists = !!document.getElementById(id);
-      if (elementExists || !url) return;
-      this.appendStyleLink(renderer, id, url);
-      // while developing, theme changes on the website should show up without reloading the admin
-      if (isDevMode()) {
-        window.addEventListener('focus', () => this.appendStyleLink(renderer, id, url));
-      }
-    } else {
-      console.log("No tenant defined to load style")
+    const siteUrl = await this.loadSiteUrl();
+    if (!tenantId || !siteUrl) return;
+
+    const url = siteUrl + 'provided-article-theme.css';
+    const id = `style-${tenantId}`;
+    if (document.getElementById(id)) return;
+    this.appendStyleLink(renderer, id, url);
+    // while developing, theme changes on the website should show up without reloading the admin
+    if (isDevMode()) {
+      window.addEventListener('focus', () => this.appendStyleLink(renderer, id, url));
     }
   }
 

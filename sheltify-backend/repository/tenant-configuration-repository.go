@@ -72,9 +72,11 @@ func UpdateAllowedFormRecipients(tenantId string, recipients string) error {
 		Update("allowed_form_recipients", recipients).Error
 }
 
+func CreateTenantConfiguration(config *shtypes.TenantConfiguration) error {
+	return db.Create(config).Error
+}
+
+// SaveTenantConfiguration leaves out the build state, which MarkContentChanged and MarkBuilt may change at the same time.
 func SaveTenantConfiguration(config *shtypes.TenantConfiguration) error {
-	if err := db.Save(&config).Error; err != nil {
-		return err
-	}
-	return nil
+	return db.Omit("LastBuild", "NeedsRebuild", "LastContentChange").Save(config).Error
 }

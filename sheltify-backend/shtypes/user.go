@@ -1,6 +1,9 @@
 package shtypes
 
-import "slices"
+import (
+	"context"
+	"slices"
+)
 
 const (
 	// RoleSuperadmin may do everything.
@@ -63,6 +66,19 @@ func (u *User) HasPermission(permission string) bool {
 
 func (u *User) HasAnyPermission(permissions ...string) bool {
 	return slices.ContainsFunc(permissions, u.HasPermission)
+}
+
+type userContextKey struct{}
+
+// ContextWithUser returns a context that carries the user a request was authorized for.
+func ContextWithUser(ctx context.Context, user *User) context.Context {
+	return context.WithValue(ctx, userContextKey{}, user)
+}
+
+// UserFromContext returns the user of an authorized request, otherwise nil.
+func UserFromContext(ctx context.Context) *User {
+	user, _ := ctx.Value(userContextKey{}).(*User)
+	return user
 }
 
 var BypassAuthUser = User{

@@ -1,5 +1,5 @@
 import { Component, computed, input, model, ChangeDetectionStrategy } from '@angular/core';
-import { SqlNullTime } from 'sheltify-lib/cms-types';
+import { SqlNullTime, SqlNullTimeNull } from 'sheltify-lib/cms-types';
 import { InputBaseComponent } from '@app/forms/input-base.component';
 
 @Component({
@@ -10,37 +10,23 @@ import { InputBaseComponent } from '@app/forms/input-base.component';
   styleUrl: './date-picker.component.scss'
 })
 export class DatePickerComponent extends InputBaseComponent {
-
-  mode = input<'SqlNullTime' | 'String' | 'Date'>('Date')
-
-  twoWayModel = model<Date>();
+  /** The date as ISO string. Bind either this or `twoWayModelSqlNullTime`. */
   twoWayModelISOString = model<string | null>();
   twoWayModelSqlNullTime = model<SqlNullTime>();
-  nullTimeValid = input<boolean>(true);
 
   dateOnly = computed(() => {
-
-    if(this.mode() == 'SqlNullTime') {
-      const time = this.twoWayModelSqlNullTime();
-
-      if(time) {
-        return time.Valid ? this.getDateString(new Date(time.Time!)) : '';
-      }
-    }
-
-    return this.twoWayModelISOString()?.split('T')[0];
+    const nullTime = this.twoWayModelSqlNullTime();
+    const isoString = nullTime ? (nullTime.Valid ? nullTime.Time : null) : this.twoWayModelISOString();
+    return isoString ? new Date(isoString).toISOString().split('T')[0] : '';
   });
 
   onInput(event: Event) {
+    const input = event.target as HTMLInputElement;
+    // a partly typed date has no value yet, updating the model would clear the typed parts
+    if (input.validity.badInput) return;
     this.markDirty();
-    const date = new Date((event.target as any).value);
-    this.twoWayModel.set(date);
-    const dateString = date.toISOString();
-    this.twoWayModelISOString.set(dateString);
-    this.twoWayModelSqlNullTime.set({Valid: true, Time: dateString})
-  }
-
-  getDateString(date: Date): string {
-    return date.toISOString().split('T')[0];
+    const date = input.valueAsDate;
+    this.twoWayModelISOString.set(date?.toISOString());
+    this.twoWayModelSqlNullTime.set(date ? { Valid: true, Time: date.toISOString() } : SqlNullTimeNull());
   }
 }

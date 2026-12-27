@@ -19,9 +19,9 @@ func StoredImageSize(media *shtypes.MediaFile) (width int, height int, err error
 		return 0, 0, errors.New("not an image")
 	}
 	if shtypes.IsSvgFileName(media.OriginalFileName) {
-		return svgSize(filepath.Join("uploads", media.ID+".svg"))
+		return svgSize(filepath.Join(uploadsDir, media.ID+".svg"))
 	}
-	return webpSize(filepath.Join("uploads", media.ID+"_"+media.LargestAvailableSize+".webp"))
+	return webpSize(filepath.Join(uploadsDir, media.ID+"_"+media.LargestAvailableSize+".webp"))
 }
 
 // SetStoredImageSize sets the size of the stored image files, or 0 if it cannot be read.

@@ -6,6 +6,7 @@
 <script is:inline>
   (() => {
     const isDevMode = window.location.href.includes('://localhost:');
+    let pagefind;
 
     if (isDevMode) {
       const mockEntry = (title) => ({
@@ -15,7 +16,7 @@
           excerpt: (title + ' ').repeat(22),
         })
       })
-      window.pagefind = {
+      pagefind = Promise.resolve({
         search: () => ({
           results: [
             mockEntry('Start'),
@@ -27,15 +28,32 @@
             mockEntry('Brot'),
           ]
         })
-      }
+      });
     }
 
     const panel = document.querySelector('.search-panel');
     const searchBar = panel.querySelector('.search-bar');
     const searchResults = panel.querySelector('.search-results');
     const toggles = document.querySelectorAll('.search-toggle');
-    let pagefindLoaded = isDevMode;
     let latestSearch = 0;
+
+    function loadPagefind() {
+      pagefind ??= import("/pagefind/pagefind.js").then(async module => {
+        await module.options({ excerptLength: 15 });
+        return module;
+      }).catch(error => {
+        pagefind = undefined;
+        throw error;
+      });
+      return pagefind;
+    }
+
+    // titles are plain text, the excerpts are escaped by pagefind and mark the matches with <mark>
+    function escapeHtml(text) {
+      const element = document.createElement('div');
+      element.textContent = text ?? '';
+      return element.innerHTML;
+    }
 
     function open() {
       panel.hidden = false;
@@ -74,17 +92,8 @@
         return;
       }
 
-      // only load the pagefind script once
-      if (!pagefindLoaded) {
-        pagefindLoaded = true;
-        window.pagefind = await import("/pagefind/pagefind.js");
-        window.pagefind.options({
-          excerptLength: 15,
-        });
-      }
-
-      // search the index using the input value
-      const search = await window.pagefind.search(searchValue);
+      const { search: searchIndex } = await loadPagefind();
+      const search = await searchIndex(searchValue);
       const results = await Promise.all(
         search.results.slice(0, 10).map(result => result.data())
       );
@@ -95,7 +104,7 @@
       searchResults.innerHTML = results.length
         ? results.map(result => `
           <a href="${result.url}">
-            <h3>${result.meta.title}</h3>
+            <h3>${escapeHtml(result.meta.title)}</h3>
             <p>${result.excerpt}</p>
           </a>`).join('')
         : '<p class="search-no-results">Keine Ergebnisse</p>';

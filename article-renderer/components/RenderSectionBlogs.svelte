@@ -52,7 +52,7 @@
     selectedCategory = category;
     pageIndex = 1;
     const url = new URL(window.location.href);
-    url.search = category ? `?category=${category}` : '';
+    url.search = category ? `?category=${encodeURIComponent(category)}` : '';
     history.pushState({}, '', url);
   }
 

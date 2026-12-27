@@ -32,7 +32,9 @@ func SendMail(r *http.Request, recipients []string, replyTo string, subject stri
 	message.SetHeader("From", senderMail)
 	message.SetHeader("To", recipients...)
 	message.SetHeader("Subject", subject)
-	message.SetHeader("Reply-To", replyTo)
+	if replyTo != "" {
+		message.SetHeader("Reply-To", replyTo)
+	}
 	message.SetHeader("Content-Language", "de")
 
 	message.SetBody("text/html; charset=UTF-8", htmlDocument)

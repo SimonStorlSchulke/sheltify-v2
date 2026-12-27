@@ -16,7 +16,8 @@
   </div>
 }
 
-@if (image()?.NonImage) {
+@if (image()) {
+@if (image().NonImage) {
   <a class="non-image-file sui flex-x ai-center gap-1" [href]="nonImageUrl(image())" target="_blank" rel="noopener">
     <app-bt-icon name="FileEarmarkFill" size="l"/>
     <span>Datei öffnen</span>
@@ -41,7 +42,7 @@
 
   @if (!readonly) {
   <app-explained-button
-    (click)="editFocusPoint()"
+    (action)="editFocusPoint()"
     text="Fokuspunkt setzen"
     explainer="Der Fokuspunkt bestimmt, zu welchem Punkt hingezoomt wird,
       wenn aufgrund des Seitenverhältnisses ein Teil des Bildes abgeschnitten wird."
@@ -135,8 +136,8 @@
   <span class="sui flex-x gap-1">
       <div class="tag-selector sui flex-x">
         <ng-select [popover]="true" [notFoundText]="'keine'" [(ngModel)]="selectedAnimals" (change)="markDirty()" [multiple]="true" [readonly]="readonly" placeholder="...Tiere zuweisen">
-          @for (animal of animalService.animals(); track animal) {
-            <ng-option [value]="animal.Name">
+          @for (animal of animalService.animals(); track animal.ID) {
+            <ng-option [value]="animal.ID">
               {{ animal.Name }}
             </ng-option>
           }
@@ -155,7 +156,9 @@
   />
 </div>
 
-@if(showFullscreenImg()) {
+}
+
+@if (image() && showFullscreenImg()) {
   <div class="img-fullscreen" (click)="showFullscreenImg.set(false)">
     <img
       (click)="setFocusPointOrFullscreen($event)"

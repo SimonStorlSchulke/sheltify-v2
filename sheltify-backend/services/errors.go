@@ -1,5 +1,5 @@
 package services
 
-import "fmt"
+import "errors"
 
-var AuthError error = fmt.Errorf("Authentication Error")
+var ErrAuth = errors.New("authentication error")

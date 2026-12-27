@@ -34,6 +34,7 @@ const ARTICLE_SECTION_DELAY_MS = 60_000;
 /** A queued upload or article change that takes longer is given up, so it can't block the ones after it. */
 const TASK_TIMEOUT_MS = 3 * 60_000;
 const WHATSAPP_TIMEOUT_MS = 30_000;
+const RETRY_DELAY_MS = 5_000;
 /** Unknown names reload the animals at most this often, so normal chat messages don't flood the backend. */
 const ANIMAL_RELOAD_INTERVAL_MS = 30_000;
 
@@ -105,6 +106,7 @@ const assigner = new ImageAssigner<WAMessage, AnimalRef>({
     for (const image of images) {
       void react(image, '❌');
       void processed.add(image.key.id!);
+      hdCopies.delete(image.key.id!);
     }
     void reply(images.at(-1)!, 'Zu den Bildern mit ❌ habe ich keinen eindeutigen Tiernamen gefunden, sie wurden nicht hochgeladen. Bitte noch einmal mit Namen schicken.');
   },
@@ -152,13 +154,14 @@ async function connect() {
 
   sock.ev.on('creds.update', saveCreds);
 
-  sock.ev.on('connection.update', async ({ connection, lastDisconnect, qr }) => {
+  sock.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
     if (qr) {
       log('In WhatsApp unter "Verknüpfte Geräte" diesen QR-Code scannen:');
       qrcode.generate(qr, { small: true });
     }
     if (connection === 'open') {
-      await onConnected(sock);
+      // in the inbox, so messages that arrived while the bot was offline wait until the watched groups are known
+      receive(() => loadGroups(sock));
     }
     if (connection === 'close') {
       const statusCode = (lastDisconnect?.error as { output?: { statusCode?: number } } | undefined)?.output?.statusCode;
@@ -167,7 +170,7 @@ async function connect() {
         process.exit(1);
       }
       log(`Verbindung getrennt (${statusCode ?? lastDisconnect?.error?.message}), verbinde neu …`);
-      setTimeout(() => void connect(), statusCode === DisconnectReason.restartRequired ? 0 : 5_000);
+      setTimeout(() => void reconnect(), statusCode === DisconnectReason.restartRequired ? 0 : RETRY_DELAY_MS);
     }
   });
 
@@ -178,8 +181,27 @@ async function connect() {
   });
 }
 
-async function onConnected(sock: WASocket) {
-  const groups = Object.values(await sock.groupFetchAllParticipating());
+async function reconnect() {
+  try {
+    await connect();
+  } catch (error) {
+    log(`Verbindung fehlgeschlagen: ${error}`);
+    setTimeout(() => void reconnect(), RETRY_DELAY_MS);
+  }
+}
+
+async function loadGroups(sock: WASocket) {
+  let groups;
+  try {
+    groups = Object.values(await withTimeout(sock.groupFetchAllParticipating(), WHATSAPP_TIMEOUT_MS, 'Gruppen laden'));
+  } catch (error) {
+    log(`Gruppen nicht geladen: ${error}`);
+    // a closed connection loads them again when it is open
+    if (sock === socket) {
+      setTimeout(() => sock === socket && receive(() => loadGroups(sock)), RETRY_DELAY_MS);
+    }
+    return;
+  }
   if (listGroupsOnly) {
     log('Gruppen dieses Kontos (Name oder ID in WHATSAPP_GROUPS eintragen):');
     for (const group of groups) {

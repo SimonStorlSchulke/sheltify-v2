@@ -1,23 +1,9 @@
+import { config } from 'article-renderer/config.ts';
 import { animalsByArticleId, hasAnimalArticlePage } from 'sheltify-lib/animal-util.ts';
 import { type AnimalsFilter, type CmsArticle } from 'sheltify-lib/article-types.ts';
-import { type CmsAnimal, type CmsBlogEntry, type CmsHomeFoundEntry, type CmsImage, type CmsPage, type CmsTenantConfiguration } from 'sheltify-lib/cms-types';
-import { animalArticleSegment, decodeBlogTitle, encodeBlogTitle } from 'sheltify-lib/url-slug';
+import { type CmsAnimal, type CmsBlogEntry, type CmsHomeFoundEntry, type CmsImage, type CmsPage, type CmsTenantConfiguration } from 'sheltify-lib/cms-types.ts';
+import { animalArticleSegment, decodeBlogTitle, encodeBlogTitle } from 'sheltify-lib/url-slug.ts';
 import { filterPublished, filterPublishedAndHasArticle, sortByPriorityAndPublishedAt, sortByPriorityAndUpdatedAt, sortOrderedAnimalList } from 'sheltify-lib/cms-utils.ts';
-
-const isProd =
-  (import.meta as any).env?.ENVIRONMENT === 'production' ||
-  (typeof window !== 'undefined' &&
-    !window.location.origin.startsWith('http://localhost'));
-
-export const config = {
-  uploadsUrl: isProd
-    ? 'https://editor.sheltify.de/api/uploads/'
-    : 'http://localhost:3000/api/uploads/',
-
-  staticUrl: isProd
-    ? 'https://editor.sheltify.de/api/static/'
-    : 'http://localhost:3000/api/static/',
-};
 
 export class SheltifyAccess {
 
@@ -28,12 +14,11 @@ export class SheltifyAccess {
   };
 
   uploadsUrl = config.uploadsUrl;
-  staticUrl = config.staticUrl;
 
   get apiBaseUrl() {
-    return (isProd ? 'https://editor.sheltify.de/api/' : 'http://localhost:3000/api/') + this.tenant + '/';
+    return `${config.apiUrl}${this.tenant}/`;
   }
-  
+
   get formSubmitUrl() {
     return `${this.apiBaseUrl}forms/submit`;
   }
@@ -42,9 +27,10 @@ export class SheltifyAccess {
     return this.getSortedByPriorityAndUpdatedAt<CmsPage>('pages');
   }
 
+  /** Without the start page, which has an empty path and its own route. */
   async getStaticPathsPages() {
     return (await this.getPages())
-      .filter(page => page.PublishedAt?.Valid && page.ArticleID)
+      .filter(page => page.PublishedAt?.Valid && page.ArticleID && page.Path)
       .map(page => ({
         params: { path: page.Path }
       }));
@@ -130,12 +116,12 @@ export class SheltifyAccess {
     return await this.get<CmsAnimal[]>(`animals/updates/${days}?max=${maxArticles ?? 0}`);
   }
 
-  async getBlogEntries(categories: string[] = []): Promise<CmsBlogEntry[]> {
+  async getBlogEntries(): Promise<CmsBlogEntry[]> {
     return await this.get<CmsBlogEntry[]>('blogs');
   }
 
   async getPaginatedBlogEntries(pageSize: number, pageIndex: number, category: string): Promise<CmsBlogEntry[]> {
-    const blogEntries = await this.get<CmsBlogEntry[]>(`blogs/by-pagination?pageSize=${pageSize}&pageIndex=${pageIndex}&category=${category}`);
+    const blogEntries = await this.get<CmsBlogEntry[]>(`blogs/by-pagination?pageSize=${pageSize}&pageIndex=${pageIndex}&category=${encodeURIComponent(category)}`);
     return sortByPriorityAndPublishedAt(filterPublished(blogEntries));
   }
 
@@ -147,10 +133,6 @@ export class SheltifyAccess {
     return await this.get<CmsHomeFoundEntry[]>(`home-found-entries`);
   }
 
-  animalById(id: number): Promise<CmsAnimal> {
-    return this.get<CmsAnimal>(`animals/${id}`);
-  }
-
   async getSortedByPriorityAndUpdatedAt<T extends { Priority: number; UpdatedAt?: string | Date | null }>(path: string) {
     const result = await this.get<T[]>(path);
     return sortByPriorityAndUpdatedAt(result);
@@ -159,37 +141,23 @@ export class SheltifyAccess {
   private cache = new Map<string, unknown>();
   private isDev = import.meta.env.ENVIRONMENT === 'dev';
   async get<T>(path: string) {
-    if (this.cache.has(path)) return this.cache.get(path) as T;
-    const res = await fetch(this.apiBaseUrl + path, {
-      headers: this.headers,
-    });
-    if (!res.ok) {
-      console.trace(`Failed to fetch ${path}: ${res.status} ${res.statusText}`)
-      throw new Error(`Failed to fetch ${path}: ${res.status} ${res.statusText}`);
-    }
-    const data = await res.json();
-    if (!this.isDev) {
-      this.cache.set(path, data)
-    }
-    return data as T;
+    return this.request<T>(path, { headers: this.headers });
   }
 
   async post<T>(path: string, body: unknown) {
-    const bodyJson = JSON.stringify(body);
-    const cacheKey = `POST ${path} ${bodyJson}`;
+    return this.request<T>(path, { method: 'POST', headers: this.headers, body: JSON.stringify(body) });
+  }
+
+  private async request<T>(path: string, init: RequestInit): Promise<T> {
+    const cacheKey = `${init.method ?? 'GET'} ${path} ${init.body ?? ''}`;
     if (this.cache.has(cacheKey)) return this.cache.get(cacheKey) as T;
-    const res = await fetch(this.apiBaseUrl + path, {
-      method: 'POST',
-      headers: this.headers,
-      body: bodyJson,
-    });
+    const res = await fetch(this.apiBaseUrl + path, init);
     if (!res.ok) {
-      console.trace(`Failed to fetch ${path}: ${res.status} ${res.statusText}`)
       throw new Error(`Failed to fetch ${path}: ${res.status} ${res.statusText}`);
     }
     const data = await res.json();
     if (!this.isDev) {
-      this.cache.set(cacheKey, data)
+      this.cache.set(cacheKey, data);
     }
     return data as T;
   }

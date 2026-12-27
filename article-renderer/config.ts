@@ -3,12 +3,10 @@ const isProd =
   (typeof window !== 'undefined' &&
     !window.location.origin.startsWith('http://localhost'));
 
-export const config = {
-  uploadsUrl: isProd
-    ? 'https://editor.sheltify.de/api/uploads/'
-    : 'http://localhost:3000/api/uploads/',
+const apiUrl = isProd ? 'https://editor.sheltify.de/api/' : 'http://localhost:3000/api/';
 
-  staticUrl: isProd
-    ? 'https://editor.sheltify.de/api/static/'
-    : 'http://localhost:3000/api/static/',
+export const config = {
+  apiUrl,
+  uploadsUrl: `${apiUrl}uploads/`,
+  staticUrl: `${apiUrl}static/`,
 };

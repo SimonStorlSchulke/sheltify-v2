@@ -108,9 +108,9 @@ func GetFilteredAnimals(filter AnimalsFilter, tenant string) (*[]shtypes.Animal,
 	return &animals, nil
 }
 
-func SaveAnimal(animal *shtypes.Animal, skipUpdateModicationDate bool) error {
+func SaveAnimal(animal *shtypes.Animal, keepModificationDate bool) error {
 	tx := db
-	if skipUpdateModicationDate {
+	if keepModificationDate {
 		tx = tx.Omit("UpdatedAt")
 	}
 	return tx.Save(animal).Error
@@ -130,17 +130,6 @@ func SaveHomeFoundEntry(entry *shtypes.HomeFoundEntry) error {
 		return err
 	}
 	return nil
-}
-
-func CreateAnimal(animal *shtypes.Animal) (string, error) {
-	if err := db.Create(&animal).Error; err != nil {
-		return "", err
-	}
-	return animal.ID, nil
-}
-
-func DeleteAnimalsByIds(ids []int) error {
-	return db.Unscoped().Delete(&shtypes.Animal{}, ids).Error
 }
 
 // Returns the published animals of articles with a content update since updatedAt.

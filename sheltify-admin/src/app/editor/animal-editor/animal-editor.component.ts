@@ -1,13 +1,13 @@
 import { Component, input, inject, output, ChangeDetectionStrategy, OnInit, effect, DestroyRef, computed, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Log } from '@app/services/log';
-import { firstValueFrom, lastValueFrom, Subject } from 'rxjs';
+import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { CmsArticle } from 'sheltify-lib/article-types';
 import { createEmptyArticle } from '@app/cms-types/cms-type.factory';
 import { newAnimalChapterSection } from '@app/editor/article-editor/article-section.factory';
 import { CmsAnimal, SqlNullTimeNow, SqlNullTimeNull } from 'sheltify-lib/cms-types';
 import { SaveAnimalComponent } from '@app/editor/animal-editor/save-animal/save-animal.component';
-import { ArticleEditorComponent, ArticleSaveOptions } from '@app/editor/article-editor/article-editor.component';
+import { ArticleEditorComponent } from '@app/editor/article-editor/article-editor.component';
 import { CheckboxInputComponent } from '@app/forms/checkbox-input/checkbox-input.component';
 import { DatePickerComponent } from '@app/forms/date-picker/date-picker.component';
 import { ImagePickerSingleComponent } from '@app/forms/image-picker-single/image-picker-single.component';
@@ -60,14 +60,11 @@ export class AnimalEditorComponent implements OnInit {
   private alertService = inject(AlertService);
   private askSaveService = inject(AskSaveService);
 
-
-
   animal = input<CmsAnimal | null>(null);
   animals = input.required<CmsAnimal[] | null>();
   saved = output<CmsAnimal | null>();
   deleted = output();
 
-  saveArticle$ = new Subject<ArticleSaveOptions>();
   private articleEditor = viewChild(ArticleEditorComponent);
   animalStatusGroups: string[][] = [];
   animalKinds: string[] = [];
@@ -117,7 +114,6 @@ export class AnimalEditorComponent implements OnInit {
   ): Promise<boolean> {
     try {
       const savedAnimal = await this.animalService.save(animal, pushUpdate);
-      if (!savedAnimal) return false;
       await articleEditor?.save({updateNote, pushUpdate, updatedAnimalIds});
       articleEditor?.refreshAnimalChapters();
       this.saved.emit(savedAnimal);
@@ -141,12 +137,11 @@ export class AnimalEditorComponent implements OnInit {
   }
 
   async togglePublished() {
+    const articleEditor = this.articleEditor();
     const savedAnimal = await this.animalService.togglePublished(this.animal()!);
-
-    if (savedAnimal) {
-      this.saved.emit(savedAnimal!);
-      this.saveArticle$.next({pushUpdate: false, updateNote: ''});
-    }
+    if (!savedAnimal) return;
+    this.saved.emit(savedAnimal);
+    await articleEditor?.save();
   }
 
   async createArticle() {
@@ -187,7 +182,7 @@ export class AnimalEditorComponent implements OnInit {
     // persist pending changes of the article before this editor loses it
     const articleEditor = this.articleEditor();
     articleEditor?.removeAnimalChapter(animal.ID);
-    await articleEditor?.save({pushUpdate: false, updateNote: ''});
+    await articleEditor?.save();
 
     const {ArticleID, Article, PublishedAt} = animal;
     animal.ArticleID = undefined;
@@ -195,8 +190,7 @@ export class AnimalEditorComponent implements OnInit {
     if (isPublished) animal.PublishedAt = SqlNullTimeNull();
 
     try {
-      const savedAnimal = await this.animalService.save(animal);
-      if (savedAnimal) this.saved.emit(savedAnimal);
+      this.saved.emit(await this.animalService.save(animal));
     } catch {
       Object.assign(animal, {ArticleID, Article, PublishedAt});
     }
@@ -227,9 +221,10 @@ export class AnimalEditorComponent implements OnInit {
     const articleEditor = this.articleEditor();
     if (articleEditor && this.otherAnimalsInArticle().length > 0) {
       articleEditor.removeAnimalChapter(this.animal()!.ID);
-      await articleEditor.save({pushUpdate: false, updateNote: ''});
+      await articleEditor.save();
     }
     await lastValueFrom(this.cmsRequestService.deleteAnimals([this.animal()!.ID]));
+    this.askSaveService.clean();
     this.deleted.emit();
   }
 
@@ -255,7 +250,7 @@ export class AnimalEditorComponent implements OnInit {
 
   async setHomeFoundAt(homeFoundStatus: string | undefined) {
     const animal = this.animal();
-    if(homeFoundStatus == 'yes' && animal) {
+    if (homeFoundStatus == 'yes' && animal) {
       animal.HomeFoundAt = SqlNullTimeNow();
       if (!Log.assertExists(this.animalService.animalsByArticleID()[animal.ArticleID ?? ''])) return;
       if (!this.allAnimalsInArticleHomeFound(animal)) return;

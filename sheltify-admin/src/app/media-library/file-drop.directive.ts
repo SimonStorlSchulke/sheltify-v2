@@ -1,41 +1,45 @@
-// file-drop.directive.ts
-import { Directive, ElementRef, EventEmitter, HostBinding, HostListener, inject, Output } from '@angular/core';
+import { Directive, ElementRef, inject, output, signal } from '@angular/core';
 
 @Directive({
-  selector: '[appFileDrop]'
+  selector: '[appFileDrop]',
+  host: {
+    '[class.fileover]': 'fileOver()',
+    '(dragover)': 'onDragOver($event)',
+    '(dragleave)': 'onDragLeave($event)',
+    '(drop)': 'onDrop($event)',
+  },
 })
 export class FileDropDirective {
-  @Output() filesDropped = new EventEmitter<FileList>();
-  @Output() filesHovered = new EventEmitter<boolean>();
+  filesDropped = output<FileList>();
+  filesHovered = output<boolean>();
 
   private host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
-  @HostBinding('class.fileover') fileOver: boolean = false;
+  protected readonly fileOver = signal(false);
 
-  // Prevent default behavior (Prevent file from being opened)
-  @HostListener('dragover', ['$event']) onDragOver(event: DragEvent) {
+  protected onDragOver(event: DragEvent) {
+    // otherwise the browser would open the dropped file
     event.preventDefault();
     event.stopPropagation();
-    this.fileOver = true;
+    this.fileOver.set(true);
     this.filesHovered.emit(true);
   }
 
-  @HostListener('dragleave', ['$event']) onDragLeave(event: DragEvent) {
+  protected onDragLeave(event: DragEvent) {
     event.preventDefault();
     event.stopPropagation();
     // also fired when the pointer moves between child elements
     if (event.relatedTarget instanceof Node && this.host.contains(event.relatedTarget)) return;
-    this.fileOver = false;
+    this.fileOver.set(false);
     this.filesHovered.emit(false);
   }
 
-  @HostListener('drop', ['$event']) onDrop(event: DragEvent) {
+  protected onDrop(event: DragEvent) {
     event.preventDefault();
     event.stopPropagation();
-    this.fileOver = false;
-    if (event.dataTransfer?.files && event.dataTransfer.files.length > 0) {
+    this.fileOver.set(false);
+    if (event.dataTransfer?.files.length) {
       this.filesDropped.emit(event.dataTransfer.files);
-      event.dataTransfer.clearData();
     }
     this.filesHovered.emit(false);
   }

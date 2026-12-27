@@ -50,6 +50,14 @@ func DeleteUserById(id string) error {
 	return DeleteSessionsOfUser(id, "")
 }
 
+// IsUserNameTaken reports whether another user than the one with exceptID has the name. Users log in
+// with only their name, so it has to be unique across all tenants.
+func IsUserNameTaken(name string, exceptID string) (bool, error) {
+	var count int64
+	err := db.Model(&shtypes.User{}).Where("name = ? AND id <> ?", name, exceptID).Count(&count).Error
+	return count > 0, err
+}
+
 func UserAlreadyExistsForTenantAndEmail(email string, tenant string) (bool, error) {
 	var count int64
 

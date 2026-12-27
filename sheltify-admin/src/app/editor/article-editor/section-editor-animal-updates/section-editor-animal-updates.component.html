@@ -3,14 +3,14 @@
   <app-number-input
     idName="amount" label="Updates der letzten x Tage"
     [(twoWayModel)]="section().Content.days"
-    (twoWayModelChange)="onInput.next()"
+    (twoWayModelChange)="tempDataLoader.loadAfterTyping()"
     [integer]="true" [max]="365"
   />
 
   <app-number-input
     idName="MaxEntries" label="Anzahl angezeigter Einträge"
     [(twoWayModel)]="section().Content.MaxEntries"
-    (twoWayModelChange)="onInput.next()"
+    (twoWayModelChange)="tempDataLoader.loadAfterTyping()"
     [integer]="true" [max]="300" [zeroMeansUnknown]="true"
     placeholder="alle"
     explanation="Zeigt nur die zuletzt aktualisierten Einträge an. Leer lassen, um alle anzuzeigen."
@@ -24,7 +24,7 @@
       large: 'groß',
     }"
     [(twoWayModel)]="section().Content.layout"
-    (onInputChange)="onInput.next()"/>
+    (onInputChange)="tempDataLoader.loadAfterTyping()"/>
 </div>
 <br>
 <app-animal-bubble-stati-input [cardOptions]="section().Content" [defaultStati]="[]" (cardOptionsChange)="triggerRerender.emit()"/>

@@ -1,5 +1,4 @@
 import { Service, signal, inject } from '@angular/core';
-import { Subject } from 'rxjs';
 import { CmsArticle, Section, SectionType } from 'sheltify-lib/article-types';
 import { createEmptyArticle } from '@app/cms-types/cms-type.factory';
 import { AlertService } from '@app/services/alert.service';
@@ -57,12 +56,6 @@ export class ArticleEditorService {
     }
   }
 
-  /**
-   * Emits the top level row section that should be selected after a move:
-   * the moved section itself, or the columns section it was moved into.
-   */
-  readonly sectionMoved = new Subject<Section>();
-
   enterMoveMode(sectionRef: Section) {
     this.movedItem.set({ sectionRef });
   }
@@ -74,14 +67,14 @@ export class ArticleEditorService {
   /**
    * Moves the section in move mode to `targetIndex` of `target`, which is either the
    * article rows or the section list of a column. The source is looked up by reference.
-   * @param targetColumnsSection the columns section that owns `target`, if `target` is a column.
+   * @param intoColumn whether `target` is a column
    */
-  moveMovedSectionTo(target: Section[], targetIndex: number, targetColumnsSection?: Section): boolean {
+  moveMovedSectionTo(target: Section[], targetIndex: number, intoColumn = false): boolean {
     const moved = this.movedItem()?.sectionRef;
     const article = this.article();
     if (!moved || !article) return false;
 
-    if (targetColumnsSection && typesNotAllowedInColumns.includes(moved.SectionType)) {
+    if (intoColumn && typesNotAllowedInColumns.includes(moved.SectionType)) {
       this.alertService.openAlert(`${sectionLabels.get(moved.SectionType) ?? 'Diese Sektion'} kann nicht in Spalten verschoben werden`, '');
       return false;
     }
@@ -96,7 +89,6 @@ export class ArticleEditorService {
     source.splice(sourceIndex, 1);
     target.splice(targetIndex, 0, moved);
 
-    this.sectionMoved.next(targetColumnsSection ?? moved);
     return true;
   }
 
@@ -110,17 +102,5 @@ export class ArticleEditorService {
       }
     }
     return undefined;
-  }
-
-  async deleteSection(row: number, withConfirm = true) {
-    const article = this.article()!;
-    if (!article) return;
-
-    if(withConfirm) {
-      const answer = await this.alertService.openAlert("Sektion wirklich entfernen?", "", ["nein", "ja"])
-      if (answer == 'ja') article.Structure.Rows.splice(row, 1);
-    } else {
-      article.Structure.Rows.splice(row, 1);
-    }
   }
 }

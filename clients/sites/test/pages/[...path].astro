@@ -9,11 +9,11 @@ export async function getStaticPaths() {
   return cms.getStaticPathsPages();
 }
 const { path = '' } = Astro.params;
-const seo = await pageSeo(path ?? '');
+const seo = await pageSeo(path);
 ---
 
 <TestLayout seo={seo}>
-  <Page path={path ?? ''} />
+  <Page path={path} />
 </TestLayout>
 
 <AnimateArticle/>

@@ -3,18 +3,16 @@ package main
 import (
 	"sheltify-backend/handlers"
 	"sheltify-backend/shtypes"
-	"time"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/httprate"
 )
 
 func initRoutes(r *chi.Mux) {
-	r.Post("/admin/api/login", handlers.Login)
+	r.With(handlers.LimitLogins).Post("/admin/api/login", handlers.Login)
 	r.Get("/admin/api/logout", handlers.Logout)
 
 	rPublicApi := chi.NewRouter()
-	rPublicApi.Use(handlers.StripInternalNotes)
+	rPublicApi.Use(handlers.StripInternalFields)
 	publicRoutes(rPublicApi)
 	r.Mount("/api/{tenant}", rPublicApi)
 
@@ -25,7 +23,7 @@ func initRoutes(r *chi.Mux) {
 	r.Mount("/admin/api", rAdminApi)
 
 	rFormApi := chi.NewRouter()
-	rFormApi.Use(httprate.LimitByIP(5, time.Minute))
+	rFormApi.Use(handlers.LimitFormSubmissions)
 	rFormApi.Post("/submit", handlers.FormSubmit)
 	r.Mount("/api/{tenant}/forms", rFormApi)
 }

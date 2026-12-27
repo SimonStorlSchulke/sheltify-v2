@@ -8,13 +8,12 @@ import {
   CmsImage,
   CmsPage,
   CmsTag,
-  CmsTeamMember,
   CmsTenantConfiguration,
 } from 'sheltify-lib/cms-types';
 import { filterPublishedAndHasArticle, sortByPriorityAndUpdatedAt, sortOrderedAnimalList } from 'sheltify-lib/cms-utils';
 import { LoaderService } from '@app/layout/loader/loader.service';
 import { AlertService } from '@app/services/alert.service';
-import { AuthService, CmsUser } from './auth.service';
+import { AuthService, CmsUser } from '@app/services/auth.service';
 import { Permission } from '@app/services/permissions';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map, timer, tap, OperatorFunction, lastValueFrom, Subject, firstValueFrom, defer } from 'rxjs';
@@ -70,29 +69,18 @@ export class CmsRequestService {
   postPatchOrDeleteCalled$ = new Subject<string>();
 
 
-  private options(contentType = 'application/json', raw = false) {
+  private options(contentType = 'application/json') {
     return {
-      raw,
-      timeout: 10000,
-      headers: {
-        'Content-Type': contentType,
-        Authorization: `Bearer ${this.authService.bearer}`,
-      },
-      withCredentials: true,
+      ...this.formOptions,
+      headers: { 'Content-Type': contentType },
     };
   }
 
-  getTeamMembers(): Observable<CmsTeamMember[]> {
-    return this.get<CmsTeamMember[]>(`${this.publicTenantsUrl}/teammembers`);
-  }
-
-  getTeamMember(id: string): Observable<CmsTeamMember> {
-    return this.get<CmsTeamMember>(`${this.publicTenantsUrl}/teammembers/` + id);
-  }
-
-  saveTeamMember(user: CmsTeamMember): Observable<CmsTeamMember> {
-    return this.postOrPatch<CmsTeamMember>('teammembers', user);
-  }
+  /** The browser sets the content type of form data itself, including the boundary. */
+  private readonly formOptions = {
+    timeout: 10000,
+    withCredentials: true,
+  };
 
   saveUser(user: CmsUser): Observable<CmsUser> {
     return this.patch<CmsUser>('users', user);
@@ -104,29 +92,17 @@ export class CmsRequestService {
     formData.append('password', newPassword);
     formData.append('userid', userId);
 
-    return this.httpClient.patch<string>(
-      `${CmsRequestService.adminApiUrl}change-password`,
-      formData,
-      {
-        timeout: 10000,
-        headers: {
-          Authorization: `Bearer ${this.authService.bearer}`,
-        },
-        withCredentials: true,
-      }
-    );
+    const url = `${CmsRequestService.adminApiUrl}change-password`;
+    return this.httpClient.patch<string>(url, formData, this.formOptions)
+      .pipe(this.handleRequest(url, 'Passwort geändert'));
   }
 
   deleteUser(userId: string): Observable<string> {
     return this.delete<string>('users/' + userId);
   }
 
-  deleteTeamMember(ids: string[]): Observable<void> {
-    return this.delete(`teammembers?ids=${ids.join(',')}`)
-  }
-
   getPaginatedBlogEntries(pageSize: number, pageIndex: number, category: string): Observable<CmsBlogEntry[]> {
-    return this.get<CmsBlogEntry[]>(`${this.publicTenantsUrl}/blogs/by-pagination?pageSize=${pageSize}&pageIndex=${pageIndex}&category=${category}`);
+    return this.get<CmsBlogEntry[]>(`${this.publicTenantsUrl}/blogs/by-pagination?pageSize=${pageSize}&pageIndex=${pageIndex}&category=${encodeURIComponent(category)}`);
   }
 
   getBlogEntry(id: string): Observable<CmsBlogEntry> {
@@ -208,12 +184,6 @@ export class CmsRequestService {
     return this.get<CmsAnimal[]>(`${this.publicTenantsUrl}/animals/last-modified?amount=${amount}`);
   }
 
-  getAnimalsByArticleId(articleId: string): Observable<CollectionResult<CmsAnimal>> {
-    return this.get<CmsAnimal[]>(`${this.publicTenantsUrl}/animals/by-article/${articleId}`).pipe(map(response => ({
-      results: response,
-    })));
-  }
-
   getAnimal(id: string): Observable<CmsAnimal> {
     return this.get<CmsAnimal>(`${this.publicTenantsUrl}/animals/${id}`)
   }
@@ -254,14 +224,15 @@ export class CmsRequestService {
     return this.delete(`tags/` + id)
   }
 
-  getMediaByIds(ids: string[], tenantId: string): Observable<CmsImage[]> {
+  /** Images saved in articles are copies, this returns their current state. */
+  getMediaById(id: string): Observable<CmsImage | undefined> {
     const url = `${this.publicTenantsUrl}/media/by-ids`;
-    return this.httpClient.post<CmsImage[] | null>(url, { IDs: ids }, this.options())
-      .pipe(this.handleRequest(url), map(media => media ?? []));
+    return this.httpClient.post<CmsImage[] | null>(url, { IDs: [id] }, this.options())
+      .pipe(this.handleRequest(url), map(media => media?.[0]));
   }
 
-  getMediaByTags(tags: string[], tenantId: string): Observable<CmsImage[]> {
-    return this.get<CmsImage[]>(`${this.publicTenantsUrl}/media-by-tags?tags=` + tags.join(','));
+  getAllMedia(): Observable<CmsImage[]> {
+    return this.get<CmsImage[]>(`${this.publicTenantsUrl}/media-by-tags?tags=`);
   }
 
   /** Media files that are used nowhere: neither linked to an entry nor shown in an article or home found entry */
@@ -273,10 +244,6 @@ export class CmsRequestService {
     return this.get<CmsImage[]>(`${this.publicTenantsUrl}/media-by-animals?animalIds=` + animalIds.join(','));
   }
 
-  getArticles() {
-    return this.get<CmsArticle[]>(`${this.publicTenantsUrl}/articles`)
-  }
-
   getArticle(id: string) {
     return this.get<CmsArticle>(`${this.publicTenantsUrl}/article/${id}`)
   }
@@ -285,7 +252,7 @@ export class CmsRequestService {
     return this.delete(`article?ids=${ids.join(',')}`)
   }
 
-  saveArticle( article: CmsArticle) {
+  saveArticle(article: CmsArticle) {
     return this.postOrPatch<CmsArticle>(`article`, article);
   }
 
@@ -305,9 +272,6 @@ export class CmsRequestService {
     return this.httpClient.get(CmsRequestService.adminApiUrl + 'trigger-build', {
       timeout: 100000,
       responseType: 'text',
-      headers: {
-        Authorization: `Bearer ${this.authService.bearer}`,
-      },
       withCredentials: true,
     });
   }
@@ -380,17 +344,8 @@ export class CmsRequestService {
     formData.append('permissions', permissions.join(','));
 
     const url = `${CmsRequestService.adminApiUrl}create-user`;
-    return this.httpClient.post<CmsUser>(
-      url,
-      formData,
-      {
-        timeout: 10000,
-        headers: {
-          Authorization: `Bearer ${this.authService.bearer}`,
-        },
-        withCredentials: true,
-      }
-    ).pipe(this.handleRequest(url, 'Erstellen erfolgreich'));
+    return this.httpClient.post<CmsUser>(url, formData, this.formOptions)
+      .pipe(this.handleRequest(url, 'Erstellen erfolgreich'));
   }
 
   uploadScaledImage(files: { size: string; blob: Blob; }[], fileName: string, commaSeparatedTags: string, commaSeparatedAnimalIds: string) {
@@ -409,15 +364,7 @@ export class CmsRequestService {
     data.append('Tags', commaSeparatedTags);
     data.append('AnimalIDs', commaSeparatedAnimalIds);
 
-    const options = {
-      headers: {
-        Authorization: `Bearer ${this.authService.bearer}`,
-      },
-      withCredentials: true,
-    }
-
-    return this.httpClient.post<CmsImage>(url, data, options)
-      .pipe(this.handleRequest(url));
+    return this.uploadForm(url, data);
   }
 
   replaceScaledImage(files: { size: string; blob: Blob; }[], imageId: string, fileName?: string): Observable<CmsImage> {
@@ -431,15 +378,7 @@ export class CmsRequestService {
       data.append('FileName', fileName);
     }
 
-    const options = {
-      headers: {
-        Authorization: `Bearer ${this.authService.bearer}`,
-      },
-      withCredentials: true,
-    }
-
-    return this.httpClient.post<CmsImage>(url, data, options)
-      .pipe(this.handleRequest(url));
+    return this.uploadForm(url, data);
   }
 
   uploadFile(file: Blob, fileName: string, commaSeparatedTags: string, commaSeparatedAnimalIds: string) {
@@ -453,14 +392,12 @@ export class CmsRequestService {
     data.append('Tags', commaSeparatedTags);
     data.append('AnimalIDs', commaSeparatedAnimalIds);
 
-    const options = {
-      headers: {
-        Authorization: `Bearer ${this.authService.bearer}`,
-      },
-      withCredentials: true,
-    }
+    return this.uploadForm(url, data);
+  }
 
-    return this.httpClient.post<CmsImage>(url, data, options)
+  /** Without a timeout, since large files take a while on slow connections. */
+  private uploadForm(url: string, data: FormData): Observable<CmsImage> {
+    return this.httpClient.post<CmsImage>(url, data, { withCredentials: true })
       .pipe(this.handleRequest(url));
   }
 
@@ -481,7 +418,6 @@ export class CmsRequestService {
 
   post<T>(path: string, body: any) {
     const url = CmsRequestService.adminApiUrl + path;
-    if (body.ID) body.ID = undefined;
     return this.httpClient.post<T>(url, body, this.options())
       .pipe(this.handleRequest(url, 'Erstellen erfolgreich'), tap(() => this.postPatchOrDeleteCalled$.next(path)));
   }
@@ -493,9 +429,9 @@ export class CmsRequestService {
       .pipe(this.handleRequest(url, silent ? '' : 'Speichern erfolgreich', !silent), tap(() => this.postPatchOrDeleteCalled$.next(path)));
   }
 
-  /** uses PATCH if data has ID, else PATCH */
+  /** Uses PATCH if the data has an ID, else POST. */
   postOrPatch<T>(path: string, data: { ID?: number | string }, updateModificationDate = true): Observable<T> {
-    if (data.ID && data.ID != '') {
+    if (data.ID) {
       return this.patch<T>(path, data, updateModificationDate);
     } else {
       return this.post<T>(path, data);
@@ -533,8 +469,7 @@ export class CmsRequestService {
               }
           },
           error: (e) => {
-            console.log(e.error);
-            this.alertService.openToast(errorMessage(e).replaceAll('\n', '<br>'), "Fehler", 'error');
+            this.alertService.openToast(errorMessage(e), "Fehler", 'error');
           },
           finalize: () => {
             timerSub.unsubscribe();

@@ -36,7 +36,7 @@
     <Image img={imgKleintiere} size={'medium'}/>
     <div class="overlay"><h3 class="sui bold px-2">Kleintiere</h3></div>
   </a>
-  <a class:active={Aktiv === 'Vermisst'} class="active" href="/Tiere/Vermisst">
+  <a class:active={Aktiv === 'Vermisst'} href="/Tiere/Vermisst">
     <Image img={imgVermisst} size={'medium'}/>
     <div class="overlay"><h3 class="sui bold px-2">Vermisst</h3></div>
   </a>

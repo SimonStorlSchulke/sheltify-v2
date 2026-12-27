@@ -17,9 +17,9 @@
   let initialized = $state(false);
 
   onMount(() => {
-    // Dirty hack I guess but it works for now.
+    // the cms preview shows videos without asking
     hasConsent = localStorage.getItem(STORAGE_KEY) === "true"
-      || location.origin.startsWith('https://editor.sheltify.com')
+      || location.origin.startsWith('https://editor.sheltify.de')
       || location.origin.startsWith('http://localhost:4201');
     initialized = true;
   });
@@ -58,8 +58,8 @@
   {:else if initialized}
     <div class="youtube-consent sui flex-y ai-center jc-center p-2 gap-2" class:vertical={isVertical()}>
       <b>Externes Video</b>
-      <p>Dieses Video wird auf YouTube bereitgestellt. Bitte geben Sie ihre Einverständnis.
-        Mit der Bestätigung zu eingebetteten Videos erklären Sie sich damit einverstanden, dass Ihnen externe Inhalte von youtube.com innerhalb dieser Webseite angezeigt werden. Dadurch werden möglicherweise personenbezogene Daten z.B. Ihre IP Addresse an Drittplattformen übermittelt (z.B. an youtube.com). <!-- TODO!!! Weitere Informationen finden Sie in unserer Datenschutzerklärung.-->
+      <p>Dieses Video wird auf YouTube bereitgestellt. Bitte geben Sie Ihr Einverständnis.
+        Mit der Bestätigung zu eingebetteten Videos erklären Sie sich damit einverstanden, dass Ihnen externe Inhalte von youtube.com innerhalb dieser Webseite angezeigt werden. Dadurch werden möglicherweise personenbezogene Daten z.B. Ihre IP-Adresse an Drittplattformen übermittelt (z.B. an youtube.com). <!-- TODO!!! Weitere Informationen finden Sie in unserer Datenschutzerklärung.-->
       </p>
 
       <button type="button" onclick={() => allowYoutube()}>YouTube Video anzeigen</button>

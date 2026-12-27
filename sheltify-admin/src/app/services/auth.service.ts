@@ -36,11 +36,6 @@ function editPermissionOf(route: ActivatedRouteSnapshot): Permission | undefined
 @Service()
 export class AuthService {
   private httpClient = inject(HttpClient);
-  private _bearer = "";
-  get bearer(): string {
-    return this._bearer;
-  }
-
   private _user$ = new BehaviorSubject<CmsUser | null>(null);
 
   user$ = this._user$.asObservable();
@@ -62,7 +57,6 @@ export class AuthService {
 
     return this.httpClient.post<CmsUser>(adminApiUrl + "login", formData, this.authRequestOptions).pipe(
       tap(response => {
-        console.log("logged in as " + response.ID)
         this._user$.next(response);
         this.events$.next({ type: 'login', user: response });
       })
@@ -70,7 +64,7 @@ export class AuthService {
   }
 
   reLogin() {
-    if(this.isLoggedIn()) {
+    if (this.isLoggedIn()) {
       return of(this._user$.value);
     }
 
@@ -78,7 +72,6 @@ export class AuthService {
       catchError(_ => of(null)),
       tap(response => {
         if (response) {
-          console.log("relogged in as " + response.ID)
           this._user$.next(response);
         }
       })

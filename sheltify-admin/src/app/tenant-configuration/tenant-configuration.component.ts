@@ -1,4 +1,5 @@
 import { Component, inject, model, OnInit, signal, ChangeDetectionStrategy, DestroyRef } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { AskSaveService } from '@app/services/ask-save.service';
 import { firstValueFrom } from 'rxjs';
@@ -40,7 +41,8 @@ export class TenantConfigurationComponent implements OnInit {
       const options = await firstValueFrom(this.cmsRequestService.getTenantConfiguration());
       this.options.set(options);
     } catch (error) {
-      console.log('did not find tenant configuration, creating default');
+      // Only a missing configuration may be replaced: after any other error, saving would overwrite the existing one.
+      if (!(error instanceof HttpErrorResponse) || error.status !== 404) return;
       this.options.set({
         ID: '',
         InternalNote: '',

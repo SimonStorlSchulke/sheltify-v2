@@ -92,7 +92,6 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
   readonly isReadonly = inject(AuthService).isReadonlyWithout('MEDIA');
   private loaderService = inject(LoaderService);
   private cmsRequestSv = inject(CmsRequestService);
-  private authSv = inject(AuthService);
   private imageConverterService = inject(ImageConverterService);
   private tagsService = inject(TagsService);
   private animalService = inject(AnimalService);
@@ -308,7 +307,7 @@ export class MediaLibraryComponent extends FinishableDialog<CmsImage[]> implemen
 
   private async loadImages() {
     try {
-      const images = await firstValueFrom(this.cmsRequestSv.getMediaByTags([], this.authSv.getTenantID()));
+      const images = await firstValueFrom(this.cmsRequestSv.getAllMedia());
       this.images.set(images ?? []);
       this.editedImages.set(new Map());
     } catch (error) {

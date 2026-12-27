@@ -10,7 +10,7 @@ import (
 )
 
 func SaveAnimal(w http.ResponseWriter, r *http.Request) {
-	skipUpdateModicationDate := r.URL.Query().Get("updateModificationDate") == "false"
+	keepModificationDate := r.URL.Query().Get("updateModificationDate") == "false"
 	animal, err := validatePublishable[*shtypes.Animal](w, r)
 	if err != nil {
 		return
@@ -22,8 +22,8 @@ func SaveAnimal(w http.ResponseWriter, r *http.Request) {
 		animal.PortraitID = nil
 	}
 
-	if repository.SaveAnimal(animal, skipUpdateModicationDate) != nil {
-		internalServerErrorResponse(w, r, fmt.Sprintf("Could not save animal: %v", animal.ID))
+	if err := repository.SaveAnimal(animal, keepModificationDate); err != nil {
+		failedResponse(w, r, fmt.Sprintf("Could not save animal: %v", animal.ID), err)
 	} else {
 		logger.Saved(r, animal.ID)
 		okResponse(w, animal)
@@ -49,13 +49,13 @@ func UpdateAnimal(w http.ResponseWriter, r *http.Request) {
 	}
 	keepModificationDate := r.URL.Query().Get("updateModificationDate") == "false"
 	if err := repository.UpdateAnimalPatrons(request.ID, user.TenantID, request.Patrons, user.Name, keepModificationDate); err != nil {
-		internalServerErrorResponse(w, r, fmt.Sprintf("Could not save patrons of animal: %v", request.ID))
+		failedResponse(w, r, fmt.Sprintf("Could not save patrons of animal: %v", request.ID), err)
 		return
 	}
 
 	var animal shtypes.Animal
 	if err := repository.DefaultGetByID(request.ID, user.TenantID, &animal, "Portrait"); err != nil {
-		http.NotFound(w, r)
+		loadErrorResponse(w, r, err)
 		return
 	}
 	logger.Saved(r, animal.ID)

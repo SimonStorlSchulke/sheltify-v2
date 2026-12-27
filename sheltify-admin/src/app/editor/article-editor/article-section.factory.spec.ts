@@ -33,7 +33,7 @@ describe('newSpecialSection', () => {
     const section: SectionSpecial = newSpecialSection('donation', {
       donation: [
         { Name: 'title', Type: 'string' },
-        { Name: 'amount', Type: 'number' },
+        { Name: 'amount', Type: 'number', Explainer: 'in Euro' },
         { Name: 'active', Type: 'boolean' },
         { Name: 'picture', Type: 'image' },
       ],
@@ -42,7 +42,7 @@ describe('newSpecialSection', () => {
     expect(section.SectionType).toBe('special');
     expect(section.Content.Type).toBe('donation');
     expect(section.Content.Properties).toEqual([
-      ['title', 'string'], ['amount', 'number'], ['active', 'boolean'], ['picture', 'image'],
+      ['title', 'string', undefined], ['amount', 'number', 'in Euro'], ['active', 'boolean', undefined], ['picture', 'image', undefined],
     ]);
     expect(section.Content.PropertyValues).toEqual(['', 0, false, undefined]);
   });

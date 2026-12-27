@@ -16,8 +16,8 @@ func SaveHomeFoundEntry(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if repository.SaveHomeFoundEntry(homeFoundEntry) != nil {
-		internalServerErrorResponse(w, r, "Could not save HomeFoundEntry")
+	if err := repository.SaveHomeFoundEntry(homeFoundEntry); err != nil {
+		failedResponse(w, r, "Could not save HomeFoundEntry", err)
 	} else {
 		okResponse(w, homeFoundEntry)
 	}

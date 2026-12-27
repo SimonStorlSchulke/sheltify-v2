@@ -45,5 +45,5 @@ export const routes: Routes = [
       {path: "administration", component: AdministrationComponent, canActivate: [SuperAdminAuthGuard]},
     ]
   },
-
+  {path: '**', redirectTo: ''},
 ];

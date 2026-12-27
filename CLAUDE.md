@@ -13,15 +13,18 @@ Monorepo for a CMS for animal shelters. UI texts are German.
   - The websites import the `.svelte` and `.scss` sources directly.
 - `sheltify-admin/`: Angular 22 admin, run with `ng serve`.
   - `tsconfig.json` maps `sheltify-lib/*` to `../sheltify-lib/*`, so lib changes are picked up without clearing the `.angular` cache.
-  - `ng test` currently fails because jsdom/happy-dom is missing.
-  - Typecheck with `npx tsc -p tsconfig.app.json --noEmit`.
+  - Unit tests: `npx ng test --watch=false`. Typecheck including templates: `npx ngc -p tsconfig.app.json --noEmit`.
 - `clients/`: Astro websites, one per tenant in `sites/<tenant>` (snhg, mft, hhg, test). Shared code is in `clients/shared`, e.g. `components/Article.astro` and `SectionRendererColumns.astro`.
   - Tenant themes live in `sites/<tenant>/theme/*.scss`. The website imports them directly.
   - The admin preview loads `/provided-article-theme.css` from the site instead. `shared/article-theme-integration.mjs` compiles it from `theme/article.scss`: on every request in dev, and into the output directory on build. In dev the admin reloads it when its tab regains focus.
-  - Scripts in `clients/package.json`: `npm run snhg` (dev data), `npm run snhg-prod` (production API), `npm run build:<tenant>`.
-- `sheltify-backend/`: Go API on port 3000 (`go run *`), GORM with Postgres.
+  - Scripts in `clients/package.json`: `npm run snhg` (dev data), `npm run snhg-prod` (production API), `npm run build:<tenant>` (production API).
+  - `article-renderer/config.ts` holds the API addresses for the websites and the renderer.
+- `sheltify-backend/`: Go API on port 3000 (`go run .`), GORM with Postgres.
   - Layers: `routes.go` → `handlers/` (public and CMS handlers are separate files, e.g. `page-handlers-public.go` / `page-handlers-cms.go`) → `services/` → `repository/`. Shared Go types are in `shtypes/`, schema migration in `migrations/migrate.go`.
   - Section contents are stored as JSON and not validated per field, so new section fields need no backend change.
+  - Every handler that saves or deletes an entry must make sure it belongs to the tenant of the user (`checkBelongsToTenant` in `handlers/validate.go`).
+  - `API_BEARER` only replaces the login if `USE_TEST_DB=true`.
+  - `go test ./...` runs the tests in `integration_test.go` only with `TEST_DATABASE_DSN` set to a Postgres database they may write to; the comment in the file has the commands.
 - `whatsapp-bot/`: Node bot (Baileys) that uploads images from a WhatsApp group to the animal named in the group. Runs `.ts` directly with Node 24, `npm test`, `npm run typecheck`. Logs in as a CMS user and uploads scaled webps like the admin.
 - `landing/`: Astro landing page that promotes Sheltify (`npm run dev` on port 4210, `npm run build`). Independent of the CMS. Screenshots and photos in `src/assets/` come from the snhg production data.
 - Other folders:
@@ -52,7 +55,7 @@ Monorepo for a CMS for animal shelters. UI texts are German.
 5. Dynamic data:
    - Sections show data in `Temp*` fields, e.g. `TempBlogs` and `TempAnimalsByArticle`.
    - The website fills them in `Article.astro`.
-   - The admin preview fills them in `editor/article-editor/section-temp-data.ts`. Both should load the same data.
+   - The admin preview fills them in `editor/article-editor/section-temp-data.ts`. Both should load the same data. Section editors reload it with `TempDataLoader`.
 
 # Users and permissions
 

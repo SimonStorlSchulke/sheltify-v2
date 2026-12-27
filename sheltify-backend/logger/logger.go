@@ -68,7 +68,7 @@ func Audited(r *http.Request, entry shtypes.LogEntry) shtypes.LogEntry {
 	if entry.Operation == "" {
 		entry.Operation = r.Method
 	}
-	user := UserFromRequest(r)
+	user := shtypes.UserFromContext(r.Context())
 	if user != nil {
 		entry.HashedUser = shortHash(user.ID)
 		entry.Tenant = user.TenantID
@@ -82,19 +82,6 @@ func Audited(r *http.Request, entry shtypes.LogEntry) shtypes.LogEntry {
 		repository.CreateLog(&entry)
 	}
 	return entry
-}
-
-func UserFromRequest(r *http.Request) *shtypes.User {
-	userValue := r.Context().Value("user")
-	if userValue == nil {
-		return nil
-	}
-
-	user, ok := userValue.(*shtypes.User)
-	if !ok {
-		return nil
-	}
-	return user
 }
 
 func shortHash(s string) string {

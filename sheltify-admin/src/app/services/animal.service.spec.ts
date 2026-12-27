@@ -98,8 +98,15 @@ describe('AnimalService', () => {
     it('reverts publishing when saving fails', async () => {
       cmsRequestService.saveAnimal.mockReturnValue(throwError(() => new Error('nope')));
       const a = animal();
-      await service.togglePublished(a);
-      expect(a.PublishedAt?.Valid).toBe(false);
+      expect(await service.togglePublished(a)).toBeUndefined();
+      expect(a.PublishedAt?.Valid).toBeFalsy();
+    });
+
+    it('stays published when unpublishing fails', async () => {
+      cmsRequestService.saveAnimal.mockReturnValue(throwError(() => new Error('nope')));
+      const a = animal({ PublishedAt: SqlNullTimeNow() });
+      expect(await service.togglePublished(a)).toBeUndefined();
+      expect(a.PublishedAt?.Valid).toBe(true);
     });
   });
 });

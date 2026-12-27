@@ -75,7 +75,7 @@ export class PageListComponent {
         : 'Pfad für die Seite eingeben - dieser darf nur Buchstaben, Zahlen, - und / enthalten.',
       presetText: pathPrefix,
     });
-    // cancelled - previously this created a page with an empty path (the start page)
+    // an empty path is the start page
     if (input === undefined) return false;
 
     const path = input.trim().replace(/\/+$/, '');

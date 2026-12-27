@@ -37,17 +37,13 @@ export class AnimalService {
   }
 
   async togglePublished(animalToSave: CmsAnimal) {
-    if(animalToSave.PublishedAt?.Valid) {
-      animalToSave.PublishedAt = SqlNullTimeNull();
+    const previous = animalToSave.PublishedAt;
+    animalToSave.PublishedAt = previous?.Valid ? SqlNullTimeNull() : SqlNullTimeNow();
+    try {
       return await this.save(animalToSave);
-    } else {
-      animalToSave.PublishedAt = SqlNullTimeNow();
-      try {
-        return await this.save(animalToSave);
-      } catch {
-        animalToSave.PublishedAt = SqlNullTimeNull();
-        return animalToSave;
-      }
+    } catch {
+      animalToSave.PublishedAt = previous;
+      return undefined;
     }
   }
 
@@ -84,14 +80,7 @@ export class AnimalService {
     return group.find(status => stati.includes(status));
   }
 
-  async save(animal: CmsAnimal, updateModificationDate = true) {
-    if (!animal) {
-      console.log("animal is null or undefined");
-      return;
-    }
-
-    const savedAnimal = await firstValueFrom(this.cmsRequestService.saveAnimal(animal!, updateModificationDate));
-    console.log("saved animal", savedAnimal);
-    return savedAnimal;
+  save(animal: CmsAnimal, updateModificationDate = true): Promise<CmsAnimal> {
+    return firstValueFrom(this.cmsRequestService.saveAnimal(animal, updateModificationDate));
   }
 }

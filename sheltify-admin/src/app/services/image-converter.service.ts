@@ -110,10 +110,8 @@ export class ImageConverterService {
       }
     }
 
-    console.log("START GENERATING SIZES FOR IMG", image.name);
     const images: {size: string, blob: Blob}[] = [];
     for (const size of this.sizes) {
-    console.log("GENERATED SIZE", size);
       const width = keepFullResolution ? Math.min(size[1], img.width) : size[1];
       images.push({size: size[0], blob: await this.toScaledWebP(img, width)});
       const isLargest = keepFullResolution ? size[1] >= img.width : size[0] == largestAvailableSize;

@@ -43,5 +43,7 @@ export class ImagePickerSingleComponent extends InputBaseComponent {
 
   async editImage() {
     await this.modalService.openFinishable(ImageEditorComponent, {openedAsModalImage: this.twoWayModel()!});
+    // the editor changes the image itself, only a new object shows it here and in the preview
+    this.twoWayModel.update(image => image && {...image});
   }
 }

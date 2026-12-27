@@ -34,7 +34,7 @@ func GetUploadsUsage(tenant string) (UploadsUsage, error) {
 		return usage, err
 	}
 
-	entries, err := os.ReadDir("uploads")
+	entries, err := os.ReadDir(uploadsDir)
 	if os.IsNotExist(err) {
 		return usage, nil
 	}

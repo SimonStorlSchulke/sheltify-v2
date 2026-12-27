@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, ChangeDetectionStrategy, computed, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { AttentionListComponent } from '@app/pages/dashboard/attention-list/attention-list.component';
 import { RecentFormsComponent } from '@app/pages/dashboard/recent-forms/recent-forms.component';
 import { RecentlyEditedComponent } from '@app/pages/dashboard/recently-edited/recently-edited.component';
@@ -28,7 +28,7 @@ export class DashboardComponent {
   tenantConfigurationService = inject(TenantConfigurationService);
   authService = inject(AuthService);
 
-  readonly siteUrl = computed(() => this.tenantConfigurationService.config()?.SiteUrl || undefined);
+  readonly siteUrl = this.tenantConfigurationService.siteUrl;
 
   constructor() {
     // these services are singletons and might hold stale data from an earlier visit

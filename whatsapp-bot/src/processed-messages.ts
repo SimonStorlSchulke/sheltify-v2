@@ -36,10 +36,17 @@ export class ProcessedMessages {
       this.ids.delete(oldest);
     }
     const content = JSON.stringify([...this.ids]);
-    this.writing = this.writing.then(async () => {
+    this.writing = this.writing.then(() => this.write(content));
+    return this.writing;
+  }
+
+  /** Never fails: the ids are still known until the bot is restarted, and the next write contains them as well. */
+  private async write(content: string) {
+    try {
       await writeFile(`${this.path}.tmp`, content);
       await rename(`${this.path}.tmp`, this.path);
-    });
-    return this.writing;
+    } catch (error) {
+      console.error(`Verarbeitete Nachrichten nicht gespeichert: ${error}`);
+    }
   }
 }

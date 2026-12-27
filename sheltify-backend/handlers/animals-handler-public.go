@@ -30,7 +30,7 @@ func GetFilteredAnimals(w http.ResponseWriter, r *http.Request) {
 	animals, err := repository.GetFilteredAnimals(animalsFilter, tenant)
 
 	if err != nil {
-		http.NotFound(w, r)
+		loadErrorResponse(w, r, err)
 		return
 	}
 	okResponse(w, animals)
@@ -82,7 +82,7 @@ func GetAnimalUpdates(w http.ResponseWriter, r *http.Request) {
 
 	animals, err := repository.GetAnimalsByArticleContentUpdatedAt(date, maxArticles, tenant)
 	if err != nil {
-		internalServerErrorResponse(w, r, "could not fetch animals")
+		loadErrorResponse(w, r, err)
 		return
 	}
 

@@ -37,7 +37,7 @@ func GetByPaginationBlogEntries(w http.ResponseWriter, r *http.Request) {
 
 	blogEntries, err := repository.GetByPaginationBlogEntries(tenant, pageSizeInt, pageIndexInt, category)
 	if err != nil {
-		internalServerErrorResponse(w, r, "Error fetching blog entries")
+		loadErrorResponse(w, r, err)
 		return
 	}
 	okResponse(w, blogEntries)
@@ -61,7 +61,7 @@ func GetBlogEntryByTitle(w http.ResponseWriter, r *http.Request) {
 	}
 	blogEntry, err = repository.GetBlogEntryByName(tenant, title)
 	if err != nil {
-		http.NotFound(w, r)
+		loadErrorResponse(w, r, err)
 		return
 	}
 	okResponse(w, blogEntry)
@@ -79,8 +79,8 @@ func SaveBlogEntry(w http.ResponseWriter, r *http.Request) {
 		blogEntry.ThumbnailID = nil
 	}
 
-	if repository.SaveBlogEntry(blogEntry) != nil {
-		internalServerErrorResponse(w, r, fmt.Sprintf("Could not save blogEntry: %v", blogEntry.ID))
+	if err := repository.SaveBlogEntry(blogEntry); err != nil {
+		failedResponse(w, r, fmt.Sprintf("Could not save blogEntry: %v", blogEntry.ID), err)
 	} else {
 		logger.Saved(r, blogEntry.ID)
 		okResponse(w, blogEntry)

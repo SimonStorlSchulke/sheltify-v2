@@ -14,18 +14,12 @@ type CmsType struct {
 	DeletedAt      gorm.DeletedAt `gorm:"index"`
 	TenantID       string
 	InternalNote   string
-	Tenant         *Tenant
+	Tenant         *Tenant `json:"-"`
 	LastModifiedBy string
 }
 
 func (m *CmsType) SetTenantId(id string) {
-	if m.TenantID == "" {
-		m.TenantID = id
-	}
-}
-
-func (m *CmsType) GetTenantId() string {
-	return m.TenantID
+	m.TenantID = id
 }
 
 func (m *CmsType) Validate() string {
@@ -34,10 +28,6 @@ func (m *CmsType) Validate() string {
 
 func (m *CmsType) GetUUId() string {
 	return m.ID
-}
-
-func (c *CmsType) GetLastModifiedBy() string {
-	return c.LastModifiedBy
 }
 
 func (cmsType *CmsType) SetLastModifiedBy(userId string) {

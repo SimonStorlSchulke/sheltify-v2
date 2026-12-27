@@ -48,7 +48,7 @@
               explanation="Kurzer Text, der im Steckbrief oben unter jedem Tier angezeigt wird"/>
             <div [class]="rowClass">
               <app-checkbox-input idName="castrated" label="Kastriert" [(nullBoolModel)]="animal.Castrated"/>
-              <app-date-picker idName="birthday" label="Geboren ca." mode="SqlNullTime" [(twoWayModelSqlNullTime)]="animal.Birthday"/>
+              <app-date-picker idName="birthday" label="Geboren ca." [(twoWayModelSqlNullTime)]="animal.Birthday"/>
               <app-number-input idName="size" label="Schulterhöhe in cm" [zeroMeansUnknown]="true" [integer]="true" [max]="150" [(twoWayModel)]="animal.ShoulderHeightCm"/>
               <app-number-input idName="weight" label="Gewicht in kg" [zeroMeansUnknown]="true" [stepSize]="0.25" [max]="200" [(twoWayModel)]="animal.WeightKg"/>
             </div>
@@ -116,7 +116,7 @@
 
           <h3>{{ animal.Name }} hat ein Zuhause gefunden ♥</h3>
             <div class="sui flex-x wrap gap-2 grow-1">
-              <app-date-picker idName="homeFoundAt" label="Vermittelt am" mode="SqlNullTime" [(twoWayModelSqlNullTime)]="animal.HomeFoundAt"/>
+              <app-date-picker idName="homeFoundAt" label="Vermittelt am" [(twoWayModelSqlNullTime)]="animal.HomeFoundAt"/>
               <app-text-input
                 class="sui grow-1"
                 idName="homeFoundText"
@@ -161,7 +161,7 @@
             <button data-testid="btn-remove-article" (click)="removeArticle(animal)" class="secondary small">Artikel entfernen</button>
           </div>
         }
-        <app-article-editor [showUpdateNote]="true" [hideAnimalChapters]="!isGroupArticle(animal)" [articleId]="animal.ArticleID ?? ''" [saveArticle]="saveArticle$" class="sui flex-y grow-1 mt-2"/>
+        <app-article-editor [showUpdateNote]="true" [hideAnimalChapters]="!isGroupArticle(animal)" [articleId]="animal.ArticleID ?? ''" class="sui flex-y grow-1 mt-2"/>
       } @else if (!isReadonly()) {
         <div class="sui flex-x wrap gap-2">
           <button data-testid="btn-create-article-for-animal" (click)="createArticle()" class="secondary">Artikel erstellen</button>

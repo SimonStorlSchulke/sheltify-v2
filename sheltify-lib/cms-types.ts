@@ -108,17 +108,6 @@ export type CmsHomeFoundEntry = CmsType & {
   };
 };
 
-export type CmsTeamMember = CmsType & {
-  Name: string;
-  Role: string;
-  Description: string;
-  Priority: number;
-  EMail: string;
-  Phone: string;
-  PortraitID?: string;
-  Portrait?: CmsImage;
-};
-
 export type CmsImagesSize = 'thumbnail' | 'small' | 'medium' | 'large' | 'xlarge';
 
 export type CmsImage = CmsType & {

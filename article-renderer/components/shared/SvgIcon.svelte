@@ -11,7 +11,7 @@
     | "larger"
     | "largest";
 
-  const iconsBasePath = `${config.staticUrl}/icons/`;
+  const iconsBasePath = `${config.staticUrl}icons/`;
 
   const cssSizes: Record<IconSizePresetKey, string> = {
     smaller: "0.75rem",

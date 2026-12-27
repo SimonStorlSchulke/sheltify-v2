@@ -35,9 +35,8 @@ export function animalAgeText(animal: CmsAnimal, now = new Date()): string {
   const birthDate = new Date(animal.Birthday.Time);
   const months = Math.max(0, (now.getFullYear() - birthDate.getFullYear()) * 12 - birthDate.getMonth() + now.getMonth());
 
-  if (months < 12) {
-    return `ca. ${months} Monate`;
-  }
+  if (months === 0) return 'unter 1 Monat';
+  if (months < 12) return `ca. ${months} ${months === 1 ? 'Monat' : 'Monate'}`;
 
   const yearsRounded = Math.round((months / 12) * 2) / 2;
   const yearsString = yearsRounded.toString().replace('.5', ' ½');
@@ -54,19 +53,6 @@ export function animalGenderLabel(animal: CmsAnimal, defaultAnimalKind = ''): st
   if (!animal.Gender) return '';
   const labels = genderLabelsByKind[animal.AnimalKind || defaultAnimalKind] ?? { female: 'weiblich', male: 'männlich' };
   return labels[animal.Gender];
-}
-
-export function removeDuplicateAnimalsByArticleId(animals: CmsAnimal[]): CmsAnimal[] {
-  const seen = new Set<string | number>();
-
-  return animals.filter(animal => {
-    if(!animal.ArticleID) return false;
-    if (seen.has(animal.ArticleID)) {
-      return false;
-    }
-    seen.add(animal.ArticleID);
-    return true;
-  });
 }
 
 export function getMultiAnimalTitle(animals: CmsAnimal[]): string {

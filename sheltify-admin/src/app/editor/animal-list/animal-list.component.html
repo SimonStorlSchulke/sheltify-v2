@@ -36,9 +36,7 @@
         </tr>
         </thead>
         <tbody>
-          @for (cmsAnimal of animalList(); track $index) {
-            @let animal = editedAnimals().get(cmsAnimal.ID ?? '') ?? cmsAnimal;
-
+          @for (animal of animalList(); track animal.ID) {
             <tr [attr.data-testid]="'label-list-animal-' + animal.Name" class="list-entry" [class.selected]="selectedAnimal()?.ID == animal.ID"
                 (click)="toAnimal(animal.ID ?? ''); layout.mobileOpen.set(true)">
               <td class="td-image">
@@ -82,7 +80,7 @@
       <app-animal-editor
         [animal]="selectedAnimal()"
         [animals]="animalService.animals()"
-        (saved)="onSavedAnimal($event)"
+        (saved)="onSavedAnimal()"
         (deleted)="onDeletedAnimal(); layout.mobileOpen.set(false)"
       />
     } @else {

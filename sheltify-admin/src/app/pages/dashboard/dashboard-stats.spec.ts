@@ -1,14 +1,9 @@
 import { CmsAnimal, CmsBlogEntry, CmsFormSubmission } from 'sheltify-lib/cms-types';
 import {
   AttentionItem,
-  computeAnimalStats,
   computeAttentionItems,
-  countByKind,
-  countByStatus,
-  homeFoundPerYear,
   formatBytes,
   isFormUnread,
-  recentHomeFound,
 } from './dashboard-stats';
 
 const NOW = new Date('2026-06-15T12:00:00Z');
@@ -47,95 +42,6 @@ function animal(overrides: Partial<CmsAnimal> = {}): CmsAnimal {
     ...overrides,
   };
 }
-
-const homeFound = (time: string) => animal({HomeFoundStatus: 'yes', HomeFoundAt: {Time: time, Valid: true}});
-
-describe('computeAnimalStats', () => {
-  it('counts animals by state', () => {
-    const stats = computeAnimalStats([
-      animal({Birthday: {Time: '2020-01-01T00:00:00Z', Valid: true}}),
-      animal({PublishedAt: {Time: null, Valid: false}}),
-      animal({ArticleID: 'NoArticle'}),
-      animal({HomeFoundStatus: 'requested', Birthday: {Time: '2020-01-01T00:00:00Z', Valid: true}}),
-      homeFound('2026-03-01T00:00:00Z'),
-      homeFound('2025-03-01T00:00:00Z'),
-      homeFound('2024-03-01T00:00:00Z'),
-    ], NOW);
-
-    expect(stats).toEqual({
-      total: 7,
-      available: 3,
-      published: 5,
-      drafts: 2,
-      requested: 1,
-      homeFoundThisYear: 1,
-      homeFoundLastYear: 1,
-      patronsNeeded: 1,
-    });
-  });
-
-  it('handles an empty list', () => {
-    expect(computeAnimalStats([], NOW).total).toBe(0);
-  });
-});
-
-describe('recentHomeFound', () => {
-  it('returns home found animals newest first, limited', () => {
-    const a = homeFound('2026-01-01T00:00:00Z');
-    const b = homeFound('2026-05-01T00:00:00Z');
-    const c = homeFound('2025-05-01T00:00:00Z');
-    expect(recentHomeFound([a, animal(), c, b], 2)).toEqual([b, a]);
-  });
-
-  it('ignores animals without a valid date', () => {
-    expect(recentHomeFound([animal({HomeFoundStatus: 'yes'})], 5)).toEqual([]);
-  });
-});
-
-describe('homeFoundPerYear', () => {
-  it('returns one entry per year, current year last', () => {
-    const result = homeFoundPerYear([
-      homeFound('2026-01-01T12:00:00Z'),
-      homeFound('2026-02-01T12:00:00Z'),
-      homeFound('2024-02-01T12:00:00Z'),
-      homeFound('2010-02-01T12:00:00Z'),
-    ], 3, NOW);
-    expect(result).toEqual([
-      {label: '2024', count: 1},
-      {label: '2025', count: 0},
-      {label: '2026', count: 2},
-    ]);
-  });
-});
-
-describe('countByKind / countByStatus', () => {
-  it('groups animals in care by kind, sorted by count', () => {
-    const result = countByKind([
-      animal({AnimalKind: 'Katze'}),
-      animal({AnimalKind: 'Hund'}),
-      animal({AnimalKind: 'Katze'}),
-      animal({AnimalKind: ''}),
-      homeFound('2026-01-01T00:00:00Z'),
-    ]);
-    expect(result).toEqual([
-      {label: 'Katze', count: 2},
-      {label: 'Hund', count: 1},
-      {label: 'ohne Tierart', count: 1},
-    ]);
-  });
-
-  it('counts multiple stati per animal and ignores unknown ones', () => {
-    const result = countByStatus([
-      animal({Status: 'Notfall,Senior'}),
-      animal({Status: 'Senior, alt'}),
-      animal({Status: ''}),
-    ], ['Notfall', 'Senior']);
-    expect(result).toEqual([
-      {label: 'Senior', count: 2},
-      {label: 'Notfall', count: 1},
-    ]);
-  });
-});
 
 describe('computeAttentionItems', () => {
   const keysOf = (animals: CmsAnimal[]) => computeAttentionItems(animals, [], NOW).map(i => i.key);
@@ -192,7 +98,7 @@ describe('isFormUnread', () => {
 describe('formatBytes', () => {
   it('formats with 1024 steps and German decimals', () => {
     expect(formatBytes(0)).toBe('0 B');
-    expect(formatBytes(1023)).toBe('1023 B');
+    expect(formatBytes(1023)).toBe('1.023 B');
     expect(formatBytes(1536)).toBe('1,5 KB');
     expect(formatBytes(150 * 1024 * 1024)).toBe('150 MB');
     expect(formatBytes(2.25 * 1024 ** 3)).toBe('2,3 GB');

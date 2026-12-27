@@ -1,6 +1,7 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AlertService } from '@app/services/alert.service';
-import { AuthService } from '../../services/auth.service';
+import { AuthService } from '@app/services/auth.service';
+import { loginErrorMessage } from '@app/services/login-error';
 import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
@@ -22,8 +23,8 @@ export class LoginComponent {
         this.alertService.openToast("Eingeloggt als " + response.Name);
         this.router.navigateByUrl(this.returnUrl());
       },
-      error: () => {
-        this.alertService.openToast("Login fehlgeschlagen", "Fehler", 'error');
+      error: (error) => {
+        this.alertService.openToast(loginErrorMessage(error, 'Benutzername oder Passwort ist falsch.'), 'Login fehlgeschlagen', 'error');
       },
     });
   }

@@ -135,5 +135,5 @@
     </div>
   }
 
-  <app-animal-order-lists [animals]="section().TempAnimals ?? []" [order]="content" (orderChange)="updateAnimals()"/>
+  <app-animal-order-lists [animals]="section().TempAnimals ?? []" [order]="content" (orderChange)="tempDataLoader.load()"/>
 </div>

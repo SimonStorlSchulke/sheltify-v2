@@ -54,7 +54,7 @@
     <br>
 
     @if (page.ArticleID) {
-      <app-article-editor [articleId]="page.ArticleID" [saveArticle]="saveArticle$" class="content"/>
+      <app-article-editor [articleId]="page.ArticleID" class="content"/>
     } @else if (!isReadonly()) {
       <button data-testid="btn-create-article-for-animal" (click)="createArticle()" class="secondary">Artikel erstellen</button>
 

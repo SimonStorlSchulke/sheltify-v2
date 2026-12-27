@@ -10,14 +10,14 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-const internalNoteField = "InternalNote"
+// internalFields are meant for CMS users only. LastModifiedBy contains names that users log in with.
+var internalFields = []string{"InternalNote", "NotesIntern", "LastModifiedBy"}
 
-// StripInternalNotes removes every "InternalNote" field from JSON responses
-// unless the request comes from an authenticated CMS user of the requested
-// tenant (or a SUPERADMIN). Internal notes are meant for CMS users only
-func StripInternalNotes(next http.Handler) http.Handler {
+// StripInternalFields removes the internalFields from JSON responses unless the request comes from
+// an authenticated CMS user of the requested tenant (or a SUPERADMIN).
+func StripInternalFields(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if mayReadInternalNotes(r) {
+		if mayReadInternalFields(r) {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -27,9 +27,12 @@ func StripInternalNotes(next http.Handler) http.Handler {
 
 		body := buffered.body.Bytes()
 		if strings.HasPrefix(buffered.header.Get("Content-Type"), "application/json") {
-			if stripped, err := stripInternalNotesFromJson(body); err == nil {
-				body = stripped
+			stripped, err := stripInternalFieldsFromJson(body)
+			if err != nil {
+				internalServerErrorResponse(w, r, "Could not process the response")
+				return
 			}
+			body = stripped
 		}
 
 		for key, values := range buffered.header {
@@ -41,7 +44,7 @@ func StripInternalNotes(next http.Handler) http.Handler {
 	})
 }
 
-func mayReadInternalNotes(r *http.Request) bool {
+func mayReadInternalFields(r *http.Request) bool {
 	user, err := services.Authorize(r)
 	if err != nil || user == nil {
 		return false
@@ -53,14 +56,14 @@ func mayReadInternalNotes(r *http.Request) bool {
 	return tenant != "" && user.TenantID == tenant
 }
 
-func stripInternalNotesFromJson(body []byte) ([]byte, error) {
+func stripInternalFieldsFromJson(body []byte) ([]byte, error) {
 	decoder := json.NewDecoder(bytes.NewReader(body))
 	decoder.UseNumber()
 	var data any
 	if err := decoder.Decode(&data); err != nil {
 		return nil, err
 	}
-	removeInternalNotes(data)
+	removeInternalFields(data)
 
 	var out bytes.Buffer
 	encoder := json.NewEncoder(&out)
@@ -71,16 +74,18 @@ func stripInternalNotesFromJson(body []byte) ([]byte, error) {
 	return out.Bytes(), nil
 }
 
-func removeInternalNotes(value any) {
+func removeInternalFields(value any) {
 	switch v := value.(type) {
 	case map[string]any:
-		delete(v, internalNoteField)
+		for _, field := range internalFields {
+			delete(v, field)
+		}
 		for _, child := range v {
-			removeInternalNotes(child)
+			removeInternalFields(child)
 		}
 	case []any:
 		for _, child := range v {
-			removeInternalNotes(child)
+			removeInternalFields(child)
 		}
 	}
 }

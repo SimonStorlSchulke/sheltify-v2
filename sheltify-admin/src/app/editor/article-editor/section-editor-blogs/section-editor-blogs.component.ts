@@ -1,4 +1,4 @@
-import { Component, input, model, signal, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, signal, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NgOptionComponent, NgSelectComponent } from '@ng-select/ng-select';
 import { SectionBlogs } from 'sheltify-lib/article-types';
@@ -22,7 +22,6 @@ import { TenantConfigurationService } from '@app/services/tenant-configuration.s
 export class SectionEditorBlogsComponent {
   section = input.required<SectionBlogs>();
   allCategories = signal<string[]>([]);
-  selectedCategories = model<string[]>([]);
 
   constructor() {
     const tenantConfigurationService = inject(TenantConfigurationService);

@@ -27,7 +27,7 @@ describe('AdministrationComponent', () => {
         { provide: AlertService, useValue: { openToast } },
         {
           provide: CmsRequestService,
-          useValue: { getUsers: () => of([]), getTenants: () => of([]), createTenant },
+          useValue: { getUsers: () => of([]), getTenants: () => of([]), getLogs: () => of([]), createTenant },
         },
       ],
     });

@@ -1,15 +1,12 @@
 # run / build:
 ## sheltify-backend
-`go run *`
+`go run .`
 
 ## sheltify-admin
 `npm run start`
 
 ## article-renderer
 `npm run build`
-
-## sheltify-lib
-`tsc`
 
 ## clients
 `npm run snhg`

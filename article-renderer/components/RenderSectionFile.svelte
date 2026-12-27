@@ -44,9 +44,10 @@
 
 {#if section.Content.File}
   {@const file = section.Content.File}
-  <a title="herunterladen" class="file sui flex-y ai-start gap-2" on:click={() => downloadFile(file)}>
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <div title="herunterladen" class="file sui flex-y ai-start gap-2" onclick={() => downloadFile(file)}>
     <div class="sui flex-x gap-2">
-      <img src={getFileIcon(file.OriginalFileName)}>
+      <img src={getFileIcon(file.OriginalFileName)} alt="">
       <div class="file-text sui flex-y gap-2 ai-start">
         <div class="sui flex-y ai-start">
           <b>{file.Title}</b>
@@ -57,7 +58,7 @@
       </div>
     </div>
     <button class="primary sm">Herunterladen</button>
-  </a>
+  </div>
 {:else}
   <div>Datei nicht gefunden</div>
 {/if}

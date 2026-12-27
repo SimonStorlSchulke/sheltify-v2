@@ -48,9 +48,7 @@ func CreateTenant(w http.ResponseWriter, r *http.Request) {
 		SiteUrl:  SiteUrl,
 	}
 
-	err = repository.SaveTenantConfiguration(tenantConfig)
-
-	if err != nil {
+	if err := repository.CreateTenantConfiguration(tenantConfig); err != nil {
 		internalServerErrorResponse(w, r, "Could not create tenant configuration")
 		return
 	}
@@ -65,7 +63,7 @@ func GetTenantConfiguration(w http.ResponseWriter, r *http.Request) {
 	}
 	config, err := repository.GetConfigByTenantId(tenant)
 	if err != nil {
-		http.NotFound(w, r)
+		loadErrorResponse(w, r, err)
 		return
 	}
 	config.AllowedFormRecipients = ""
@@ -79,7 +77,7 @@ func GetTenantConfigurationCms(w http.ResponseWriter, r *http.Request) {
 	}
 	config, err := repository.GetConfigByTenantId(user.TenantID)
 	if err != nil {
-		http.NotFound(w, r)
+		loadErrorResponse(w, r, err)
 		return
 	}
 	okResponse(w, config)
@@ -91,12 +89,15 @@ func SaveTenantConfiguration(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if user := services.UserFromRequest(r); !user.IsSuperadmin() {
-		stored, err := repository.GetConfigByTenantId(user.TenantID)
-		if err != nil {
-			internalServerErrorResponse(w, r, "Could not retrieve tenant configuration")
-			return
-		}
+	user := services.UserFromRequest(r)
+	stored, err := repository.GetConfigByTenantId(user.TenantID)
+	if err != nil {
+		loadErrorResponse(w, r, err)
+		return
+	}
+	config.ID = stored.ID
+	config.KeepBuildStateOf(stored)
+	if !user.IsSuperadmin() {
 		config.KeepAdministrationOf(stored)
 	}
 
@@ -121,8 +122,8 @@ func SaveTenantConfiguration(w http.ResponseWriter, r *http.Request) {
 		config.ShareImageID = nil
 	}
 
-	if repository.SaveTenantConfiguration(config) != nil {
-		internalServerErrorResponse(w, r, "Could not save tenant configuration")
+	if err := repository.SaveTenantConfiguration(config); err != nil {
+		failedResponse(w, r, "Could not save tenant configuration", err)
 	} else {
 		okResponse(w, config)
 	}

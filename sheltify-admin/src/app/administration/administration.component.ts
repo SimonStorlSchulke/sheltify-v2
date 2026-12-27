@@ -8,6 +8,7 @@ import { AlertService } from '@app/services/alert.service';
 import { CmsUser } from '@app/services/auth.service';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { ModalService } from '@app/services/modal.service';
+import { validatePassword } from '@app/services/password';
 import { hasPermission, PERMISSIONS } from '@app/services/permissions';
 import { lastValueFrom } from 'rxjs';
 import { CmsTenantConfiguration } from 'sheltify-lib/cms-types';
@@ -81,14 +82,18 @@ export class AdministrationComponent {
   }
 
   async changePassword(userId: string) {
-    const newPassword = await this.modalService.openFinishable(TextInputModalComponent, {label: 'Neues Passwort'});
-    if(!newPassword) return;
+    const newPassword = await this.modalService.openFinishable(TextInputModalComponent, {
+      label: 'Neues Passwort',
+      validate: validatePassword,
+    });
+    if (!newPassword) return;
     await lastValueFrom(this.cmsRequestService.changePassword(userId, newPassword));
   }
 
   async deleteUser(userId: string, name: string) {
     if (await this.alertService.confirmDelete(`Nutzer „${name}“`)) {
       await lastValueFrom(this.cmsRequestService.deleteUser(userId));
+      this.users.update(users => users.filter(user => user.ID !== userId));
     }
   }
 }

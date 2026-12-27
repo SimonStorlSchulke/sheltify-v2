@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, ModelSignal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { AlertService } from '@app/services/alert.service';
 import { AskSaveService } from '@app/services/ask-save.service';
 import { IS_READONLY } from '@app/services/readonly';
@@ -14,8 +14,6 @@ export abstract class InputBaseComponent {
   editedId = input<string>();
   /** Off for inputs that don't edit content, like search fields. */
   tracksChanges = input<boolean>(true);
-
-  abstract twoWayModel: ModelSignal<any>;
 
   private alertService = inject(AlertService);
   askSaveService = inject(AskSaveService);

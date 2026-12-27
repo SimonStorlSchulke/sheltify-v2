@@ -46,15 +46,20 @@ export class HomeFoundListComponent {
   }
 
   async newEntry() {
-    const entry = createNewHomeFoundEntry();
-    entry.AnimalName = await this.modalService.openFinishable(TextInputModalComponent, {label: 'Tiername(n) eingeben'}) ?? '';
-    const savedEntry = await firstValueFrom(this.cmsRequestService.saveHomeFoundEntry(entry));
+    const animalName = (await this.modalService.openFinishable(TextInputModalComponent, {label: 'Tiername(n) eingeben'}))?.trim();
+    if (!animalName) return;
+    const savedEntry = await firstValueFrom(this.cmsRequestService.saveHomeFoundEntry({...createNewHomeFoundEntry(), AnimalName: animalName}));
     await this.toEntry(savedEntry.ID);
     this.homeFoundService.reloadEntries();
   }
 
   onModified() {
     this.homeFoundService.reloadEntries();
+  }
+
+  onDeleted() {
+    this.homeFoundService.reloadEntries();
+    this.selectedEntry.set(null);
   }
 
   async toEntry(id: string) {

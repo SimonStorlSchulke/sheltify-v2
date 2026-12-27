@@ -1,7 +1,8 @@
 import { AsyncPipe, DatePipe } from '@angular/common';
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NgIcon } from '@ng-icons/core';
+import { bootstrapCardImage } from '@ng-icons/bootstrap-icons';
+import { NgIcon, provideIcons } from '@ng-icons/core';
 import { firstValueFrom } from 'rxjs';
 import { CmsRequestService } from '@app/services/cms-request.service';
 import { CmsImageDirective } from '@app/ui/cms-image.directive';
@@ -15,6 +16,7 @@ import { CmsImageDirective } from '@app/ui/cms-image.directive';
     NgIcon,
     DatePipe
   ],
+  providers: [provideIcons({bootstrapCardImage})],
   templateUrl: './recently-edited.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './recently-edited.component.scss',

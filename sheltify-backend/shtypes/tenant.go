@@ -16,7 +16,7 @@ type Tenant struct {
 func (t *Tenant) BeforeSave(tx *gorm.DB) error {
 	match, _ := regexp.MatchString(`^[a-z]+$`, t.ID)
 	if !match {
-		return errors.New("tenant identifier can only constsit of letters and '-'")
+		return errors.New("tenant identifier can only consist of lowercase letters")
 	}
 	return nil
 }

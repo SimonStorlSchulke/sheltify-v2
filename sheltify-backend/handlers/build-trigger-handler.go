@@ -2,7 +2,8 @@ package handlers
 
 import (
 	"bytes"
-    	"fmt"
+	"context"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -34,6 +35,8 @@ const (
 	keptReleases = 2
 	// how many lines of the build output are sent back to the admin when a build fails
 	buildErrorOutputLines = 150
+	// a build step that hangs would block all further builds of the tenant
+	buildStepTimeout = 30 * time.Minute
 )
 
 // BuildError is the response body of a failed build.
@@ -67,8 +70,17 @@ func lastLines(text string, n int) string {
 	return strings.Join(lines, "\n")
 }
 
-// runLogged runs cmd and returns its combined stdout and stderr, which are also written to the server log.
-func runLogged(cmd *exec.Cmd) (string, error) {
+// runBuildStep runs a command in the clients folder and returns its combined stdout and stderr,
+// which are also written to the server log.
+func runBuildStep(name string, args ...string) (string, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), buildStepTimeout)
+	defer cancel()
+
+	cmd := exec.CommandContext(ctx, name, args...)
+	cmd.Dir = "../clients"
+	// npm starts child processes that keep the output open after npm itself was killed
+	cmd.WaitDelay = 10 * time.Second
+
 	var output bytes.Buffer
 	cmd.Stdout = io.MultiWriter(os.Stdout, &output)
 	cmd.Stderr = io.MultiWriter(os.Stderr, &output)
@@ -132,19 +144,13 @@ func BuildSite(tenantID string) *BuildError {
 	}
 
 	// Build into the new release directory. --outDir overrides the outDir of the site's astro config.
-	cmd := exec.Command("npm", "run", "build:"+tenantID, "--", "--outDir", releaseDir)
-	cmd.Dir = "../clients"
-
-	if output, err := runLogged(cmd); err != nil {
+	if output, err := runBuildStep("npm", "run", "build:"+tenantID, "--", "--outDir", releaseDir); err != nil {
 		os.RemoveAll(releaseDir)
 		return newBuildError(http.StatusInternalServerError, "astro", "Seite konnte nicht gebaut werden, die bisherige Version bleibt online.", err, output)
 	}
 
 	// Build the search index for the freshly built site, before it goes live.
-	pagefindCmd := exec.Command("npx", "pagefind", "--site", releaseDir)
-	pagefindCmd.Dir = "../clients" // pagefind is a dependency of the clients package
-
-	if output, err := runLogged(pagefindCmd); err != nil {
+	if output, err := runBuildStep("npx", "pagefind", "--site", releaseDir); err != nil {
 		os.RemoveAll(releaseDir)
 		return newBuildError(http.StatusInternalServerError, "pagefind", "Suchindex konnte nicht erstellt werden, die bisherige Version bleibt online.", err, output)
 	}

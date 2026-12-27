@@ -1,14 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, DestroyRef, effect, input, OnInit, Renderer2, signal, inject, ChangeDetectionStrategy, ChangeDetectorRef, HostListener, TemplateRef, viewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, effect, input, Renderer2, signal, inject, ChangeDetectionStrategy, ChangeDetectorRef, HostListener, TemplateRef, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { markDirtyOnChange } from '@app/services/ask-save.service';
 import { bootstrapEye, bootstrapGripVertical, bootstrapPlus, bootstrapX } from '@ng-icons/bootstrap-icons';
 import { provideIcons } from '@ng-icons/core';
-import { lastValueFrom, Observable } from 'rxjs';
+import { lastValueFrom } from 'rxjs';
 import { SqlNullTimeNow } from 'sheltify-lib/cms-types';
 import { Section } from 'sheltify-lib/article-types';
-import { createEmptyArticle } from '@app/cms-types/cms-type.factory';
 import { ArticleEditorService } from '@app/editor/article-editor/article-editor.service';
 import { createEmptySection } from '@app/editor/article-editor/article-section.factory';
 import { PickNewSectionComponent } from '@app/editor/article-editor/pick-new-section/pick-new-section.component';
@@ -51,12 +49,11 @@ const copiedToast = 'Sektion kann nun über den "Einfügen" Knopf beim Hover zwi
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './article-editor.component.scss',
 })
-export class ArticleEditorComponent implements OnInit {
+export class ArticleEditorComponent {
   articleEditorService = inject(ArticleEditorService);
   private modalService = inject(ModalService);
   private cmsRequestService = inject(CmsRequestService);
   private renderer = inject(Renderer2);
-  private destroyRef = inject(DestroyRef);
   private tenantConfigurationService = inject(TenantConfigurationService);
   private cdRef = inject(ChangeDetectorRef);
   private alertService = inject(AlertService);
@@ -67,7 +64,6 @@ export class ArticleEditorComponent implements OnInit {
   hideAnimalChapters = input<boolean>(false);
 
   articleId = input.required<string>();
-  saveArticle = input<Observable<ArticleSaveOptions | undefined>>();
 
   selectedFillColor = signal<string | undefined>(undefined);
   colorPickerExpanded = signal<boolean>(false);
@@ -92,20 +88,20 @@ export class ArticleEditorComponent implements OnInit {
 
     this.tenantConfigurationService.loadTenantStyle(this.renderer);
 
-    effect(async () => {
+    effect(onCleanup => {
       const articleId = this.articleId();
-      if (!articleId || articleId == '') {
-        this.articleEditorService.article.set(createEmptyArticle());
-      }
-      const article = await lastValueFrom(this.cmsRequestService.getArticle(articleId));
-      this.articleEditorService.article.set(article);
-      // the previews of dynamic sections (animal lists, ...) need their data - the editors aren't open yet
-      article.Structure.Rows.forEach(section => this.loadTempData(section));
+      // the service is shared by all editors: no other article may be shown or saved in the meantime
+      this.articleEditorService.article.set(undefined);
+      const loading = this.cmsRequestService.getArticle(articleId).subscribe({
+        next: article => {
+          this.articleEditorService.article.set(article);
+          // the previews of dynamic sections (animal lists, ...) need their data - the editors aren't open yet
+          article.Structure.Rows.forEach(section => this.loadTempData(section));
+        },
+        error: () => {}, // CmsRequestService shows the error
+      });
+      onCleanup(() => loading.unsubscribe());
     });
-  }
-
-  ngOnInit() {
-    this.saveArticle()?.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((saveOptions) => this.save(saveOptions));
   }
 
   sectionLabel(section: Section): string {
@@ -137,7 +133,7 @@ export class ArticleEditorComponent implements OnInit {
     if (!sectionPickReturn) return;
 
     let sectionRef: Section;
-    if(typeof sectionPickReturn == 'string') {
+    if (typeof sectionPickReturn == 'string') {
       sectionRef = createEmptySection(sectionPickReturn);
     } else {
       sectionRef = sectionPickReturn;
@@ -150,9 +146,10 @@ export class ArticleEditorComponent implements OnInit {
     this.editDialog.open(sectionRef);
   }
 
-  async save(saveOptions: ArticleSaveOptions | undefined) {
-    const article = this.articleEditorService.article()!;
-    if(saveOptions?.pushUpdate) {
+  async save(saveOptions?: ArticleSaveOptions) {
+    const article = this.articleEditorService.article();
+    if (!article) return;
+    if (saveOptions?.pushUpdate) {
       article.ContentUpdateNote = saveOptions.updateNote;
       article.ContentUpdateAt = SqlNullTimeNow();
       article.ContentUpdateAnimalIDs = saveOptions.updatedAnimalIds ?? [];
@@ -271,7 +268,7 @@ export class ArticleEditorComponent implements OnInit {
     if (!this.articleEditorService.copiedSection()) return;
     const article = this.articleEditorService.article()!;
 
-    let sectionRef = structuredClone(this.articleEditorService.copiedSection()!);
+    const sectionRef = structuredClone(this.articleEditorService.copiedSection()!);
     article.Structure.Rows.splice(row, 0, sectionRef);
     this.loadTempData(sectionRef);
   }

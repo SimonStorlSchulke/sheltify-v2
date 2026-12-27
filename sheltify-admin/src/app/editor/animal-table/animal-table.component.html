@@ -99,7 +99,7 @@
                     />
                   }
                   @case ('birthday') {
-                    <app-date-picker [editedId]="animal.ID" [idName]="animal.ID + '-birthday'" label="" mode="SqlNullTime" [(twoWayModelSqlNullTime)]="animal.Birthday"/>
+                    <app-date-picker [editedId]="animal.ID" [idName]="animal.ID + '-birthday'" label="" [(twoWayModelSqlNullTime)]="animal.Birthday"/>
                   }
                   @case ('weight') {
                     <app-number-input [editedId]="animal.ID" [idName]="animal.ID + '-weight'" label="" fieldName="Gewicht" [zeroMeansUnknown]="true" [stepSize]="0.25" [max]="200" [(twoWayModel)]="animal.WeightKg"/>
@@ -137,7 +137,7 @@
                     />
                   }
                   @case ('homeFoundAt') {
-                    <app-date-picker [editedId]="animal.ID" [idName]="animal.ID + '-homefoundat'" label="" mode="SqlNullTime" [(twoWayModelSqlNullTime)]="animal.HomeFoundAt"/>
+                    <app-date-picker [editedId]="animal.ID" [idName]="animal.ID + '-homefoundat'" label="" [(twoWayModelSqlNullTime)]="animal.HomeFoundAt"/>
                   }
                   @case ('homeFoundText') {
                     <app-text-input [editedId]="animal.ID" [idName]="animal.ID + '-homefoundtext'" label="" [placeholder]="animal.Name" [(twoWayModel)]="animal.HomeFoundText"/>

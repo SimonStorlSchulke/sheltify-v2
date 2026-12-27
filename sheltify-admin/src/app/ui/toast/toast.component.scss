@@ -6,6 +6,10 @@
   cursor: pointer;
 }
 
+.message {
+  white-space: pre-line;
+}
+
 .info {
   background: linear-gradient(90deg, #54a3fb 8px, #fff 8px);
 }

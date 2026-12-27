@@ -2,12 +2,6 @@
 
 @let readonly = isReadonly();
 <div class="sui flex-y grow-1 article-container card" [class.dragMode]="moved" [class.fillMode]="selectedFillColor() !== undefined" [class.readonly]="readonly">
-<span class="sui flex-x jc-end grow-1 gap-2">
-  @if (!saveArticle() && !readonly) {
-    <button data-testid="btn-save-article" class="grow-1 primary" (click)="save({pushUpdate: false, updateNote: ''})">Speichern</button>
-  }
-</span>
-
   @if (articleEditorService.article(); as article) {
 
     @if (showUpdateNote()) {

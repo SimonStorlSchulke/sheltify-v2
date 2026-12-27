@@ -38,7 +38,8 @@ interface Props {
 let { article, title, hideAnimalChapters } = Astro.props;
 
 
-article = await refetchCmsImagesDeep(article);
+// responses are cached while building, so the sections added and filled below must not end up in the cached article
+article = await refetchCmsImagesDeep(structuredClone(article));
 
 const fullWidthSections: SectionType[] = ['hero'];
 const hasTopHero = article.Structure.Rows[0]?.SectionType == 'hero';
@@ -62,10 +63,10 @@ if (title) {
 }
 
 
-//TODO - wenn mehrere tiere einem artikel zugewiesen sind und nicht alle valide published sind, schlägt das fehl weil der link nicht stimmt.
 const allAnimals = await cms.animals;
-const allAnimalsByArticle = animalsByArticleId(allAnimals);
 const publishedAnimals = await cms.getPublishedAnimals();
+// The paths of the article pages contain the names of the published animals only, see getStaticPathsAnimals.
+const allAnimalsByArticle = animalsByArticleId(publishedAnimals);
 const tenantConfig = await cms.tenantConfig;
 
 await populateDynamicData();
@@ -78,7 +79,7 @@ const bottomPadding = rowTypes.at(-1) == 'hero' ? '0px' : 'calc(var(--section-ga
 
 /** For interactive sections, which send their props to the browser: only the articles needed to link these animals. */
 function animalsByArticleOf(animals: CmsAnimal[]): Record<string, CmsAnimal[]> {
-  return Object.fromEntries(animals.map(animal => [animal.ArticleID, allAnimalsByArticle[animal.ArticleID ?? '']]));
+  return Object.fromEntries(animals.map(animal => [animal.ArticleID, allAnimalsByArticle[animal.ArticleID ?? ''] ?? []]));
 }
 
 async function populateDynamicData() {

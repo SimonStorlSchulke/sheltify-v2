@@ -18,6 +18,7 @@
   }
 
   input[type = 'text'],
+  input[type = 'date'],
   input[type = 'email'] {
     width: min(400px, 100%);
   }

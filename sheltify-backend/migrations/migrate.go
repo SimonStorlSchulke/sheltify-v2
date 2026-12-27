@@ -11,7 +11,7 @@ func Migrate(db *gorm.DB) {
 	seedFormRecipients := db.Migrator().HasTable(&shtypes.TenantConfiguration{}) &&
 		!db.Migrator().HasColumn(&shtypes.TenantConfiguration{}, "allowed_form_recipients")
 
-	db.AutoMigrate(
+	err := db.AutoMigrate(
 		&shtypes.Tenant{},
 		&shtypes.TenantConfiguration{},
 		&shtypes.Article{},
@@ -26,6 +26,9 @@ func Migrate(db *gorm.DB) {
 		&shtypes.HomeFoundEntry{},
 		&shtypes.FormSubmission{},
 	)
+	if err != nil {
+		log.Println("Could not migrate the database schema: " + err.Error())
+	}
 
 	if db.Migrator().HasColumn(&shtypes.Animal{}, "patrons_needed") {
 		db.Migrator().DropColumn(&shtypes.Animal{}, "patrons_needed")
