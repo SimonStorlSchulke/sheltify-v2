@@ -4,7 +4,7 @@
   import { getImageSrc } from '@shared/cms/cms-image.ts';
   import type { CmsAnimal } from 'sheltify-lib/cms-types.ts';
   import { getImageDimensions } from 'sheltify-lib/image-utils.ts';
-  import { animalAgeText, animalChapterAnchor, hasStatus, isLookingForPatrons } from 'sheltify-lib/animal-util.ts';
+  import { animalBirthdayText, animalChapterAnchor, hasStatus, isLookingForPatrons } from 'sheltify-lib/animal-util.ts';
 
   let {animal, compact = false}: { animal: CmsAnimal, compact?: boolean } = $props();
 
@@ -13,7 +13,7 @@
   const genderLabels: Record<string, string> = {male: 'männlich', female: 'weiblich'};
 
   let chips = $derived([
-    animalAgeText(animal),
+    animalBirthdayText(animal),
     animal.Race,
     animal.ShoulderHeightCm ? `ca. ${animal.ShoulderHeightCm} cm` : '',
     animal.WeightKg ? `ca. ${animal.WeightKg} kg` : '',

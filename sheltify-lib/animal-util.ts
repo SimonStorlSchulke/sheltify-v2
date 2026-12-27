@@ -29,18 +29,13 @@ export function isLookingForPatrons(animal: CmsAnimal, now = new Date()): boolea
   return !stati.some(status => statiWithoutPatronSearch.includes(status));
 }
 
-/** Rounded age as shown in the animal profile, e.g. "ca. 7 Monate" or "ca. 2 ½ Jahre". Empty without a birthday. */
-export function animalAgeText(animal: CmsAnimal, now = new Date()): string {
+/** Approximate birthday as shown in the animal profile, e.g. "geb. 07/2023". Empty without a birthday. */
+export function animalBirthdayText(animal: CmsAnimal): string {
   if (!animal.Birthday?.Valid || !animal.Birthday.Time) return '';
+  // birthdays are stored as midnight UTC, local getters could return the previous month
   const birthDate = new Date(animal.Birthday.Time);
-  const months = Math.max(0, (now.getFullYear() - birthDate.getFullYear()) * 12 - birthDate.getMonth() + now.getMonth());
-
-  if (months === 0) return 'unter 1 Monat';
-  if (months < 12) return `ca. ${months} ${months === 1 ? 'Monat' : 'Monate'}`;
-
-  const yearsRounded = Math.round((months / 12) * 2) / 2;
-  const yearsString = yearsRounded.toString().replace('.5', ' ½');
-  return yearsString == '1' ? `ca. ${yearsString} Jahr` : `ca. ${yearsString} Jahre`;
+  const month = String(birthDate.getUTCMonth() + 1).padStart(2, '0');
+  return `geb. ${month}/${birthDate.getUTCFullYear()}`;
 }
 
 const genderLabelsByKind: Record<string, Record<'male' | 'female', string>> = {

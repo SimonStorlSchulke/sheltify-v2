@@ -2,7 +2,7 @@ import { cms } from '@shared/cms/sheltify-access.ts';
 import { getImageSrc } from '@shared/cms/cms-image.ts';
 import { absolutePageUrl, siteBaseUrl } from '@shared/cms/site-url.ts';
 import type { SeoData, StructuredData } from '@shared/types/seo-data';
-import { animalAgeText, animalGenderLabel, getMultiAnimalTitle, isLookingForPatrons } from 'sheltify-lib/animal-util.ts';
+import { animalBirthdayText, animalGenderLabel, getMultiAnimalTitle, isLookingForPatrons } from 'sheltify-lib/animal-util.ts';
 import type { CmsArticle, Section } from 'sheltify-lib/article-types.ts';
 import type { CmsAnimal, CmsBlogEntry, CmsImage, CmsTenantConfiguration } from 'sheltify-lib/cms-types.ts';
 import { isSvgImage } from 'sheltify-lib/image-utils.ts';
@@ -87,12 +87,12 @@ export async function animalSeo(animals: CmsAnimal[]): Promise<SeoData> {
   };
 }
 
-/** e.g. "Dara, Hündin, ca. 2 ½ Jahre, 47 cm, auf Pflegestelle in Kenzingen – sucht ein Zuhause." */
+/** e.g. "Dara, Hündin, geb. 07/2023, 47 cm, auf Pflegestelle in Kenzingen – sucht ein Zuhause." */
 function animalSentence(animal: CmsAnimal, defaultAnimalKind: string): string {
   const facts = [
     animal.Name,
     animalGenderLabel(animal, defaultAnimalKind),
-    animalAgeText(animal),
+    animalBirthdayText(animal),
     animal.ShoulderHeightCm ? `${animal.ShoulderHeightCm} cm` : '',
     animal.Where?.trim() ? `auf Pflegestelle in ${animal.Where.trim()}` : '',
   ].filter(Boolean).join(', ');
