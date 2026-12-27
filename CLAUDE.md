@@ -19,6 +19,8 @@ Monorepo for a CMS for animal shelters. UI texts are German.
   - The admin preview loads `/provided-article-theme.css` from the site instead. `shared/article-theme-integration.mjs` compiles it from `theme/article.scss`: on every request in dev, and into the output directory on build. In dev the admin reloads it when its tab regains focus.
   - Scripts in `clients/package.json`: `npm run snhg` (dev data), `npm run snhg-prod` (production API), `npm run build:<tenant>` (production API).
   - `article-renderer/config.ts` holds the API addresses for the websites and the renderer.
+  - Astro 7 (also in `landing/`) needs Node 22.23.4 or newer, the server uses Node 24.
+  - Builds with an `outDir` outside of `clients/`, like the ones the backend starts, go through `clients/dist/.build/<tenant>` (`shared/external-out-dir-integration.mjs`).
 - `sheltify-backend/`: Go API on port 3000 (`go run .`), GORM with Postgres.
   - Layers: `routes.go` → `handlers/` (public and CMS handlers are separate files, e.g. `page-handlers-public.go` / `page-handlers-cms.go`) → `services/` → `repository/`. Shared Go types are in `shtypes/`, schema migration in `migrations/migrate.go`.
   - Section contents are stored as JSON and not validated per field, so new section fields need no backend change.

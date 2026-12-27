@@ -15,9 +15,9 @@
     "build:hhg": "cross-env ENVIRONMENT=production astro build --root ./sites/hhg --config ./astro.config.mjs"
   },
   "dependencies": {
-    "@astrojs/svelte": "^7.2.4",
+    "@astrojs/svelte": "^9.1.7",
     "article-renderer": "file:../article-renderer",
-    "astro": "^5.12.5",
+    "astro": "^7.5.3",
     "sass": "^1.89.2",
     "sheltify-lib": "file:../sheltify-lib",
     "svelte": "^5.46.1",

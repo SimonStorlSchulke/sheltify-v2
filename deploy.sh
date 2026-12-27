@@ -56,9 +56,9 @@ echo "Deploying: $( $DEPLOY_ADMIN && printf 'admin ' )$( $DEPLOY_BACKEND && prin
 git reset --hard origin/main || fail "git reset"
 git pull || fail "git pull"
 
-# --- node based parts (admin, clients, landing, bot) -------------------------------------
+# --- node (the backend needs it to build the client sites) ----------------------
 
-if $DEPLOY_ADMIN || $DEPLOY_CLIENTS || $DEPLOY_LANDING || $DEPLOY_BOT; then
+if $DEPLOY_ADMIN || $DEPLOY_CLIENTS || $DEPLOY_LANDING || $DEPLOY_BACKEND || $DEPLOY_BOT; then
   # nvm is a shell function - load it when the script runs in a fresh shell
   if ! command -v nvm >/dev/null 2>&1; then
     export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
@@ -113,7 +113,9 @@ if $DEPLOY_BACKEND; then
   fi
   screen -S sheltify-backend -X stuff $'\003'  # Ctrl+C stops the running backend
   sleep 2
-  screen -S sheltify-backend -X stuff "cd \"$BACKEND_DIR\" && ./sheltify-backend"$'\n'
+  # "Seite bauen" runs npm with the PATH of the backend, and the shell in the screen session may have an older node
+  NODE_BIN_DIR="$(dirname "$(command -v node)")"
+  screen -S sheltify-backend -X stuff "cd \"$BACKEND_DIR\" && PATH=\"$NODE_BIN_DIR:\$PATH\" ./sheltify-backend"$'\n'
   echo "Backend built and restarted in screen 'sheltify-backend'."
 fi
 
