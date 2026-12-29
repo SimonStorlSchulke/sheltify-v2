@@ -25,7 +25,7 @@
       <ng-container *ngTemplateOutlet="pasteButton; context: { $implicit: 0 }"/>
     </div>
 
-    @for (section of article.Structure.Rows; track section) {
+    @for (section of article.Structure.Rows; track section; let isFirstSection = $first) {
       @if (!(hideAnimalChapters() && section.SectionType === 'animal-chapter')) {
       <div
         class="section-preview themable article"
@@ -58,7 +58,7 @@
         </div>
         <!-- Recreated after editing, because web component renderers don't notice mutations. -->
         @for (version of [previewVersion(section)]; track version) {
-          <app-section-renderer [section]="section" [isFirstSection]="$first"/>
+          <app-section-renderer [section]="section" [isFirstSection]="isFirstSection"/>
         }
       </div>
 

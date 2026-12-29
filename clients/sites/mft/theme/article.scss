@@ -27,7 +27,7 @@
     outline: none;
     border: none;
     border-radius: 32px;
-    font-family: 'Oswald', system-ui;
+    font-family: var(--font-oswald);
     font-weight: 400;
     padding: 8px 16px;
     transition: background-color 0.35s, color 0.35s;
@@ -67,14 +67,14 @@
   }
 
   h1 {
-    font-family: Oswald, Arial Narrow, system-ui;
+    font-family: var(--font-oswald);
     font-size: var(--fontsize-h1);
     color: var(--c-primary);
     font-weight: bolder;
   }
 
   h2 {
-    font-family: Oswald, Arial Narrow, system-ui;
+    font-family: var(--font-oswald);
     font-size: var(--fontsize-h2);
     font-weight: bolder;
     color: var(--c-primary);
@@ -87,7 +87,7 @@
   .section-animal-chapter h2,
   .apply-cta h2,
   .cv-where {
-    font-family: Oswald, Arial Narrow, system-ui;
+    font-family: var(--font-oswald);
     font-size: var(--fontsize-h3);
     font-weight: bolder;
     color: inherit;

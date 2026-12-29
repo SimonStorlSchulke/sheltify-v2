@@ -103,7 +103,10 @@
 
     h1, h2 {
       line-height: 1 !important;
-      margin: -10 !important;
+    }
+
+    h1 + .hero-subtitle {
+      margin-top: .75rem;
     }
 
     .hero-text {

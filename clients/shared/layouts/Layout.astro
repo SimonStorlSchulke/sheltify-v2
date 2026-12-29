@@ -1,4 +1,5 @@
 ---
+import { Font, fontData } from "astro:assets";
 import "../../../sheltify-lib/sui/_index.scss";
 import "@shared/styling/reset.scss"
 import { cms } from '@shared/cms/sheltify-access.ts';
@@ -24,6 +25,8 @@ const title = import.meta.env.DEV ? 'DEV ' + pageTitle : pageTitle;
 const description = seo.description?.trim() || (seo.title ? `${seo.title} – ${siteName}` : siteName);
 // images are loaded from the cms, so connect to it early
 const uploadsOrigin = new URL(cms.uploadsUrl).origin;
+// the fonts from the site's astro.config.mjs
+const fontVariables = Object.keys(fontData) as (keyof typeof fontData)[];
 // the 404 page is served under any unknown url, so it has no url of its own
 const canonicalUrl = Astro.routePattern === '/404' ? undefined : absolutePageUrl(await siteBaseUrl(), seo.path ?? Astro.url.pathname);
 const shareImage = [seo.image, tenantConfig.ShareImage].find(image => image && !image.NonImage && !isSvgImage(image));
@@ -36,6 +39,7 @@ const jsonLd = (data: StructuredData) => JSON.stringify(data).replace(/</g, '\\u
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <link rel="preconnect" href={uploadsOrigin}/>
+  {fontVariables.map(cssVariable => <Font cssVariable={cssVariable} preload={[{ weight: 400 }]}/>)}
   <link rel="icon" type={faviconType} href={faviconHref}/>
   <meta name="generator" content={Astro.generator}/>
   <title>{title}</title>

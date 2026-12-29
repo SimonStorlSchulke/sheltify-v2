@@ -1,7 +1,6 @@
 @use "colors";
 @use "animal-card";
 @use "buttons";
-@use "font";
 
 :root {
   --section-gap-x: min(50px, 5dvw);
@@ -13,7 +12,7 @@
 .themable.article {
   font-size: 1.1rem;
   color: var(--c-text);
-  font-family: 'Quicksand', 'Helvetica', sans-serif;
+  font-family: var(--font-quicksand);
   font-weight: 400;
 
   input[type='text'],
@@ -72,7 +71,7 @@
   }
 
   h1, h2 {
-    font-family: manrope, system-ui;
+    font-family: var(--font-manrope);
     text-wrap: balance;
     line-height: 1.25;
     font-weight: bolder;
@@ -93,7 +92,7 @@
   }
 
   h3 {
-    font-family: manrope, system-ui;
+    font-family: var(--font-manrope);
     font-size: var(--fontsize-default);
     font-weight: 600;
     color: var(--c-cto);
@@ -491,7 +490,7 @@
 
     .name {
       color: var(--c-cto);
-      font-family: manrope, system-ui;
+      font-family: var(--font-manrope);
       font-size: 1.6rem;
       font-weight: 800;
       line-height: 1.2;

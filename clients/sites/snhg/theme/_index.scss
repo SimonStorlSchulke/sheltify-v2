@@ -1,14 +1,13 @@
 @use "header";
 @use "article";
 @use "footer";
-@use "font";
 @use "animal-card";
 @use "buttons";
 @use "colors";
 @use "cv";
 
 body {
-  font-family: 'Quicksand', 'Helvetica', sans-serif;
+  font-family: var(--font-quicksand);
   font-weight: 400;
 }
 

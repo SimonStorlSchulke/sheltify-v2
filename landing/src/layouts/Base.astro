@@ -1,6 +1,5 @@
 ---
-import '@fontsource-variable/fraunces/soft.css';
-import '@fontsource-variable/figtree/index.css';
+import { Font } from 'astro:assets';
 import '../styles/global.scss';
 
 interface Props {
@@ -15,6 +14,8 @@ const { title, description } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Font cssVariable="--font-display" preload={[{ subset: 'latin' }]} />
+    <Font cssVariable="--font-body" preload={[{ subset: 'latin' }]} />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />

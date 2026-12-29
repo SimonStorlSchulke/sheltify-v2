@@ -16,7 +16,8 @@ Monorepo for a CMS for animal shelters. UI texts are German.
   - Unit tests: `npx ng test --watch=false`. Typecheck including templates: `npx ngc -p tsconfig.app.json --noEmit`.
 - `clients/`: Astro websites, one per tenant in `sites/<tenant>` (snhg, mft, hhg, test). Shared code is in `clients/shared`, e.g. `components/Article.astro` and `SectionRendererColumns.astro`.
   - Tenant themes live in `sites/<tenant>/theme/*.scss`. The website imports them directly.
-  - The admin preview loads `/provided-article-theme.css` from the site instead. `shared/article-theme-integration.mjs` compiles it from `theme/article.scss`: on every request in dev, and into the output directory on build. In dev the admin reloads it when its tab regains focus.
+  - The admin preview loads `/provided-article-theme.css` from the site instead. `shared/article-theme-integration.mjs` adds a route for it that returns the site's fonts and the compiled `theme/article.scss` (`shared/article-theme-endpoint.ts`). In dev the admin reloads it when its tab regains focus.
+  - Fonts are in `sites/<tenant>/assets/fonts` and declared under `fonts` in the site's `astro.config.mjs`. The shared `Layout.astro` includes all of them. Themes use them via their `cssVariable`, e.g. `font-family: var(--font-manrope)`, never by name, because Astro adds a hash to it.
   - Scripts in `clients/package.json`: `npm run snhg` (dev data), `npm run snhg-prod` (production API), `npm run build:<tenant>` (production API).
   - `article-renderer/config.ts` holds the API addresses for the websites and the renderer.
   - Astro 7 (also in `landing/`) needs Node 22.23.4 or newer, the server uses Node 24.

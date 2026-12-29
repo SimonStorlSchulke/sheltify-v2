@@ -11,7 +11,7 @@
 
 <div class="themable animal-card sui fade-in" class:has-subtitle={!!animal.SubTitle} id={"animal-card-" + animal.ID}>
   <div class="portrait-frame">
-    <Image cssClass="portrait" img={animal.Portrait} size={"medium"} />
+    <Image cssClass="portrait" img={animal.Portrait} size={"small"} />
   </div>
 
   <div class="sui flex-x center ai-center name-row">
